@@ -1,0 +1,26 @@
+# Settings for the categorizer evaluation (decisions.md, 2026-11-29). Paths are relative to the repo root.
+data_path: data/osu/osu_pcard_fy2024_fy2025.csv
+first_date: 2023-07-01
+splits:
+  train: [2023-07-01, 2024-12-31]
+  dev: [2025-01-01, 2025-03-31]
+  test: [2025-04-01, 2025-06-30]
+history_size: 10
+
+# Item text that names no product, after trailing unit words are removed. Compared upper case.
+generic_items: [GENERAL PURCHASE, ORDER SUMMARY, PRODUCT, MISCELLANEOUS, INVOICE]
+unit_words: [EA, EAC, EACH, ITEM, PCE]
+
+new_merchant_share: 0.25
+extras:                         # the targeted slice, reported on its own
+  lookup_categories: [restricted_items, clothing_ppe]
+  min_amount: 5000
+  mcc_prefixes: [CHARITABLE AND SOCIAL SERVICE]
+
+sets:
+  pilot: {split: dev, n: 100, extras: 0, seed: 1}
+  dev2: {split: dev, n: 100, extras: 0, seed: 2}
+  test: {split: test, n: 400, extras: 40, seed: 3}
+relabel: {of: pilot, n: 30, seed: 4}
+
+coverage_thresholds: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]

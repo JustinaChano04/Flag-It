@@ -1,0 +1,51 @@
+"""Settings for the categorizer evaluation, read from config.yaml next to this file."""
+
+from datetime import date
+from pathlib import Path
+from typing import Literal
+
+import yaml
+from pydantic import BaseModel, ConfigDict
+
+CONFIG_PATH = Path(__file__).with_name("config.yaml")
+
+
+class _Frozen(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class SetPlan(_Frozen):
+    split: Literal["dev", "test"]
+    n: int
+    extras: int
+    seed: int
+
+
+class Extras(_Frozen):
+    lookup_categories: list[str]
+    min_amount: float
+    mcc_prefixes: list[str]
+
+
+class Relabel(_Frozen):
+    of: str
+    n: int
+    seed: int
+
+
+class EvalConfig(_Frozen):
+    data_path: Path
+    first_date: date
+    splits: dict[Literal["train", "dev", "test"], tuple[date, date]]
+    history_size: int
+    generic_items: list[str]
+    unit_words: list[str]
+    new_merchant_share: float
+    extras: Extras
+    sets: dict[str, SetPlan]
+    relabel: Relabel
+    coverage_thresholds: list[float]
+
+
+def load_config(path: Path = CONFIG_PATH) -> EvalConfig:
+    return EvalConfig.model_validate(yaml.safe_load(path.read_text()))
