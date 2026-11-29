@@ -5,6 +5,8 @@ Merchant and item text come from third parties, so history HTML is escaped.
 """
 
 import html
+from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
@@ -77,3 +79,43 @@ def to_tasks(
         }
         for row, set_name in zip(rows.itertuples(), sample["set_name"])
     ]
+
+
+@dataclass(frozen=True)
+class ParsedAnnotation:
+    row_key: str
+    set_name: str
+    label_pass: str
+    category: str
+    confidence: str
+    misfit: bool
+    note: str
+    labeled_at: datetime
+    seconds: float | None
+
+
+def parse_export(tasks: list[dict]) -> list[ParsedAnnotation]:
+    out = []
+    for task in tasks:
+        done = [a for a in task.get("annotations", []) if not a.get("was_cancelled")]
+        if not done:
+            continue
+        newest = max(done, key=lambda a: a.get("updated_at") or a["created_at"])
+        fields = {r["from_name"]: r["value"] for r in newest["result"]}
+        data = task["data"]
+        out.append(
+            ParsedAnnotation(
+                row_key=data["row_key"],
+                set_name=data["set_name"],
+                label_pass=data["label_pass"],
+                category=fields["category"]["choices"][0].split(":", 1)[0].strip(),
+                confidence=fields["confidence"]["choices"][0],
+                misfit="misfit" in fields.get("misfit", {}).get("choices", []),
+                note=" ".join(fields.get("note", {}).get("text", [])).strip(),
+                labeled_at=datetime.fromisoformat(
+                    (newest.get("updated_at") or newest["created_at"]).replace("Z", "+00:00")
+                ),
+                seconds=newest.get("lead_time"),
+            )
+        )
+    return out
