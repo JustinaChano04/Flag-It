@@ -71,3 +71,64 @@ def draw_relabel(keys: list[str], n: int, seed: int) -> list[str]:
     ordered = sorted(keys)
     idx = np.random.RandomState(seed).choice(len(ordered), size=min(n, len(ordered)), replace=False)
     return sorted(ordered[i] for i in idx)
+
+
+def main(argv: list[str] | None = None) -> None:
+    import argparse
+    import json
+    from pathlib import Path
+
+    from flag_it.contracts.rules import load_rules
+    from flag_it.evals.categorizer.config import load_config
+    from flag_it.evals.categorizer.data import prepare, read_raw
+    from flag_it.evals.categorizer.history import history_for
+    from flag_it.evals.categorizer.labelstudio import LAYOUT_PATH, label_config, to_tasks
+    from flag_it.understand.categorize import load_lookup
+
+    parser = argparse.ArgumentParser(prog="python -m flag_it.evals.categorizer.sample")
+    parser.add_argument("set_name", nargs="?", help="a set in config.yaml, such as pilot")
+    parser.add_argument("--relabel", action="store_true", help="tasks for the blind re-label pass")
+    parser.add_argument("--layout", action="store_true", help="rewrite labelstudio.xml")
+    args = parser.parse_args(argv)
+
+    config, rules = load_config(), load_rules()
+    if args.layout:
+        LAYOUT_PATH.write_text(label_config(rules))
+        print(f"wrote {LAYOUT_PATH}")
+        return
+    samples_dir, out_dir = Path("evals/categorizer/samples"), Path("exports/labelstudio")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    df = prepare(read_raw(config.data_path), load_lookup(rules), config)
+
+    if args.relabel:
+        source = pd.read_csv(samples_dir / f"{config.relabel.of}.csv")
+        keys = draw_relabel(
+            source.loc[~source["is_extra"], "row_key"].tolist(),
+            config.relabel.n,
+            config.relabel.seed,
+        )
+        sample, name, label_pass = source[source["row_key"].isin(keys)], "relabel", "relabel"
+    else:
+        if args.set_name not in config.sets:
+            parser.error(f"unknown set {args.set_name!r}; sets: {sorted(config.sets)}")
+        path = samples_dir / f"{args.set_name}.csv"
+        if path.exists():
+            parser.error(f"{path} exists; samples are never redrawn")
+        taken = set()
+        for other in samples_dir.glob("*.csv"):
+            taken |= set(pd.read_csv(other)["row_key"])
+        sample = draw_sample(df, args.set_name, config.sets[args.set_name], config, taken)
+        sample.to_csv(path, index=False)
+        name, label_pass = args.set_name, "first"
+        print(f"wrote {path} ({len(sample)} rows)")
+
+    tasks = to_tasks(
+        sample, df, history_for(df, sample["row_key"].tolist(), config.history_size), label_pass
+    )
+    tasks_path = out_dir / f"{name}.tasks.json"
+    tasks_path.write_text(json.dumps(tasks, indent=1))
+    print(f"wrote {tasks_path} ({len(tasks)} tasks): import it into Label Studio")
+
+
+if __name__ == "__main__":
+    main()

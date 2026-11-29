@@ -1,0 +1,31 @@
+<View>
+  <Text name="row" value="$row_text"/>
+  <HyperText name="history" value="$history_html"/>
+  <Choices name="category" toName="row" choice="single" required="true">
+    <Choice value="airfare_baggage: Airfare &amp; baggage"/>
+    <Choice value="lodging: Lodging"/>
+    <Choice value="ground_transportation: Ground transportation"/>
+    <Choice value="parking_tolls: Parking &amp; tolls"/>
+    <Choice value="meals_refreshments: Meals &amp; refreshments"/>
+    <Choice value="instructional_research_food: Instructional / research food"/>
+    <Choice value="office_general_supplies: Office &amp; general supplies"/>
+    <Choice value="lab_research_medical_supplies: Lab, research &amp; medical supplies"/>
+    <Choice value="equipment_tools: Equipment &amp; tools"/>
+    <Choice value="clothing_ppe: Clothing &amp; PPE"/>
+    <Choice value="software_subscriptions: Software &amp; subscriptions"/>
+    <Choice value="registrations_memberships: Registrations &amp; memberships"/>
+    <Choice value="services_shipping_fees: Services, shipping &amp; fees"/>
+    <Choice value="utilities_facilities: Utilities &amp; facilities"/>
+    <Choice value="restricted_items: Restricted items"/>
+    <Choice value="other_unclear: Other / unclear"/>
+  </Choices>
+  <Choices name="confidence" toName="row" choice="single" required="true" showInline="true">
+    <Choice value="sure"/>
+    <Choice value="best_guess"/>
+    <Choice value="cant_tell"/>
+  </Choices>
+  <Choices name="misfit" toName="row" choice="multiple">
+    <Choice value="misfit"/>
+  </Choices>
+  <TextArea name="note" toName="row" rows="2" maxSubmissions="1"/>
+</View>
