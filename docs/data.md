@@ -37,7 +37,7 @@ The item text that is included is cut off at about 50 characters, and is often g
 
 Each transaction gets one spend category. The category decides which rules apply to it.
 
-`data_exploration/mcc_to_category.csv` maps every MCC label found in the OSU rows to one of these 15 categories:
+The rules YAML defines 16 categories. `data_exploration/mcc_to_category.csv` maps every MCC label found in the OSU rows to one of the first 15. The 16th, Instructional / research food, can't be told from an MCC, so only a person or a model reading the row can assign it.
 
 - Equipment & tools
 - Services, shipping & fees
@@ -54,6 +54,9 @@ Each transaction gets one spend category. The category decides which rules apply
 - Restricted items
 - Parking & tolls
 - Other / unclear (MCCs that no rule covers yet)
+- Instructional / research food
+
+How category labels are made and scored is in `evals/categorizer/codebook.md` and `decisions.md` (2026-11-29).
 
 ## Data contracts
 
@@ -78,6 +81,12 @@ The real data can't test every check, so we build three test sets.
 They are generated, not hand-written: `python -m flag_it.fixtures.build` rebuilds them from `src/flag_it/fixtures/build.py` and the rules YAML, and a test fails if the committed files are stale. Rebuild after changing the contracts or the rules YAML. Load them in tests with `flag_it.fixtures`, or write them all into an empty Postgres database with `flag_it.fixtures.seed.seed(conn)`.
 
 These are not the test sets in the [Synthetic data plan](#synthetic-data-plan). Rule fixtures for each check's thresholds live with the rule checks.
+
+## Categorizer evaluation
+
+Human labels for the spend category live in `evals/categorizer/`: a sample of dev and test rows, labeled blind
+in Label Studio against `evals/categorizer/codebook.md`. The labels file holds row keys (`SOURCE_FILE:ROWID`)
+and label fields only. The workflow is in `evals/categorizer/README.md`.
 
 ## Open questions
 

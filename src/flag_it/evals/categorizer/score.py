@@ -109,3 +109,127 @@ def coverage_curve(frame: pd.DataFrame, thresholds: list[float]) -> list[dict]:
             }
         )
     return out
+
+
+_SLICE_NAMES = {
+    "seen": {True: "seen", False: "new"},
+    "informative": {True: "text", False: "generic"},
+}
+
+
+def slice_accuracy(frame: pd.DataFrame, column: str) -> dict[str, tuple[float, int]]:
+    scored = frame[frame["weight"] > 0]
+    out = {}
+    for value, part in scored.groupby(column):
+        w = part["weight"]
+        out[_SLICE_NAMES[column][bool(value)]] = (
+            float((w * part["correct"]).sum() / w.sum()),
+            len(part),
+        )
+    return out
+
+
+def _pct(x: float) -> str:
+    return "n/a" if x != x else f"{100 * x:.1f}%"
+
+
+def render_markdown(model_version, set_names, frame, labels, rules, thresholds) -> str:
+    acc, margin, n = weighted_accuracy(frame)
+    agree, pairs = self_agreement(labels)
+    extras = frame[frame["is_extra"] & (frame["confidence_label"] != "cant_tell")]
+    lines = [
+        f"# Categorizer report: {model_version} on {', '.join(set_names)}",
+        "",
+        "## Accuracy",
+        "",
+        f"- Overall, re-weighted to the real mix: **{_pct(acc)} ± {_pct(margin)}** (n = {n})",
+        f"- Labeler self-agreement (ceiling): {_pct(agree)} (n = {pairs})",
+        "",
+        "## Slices",
+        "",
+        "| Slice | Accuracy | n |",
+        "|---|---|---|",
+    ]
+    for column in ("seen", "informative"):
+        for name, (a, k) in slice_accuracy(frame, column).items():
+            lines.append(f"| {name} | {_pct(a)} | {k} |")
+    if len(extras):
+        lines.append(
+            f"| targeted extras (unweighted) | {_pct(extras['correct'].mean())} | {len(extras)} |"
+        )
+    lines += [
+        "",
+        "## Costly errors",
+        "",
+        "Mistakes where the true category runs rules the predicted one doesn't.",
+        "",
+    ]
+    errors = costly_errors(frame, rules)
+    lines += (
+        ["| True | Predicted | Rows | Rules skipped |", "|---|---|---|---|"]
+        + [
+            f"| {e['true']} | {e['pred']} | {e['count']} | {', '.join(e['missed_rules'])} |"
+            for e in errors
+        ]
+        if errors
+        else ["None."]
+    )
+    lines += [
+        "",
+        "## Coverage by confidence",
+        "",
+        "| Accept at ≥ | Coverage | Accuracy of accepted | `cant_tell` rows below |",
+        "|---|---|---|---|",
+    ]
+    for p in coverage_curve(frame, thresholds):
+        lines.append(
+            f"| {p['threshold']:.1f} | {_pct(p['coverage'])} | {_pct(p['accuracy'])} | {_pct(p['cant_tell_below'])} |"
+        )
+    counts = frame["confidence_label"].value_counts().to_dict()
+    lines += [
+        "",
+        "## Labels",
+        "",
+        f"- {len(frame)} labeled rows: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())),
+        f"- `cant_tell` share: {_pct(counts.get('cant_tell', 0) / len(frame)) if len(frame) else 'n/a'}",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> None:
+    import argparse
+    from pathlib import Path
+
+    from flag_it.contracts.rules import load_rules
+    from flag_it.evals.categorizer.config import load_config
+    from flag_it.evals.categorizer.data import prepare, read_raw
+    from flag_it.evals.categorizer.labels import read_labels
+    from flag_it.understand.categorize import load_lookup
+
+    parser = argparse.ArgumentParser(prog="python -m flag_it.evals.categorizer.score")
+    parser.add_argument("sets", nargs="+", help="sample sets to score together, such as pilot dev2")
+    args = parser.parse_args(argv)
+    config, rules = load_config(), load_rules()
+    lookup = load_lookup(rules)
+    rows = prepare(read_raw(config.data_path), lookup, config)
+    samples = pd.concat(
+        pd.read_csv(Path("evals/categorizer/samples") / f"{s}.csv") for s in args.sets
+    )
+    predictor = LookupPredictor(lookup.version)
+    labels = read_labels()
+    frame = scored_frame(
+        labels, samples, rows, predictor.predict(rows[rows["row_key"].isin(samples["row_key"])])
+    )
+    out = Path("evals/categorizer/reports") / f"{'+'.join(args.sets)}-{predictor.version}.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(
+        render_markdown(
+            predictor.version, args.sets, frame, labels, rules, config.coverage_thresholds
+        )
+    )
+    print(f"wrote {out}")
+
+
+if __name__ == "__main__":
+    main()

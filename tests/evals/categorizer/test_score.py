@@ -7,8 +7,10 @@ from flag_it.evals.categorizer.labels import Label
 from flag_it.evals.categorizer.score import (
     costly_errors,
     coverage_curve,
+    render_markdown,
     rules_added,
     scored_frame,
+    slice_accuracy,
     self_agreement,
     weighted_accuracy,
 )
@@ -110,3 +112,24 @@ def test_costly_errors_name_the_rules_the_mistake_skips(rules):
         1,
     )
     assert "OSU-EQP-01" in err["missed_rules"]
+
+
+def test_slices_split_seen_and_new():
+    frame = _frame()
+    frame.loc[frame["row_key"] == "r0", "seen"] = False
+    got = slice_accuracy(frame, "seen")
+    assert set(got) == {"seen", "new"}
+    assert got["new"] == (1.0, 1)
+
+
+def test_report_has_the_headline_sections(rules):
+    text = render_markdown("lookup-abc", ["pilot"], _frame(), [], rules, [0.0, 0.6])
+    for heading in (
+        "## Accuracy",
+        "## Slices",
+        "## Costly errors",
+        "## Coverage by confidence",
+        "## Labels",
+    ):
+        assert heading in text
+    assert "lookup-abc" in text
