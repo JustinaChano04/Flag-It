@@ -9,7 +9,14 @@ from pydantic import ValidationError
 import hashlib
 
 from flag_it.contracts.enums import CheckMethod
-from flag_it.contracts.rules import DEFAULT_RULES_PATH, MissingAgentSettings, MissingPipelineSettings, UnknownParamError, default_rules_path, load_rules
+from flag_it.contracts.rules import (
+    DEFAULT_RULES_PATH,
+    MissingAgentSettings,
+    MissingPipelineSettings,
+    UnknownParamError,
+    default_rules_path,
+    load_rules,
+)
 
 
 @pytest.fixture(scope="module")
@@ -59,7 +66,9 @@ def test_real_rules_file_loads_every_rule_and_check(rules):
     raw_checks = [c for r in raw["rules"] for c in r["checks"]]
     checks = [c for r in rules.rules for c in r.checks]
     assert len(checks) == len(raw_checks)
-    assert sum(c.method is CheckMethod.LLM for c in checks) == sum(c["method"] == "llm" for c in raw_checks)
+    assert sum(c.method is CheckMethod.LLM for c in checks) == sum(
+        c["method"] == "llm" for c in raw_checks
+    )
 
 
 def test_rules_version_is_policy_version_plus_file_hash(rules, tmp_path):
@@ -191,7 +200,11 @@ def test_the_real_rules_file_has_agent_settings():
 
 def test_the_real_rules_file_has_pipeline_settings():
     settings = load_rules().pipeline_settings()
-    assert (settings.max_tries, settings.stuck_after_minutes, settings.sweep_grace_minutes) == (5, 30, 5)
+    assert (settings.max_tries, settings.stuck_after_minutes, settings.sweep_grace_minutes) == (
+        5,
+        30,
+        5,
+    )
 
 
 def test_a_file_without_pipeline_settings_fails_loudly_when_they_are_needed(tmp_path):

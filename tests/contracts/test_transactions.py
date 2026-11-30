@@ -35,8 +35,12 @@ def test_raw_rejects_a_half_filled_origin():
 
 def test_raw_from_api_may_carry_mcc_code_and_purpose():
     raw = raw_from_file(
-        source_file=None, source_line_no=None, source="works", external_id="A-1",
-        mcc_code="5812", business_purpose="Team lunch",
+        source_file=None,
+        source_line_no=None,
+        source="works",
+        external_id="A-1",
+        mcc_code="5812",
+        business_purpose="Team lunch",
     )
     assert raw.business_purpose == "Team lunch"
 

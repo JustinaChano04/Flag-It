@@ -54,7 +54,12 @@ def base_ctx(conn=None, **extra):
 
 
 def test_the_functions_are_the_job_names_and_the_sweeps_are_named_cron_jobs():
-    assert [f.name for f in WorkerSettings.functions] == [UNDERSTAND, DECIDE, INVESTIGATE, READ_RECEIPT]
+    assert [f.name for f in WorkerSettings.functions] == [
+        UNDERSTAND,
+        DECIDE,
+        INVESTIGATE,
+        READ_RECEIPT,
+    ]
     names = [job.name for job in WorkerSettings.cron_jobs]
     assert len(names) == len(set(names)) == 5
     assert WorkerSettings.max_tries == RULES.pipeline_settings().max_tries
@@ -80,8 +85,12 @@ def test_the_wrapper_commits_before_it_enqueues(committed_db):
 
     class CheckingQueue:
         def enqueue(self, spec):
-            with psycopg.connect(committed_db) as other:  # a second connection sees only committed rows
-                n = other.execute("SELECT count(*) FROM category_result WHERE txn_id = %s", (txn_id,)).fetchone()[0]
+            with psycopg.connect(
+                committed_db
+            ) as other:  # a second connection sees only committed rows
+                n = other.execute(
+                    "SELECT count(*) FROM category_result WHERE txn_id = %s", (txn_id,)
+                ).fetchone()[0]
             seen.append((spec.name, n))
 
     ctx = base_ctx(connect=lambda: connect(committed_db), queue=CheckingQueue())
@@ -99,7 +108,9 @@ def _waiting_run(conn):
 
 def _investigate_payload(run):
     check_ids = tuple(c.id for _, c in RULES.checks_for("meals_refreshments", CheckMethod.LLM))
-    return InvestigateJob(decision_id=run.decision_id, snapshot_id=run.snapshot_id, check_ids=check_ids).model_dump(mode="json")
+    return InvestigateJob(
+        decision_id=run.decision_id, snapshot_id=run.snapshot_id, check_ids=check_ids
+    ).model_dump(mode="json")
 
 
 def test_an_early_failure_of_investigate_is_retried(conn):
@@ -116,7 +127,10 @@ def test_a_failure_on_the_last_try_ends_the_run_in_human_review(conn):
     asyncio.run(worker.investigate_job(ctx, _investigate_payload(run)))  # returns: nothing to retry
     ended = records.load_decision_run(conn, run.decision_id)
     assert (ended.route, ended.decided_by, ended.escalation_reasons) == (
-        Route.HUMAN_REVIEW, DecidedBy.GUARDRAILS, ("agent_failed",))
+        Route.HUMAN_REVIEW,
+        DecidedBy.GUARDRAILS,
+        ("agent_failed",),
+    )
 
 
 def test_one_transaction_is_driven_from_understand_to_a_route(conn):
@@ -149,4 +163,7 @@ def test_startup_and_the_redis_settings_share_one_default(monkeypatch):
     ctx = {}
     asyncio.run(worker.startup(ctx))  # used to raise KeyError
     assert ctx["queue"].redis_url == DEFAULT_REDIS_URL
-    assert WorkerSettings.redis_settings.host == "localhost" and WorkerSettings.redis_settings.port == 6379
+    assert (
+        WorkerSettings.redis_settings.host == "localhost"
+        and WorkerSettings.redis_settings.port == 6379
+    )

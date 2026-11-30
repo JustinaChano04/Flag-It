@@ -37,7 +37,9 @@ def test_the_queue_lists_waiting_runs(client):
     assert body["contract_version"] == CONTRACT_VERSION
     waiting = {run_id("guardrails_low_confidence"), run_id("agent_failed")}
     assert {item["decision_id"] for item in body["items"]} == waiting
-    assert {summary["decision_id"] for summary in body["summaries"]} == waiting  # one request fills the screen
+    assert {
+        summary["decision_id"] for summary in body["summaries"]
+    } == waiting  # one request fills the screen
     assert all(summary["merchant"] and summary["amount"] for summary in body["summaries"])
 
 
@@ -51,28 +53,41 @@ def test_a_decision_detail(client):
     assert response.status_code == 200
     body = response.json()
     assert body["run"]["decision_id"] == run_id("lodging_stay_2")
-    assert [run["decision_id"] for run in body["history"]] == [run_id("lodging_stay_2"), run_id("lodging_stay_1")]
+    assert [run["decision_id"] for run in body["history"]] == [
+        run_id("lodging_stay_2"),
+        run_id("lodging_stay_1"),
+    ]
     assert body["snapshot"]["payload"]["receipt"] is not None
 
 
 def test_an_unknown_decision_is_404(client):
     response = client.get("/decisions/00000000-0000-0000-0000-00000000dead")
-    assert (response.status_code, response.json()["detail"]) == (404, "unknown decision_id")  # not FastAPI's "Not Found"
+    assert (response.status_code, response.json()["detail"]) == (
+        404,
+        "unknown decision_id",
+    )  # not FastAPI's "Not Found"
 
 
 def test_posting_a_review_returns_the_outcome(client):
     body = {"reviewer": "Ana", "final": "approve", "reason": "Fine."}
     response = client.post(f"/decisions/{run_id('agent_failed')}/review", json=body)
     assert response.status_code == 201
-    assert (response.json()["reviewer"], response.json()["decision_id"]) == ("ana", run_id("agent_failed"))  # the name is saved normalized
-    assert run_id("agent_failed") not in {i["decision_id"] for i in client.get("/reviews/queue").json()["items"]}
+    assert (response.json()["reviewer"], response.json()["decision_id"]) == (
+        "ana",
+        run_id("agent_failed"),
+    )  # the name is saved normalized
+    assert run_id("agent_failed") not in {
+        i["decision_id"] for i in client.get("/reviews/queue").json()["items"]
+    }
 
 
 def test_a_review_with_unknown_ids_is_422_with_each_problem(client):
     body = {"reviewer": "Ana", "final": "flag", "missed_rule_ids": ["OSU-XYZ-99"]}
     response = client.post(f"/decisions/{run_id('agent_failed')}/review", json=body)
     assert response.status_code == 422
-    assert response.json()["detail"] == [{"loc": ["body", "missed_rule_ids", "0"], "msg": "OSU-XYZ-99 is not an active rule"}]
+    assert response.json()["detail"] == [
+        {"loc": ["body", "missed_rule_ids", "0"], "msg": "OSU-XYZ-99 is not an active rule"}
+    ]
 
 
 def test_a_malformed_review_is_422(client):
@@ -81,13 +96,20 @@ def test_a_malformed_review_is_422(client):
 
 
 def test_reviewing_a_run_without_a_route_is_409(client):
-    response = client.post(f"/decisions/{run_id('agent_working')}/review", json={"reviewer": "Ana", "final": "approve"})
+    response = client.post(
+        f"/decisions/{run_id('agent_working')}/review", json={"reviewer": "Ana", "final": "approve"}
+    )
     assert response.status_code == 409
 
 
 def test_reviewing_an_unknown_run_is_404(client):
-    response = client.post("/decisions/00000000-0000-0000-0000-00000000dead/review", json={"reviewer": "Ana", "final": "approve"})
-    assert response.status_code == 404 and response.json()["detail"].startswith("unknown decision_id")
+    response = client.post(
+        "/decisions/00000000-0000-0000-0000-00000000dead/review",
+        json={"reviewer": "Ana", "final": "approve"},
+    )
+    assert response.status_code == 404 and response.json()["detail"].startswith(
+        "unknown decision_id"
+    )
 
 
 def test_the_receipt_file_is_streamed_with_its_type(client, store):
@@ -103,7 +125,10 @@ def test_the_receipt_file_is_streamed_with_its_type(client, store):
 def test_a_receipt_file_missing_from_storage_is_404(client):
     file = fixtures.receipt_files()["receipt_matched"]
     response = client.get(f"/receipts/{file.receipt_id}/file")
-    assert (response.status_code, response.json()["detail"]) == (404, "the receipt file is missing from storage")
+    assert (response.status_code, response.json()["detail"]) == (
+        404,
+        "the receipt file is missing from storage",
+    )
 
 
 def test_an_unknown_receipt_is_404(client):

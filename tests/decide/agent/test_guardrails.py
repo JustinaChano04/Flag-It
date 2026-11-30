@@ -20,14 +20,24 @@ FIELD = {"kind": "field", "ref": "transaction.amount"}
 
 
 def output(*verdicts):
-    return AgentOutput.model_validate({"verdicts": [
-        {"check_id": c, "result": r, "confidence": conf, "evidence": list(ev)} for c, r, conf, *ev in verdicts
-    ]})
+    return AgentOutput.model_validate(
+        {
+            "verdicts": [
+                {"check_id": c, "result": r, "confidence": conf, "evidence": list(ev)}
+                for c, r, conf, *ev in verdicts
+            ]
+        }
+    )
 
 
 def run_guardrails(out, ledger=None, snapshot=SNAPSHOT):
     return apply_guardrails(
-        out, snapshot=snapshot, rules=RULES, ledger=ledger or ToolLedger(), settings=SETTINGS, decision_id=uuid4()
+        out,
+        snapshot=snapshot,
+        rules=RULES,
+        ledger=ledger or ToolLedger(),
+        settings=SETTINGS,
+        decision_id=uuid4(),
     )
 
 
@@ -38,16 +48,25 @@ def cite(kind, ref):
 def test_all_pass_is_agent_approve():
     result = run_guardrails(output(("OSU-GEN-06a", "pass", 0.9), ("OSU-PRH-09a", "pass", 0.9)))
     assert (result.route, result.decided_by, result.escalation_reasons, result.flags) == (
-        Route.AGENT_APPROVE, DecidedBy.AGENT, (), ()
+        Route.AGENT_APPROVE,
+        DecidedBy.AGENT,
+        (),
+        (),
     )
 
 
 def test_a_fail_is_agent_flag_and_becomes_a_flag_scored_with_the_confidence():
-    result = run_guardrails(output(("OSU-GEN-06a", "pass", 0.9), ("OSU-PRH-09a", "fail", 0.8, POLICY, FIELD)))
+    result = run_guardrails(
+        output(("OSU-GEN-06a", "pass", 0.9), ("OSU-PRH-09a", "fail", 0.8, POLICY, FIELD))
+    )
     assert (result.route, result.decided_by) == (Route.AGENT_FLAG, DecidedBy.AGENT)
     [flag] = result.flags
     assert (flag.check_id, flag.rule_id, flag.result, flag.source, flag.score) == (
-        "OSU-PRH-09a", "OSU-PRH-09", FlagResult.FAIL, FlagSource.LLM, 0.8
+        "OSU-PRH-09a",
+        "OSU-PRH-09",
+        FlagResult.FAIL,
+        FlagSource.LLM,
+        0.8,
     )
     assert flag.severity == RULES.rule("OSU-PRH-09").severity and len(flag.evidence) == 2
 
@@ -62,7 +81,9 @@ def test_an_unsure_verdict_goes_to_a_person_with_an_unclear_flag():
 def test_low_confidence_goes_to_a_person_even_on_a_pass():
     below = SETTINGS.min_confidence - 0.01
     result = run_guardrails(output(("OSU-GEN-06a", "pass", 0.9), ("OSU-PRH-09a", "pass", below)))
-    assert result.route is Route.HUMAN_REVIEW and result.escalation_reasons == ("low_confidence:OSU-PRH-09a",)
+    assert result.route is Route.HUMAN_REVIEW and result.escalation_reasons == (
+        "low_confidence:OSU-PRH-09a",
+    )
     at = run_guardrails(output(("OSU-GEN-06a", "pass", SETTINGS.min_confidence)))
     assert at.route is Route.AGENT_APPROVE  # at the threshold is enough
 
@@ -70,15 +91,24 @@ def test_low_confidence_goes_to_a_person_even_on_a_pass():
 def test_an_unresolved_citation_goes_to_a_person_and_makes_no_flag():
     bad = {"kind": "receipt", "ref": "receipt.line_items[4]"}  # the snapshot has no receipt
     result = run_guardrails(output(("OSU-PRH-09a", "fail", 0.9, POLICY, bad)))
-    assert result.route is Route.HUMAN_REVIEW and result.escalation_reasons == ("citation_unresolved",)
+    assert result.route is Route.HUMAN_REVIEW and result.escalation_reasons == (
+        "citation_unresolved",
+    )
     assert result.flags == ()
 
 
 def test_several_conditions_each_give_their_reason_in_check_order():
-    result = run_guardrails(output(
-        ("OSU-PRH-09a", "unsure", 0.4, FIELD), ("OSU-GEN-06a", "pass", 0.3),
-    ))
-    assert result.escalation_reasons == ("low_confidence:OSU-GEN-06a", "unsure:OSU-PRH-09a", "low_confidence:OSU-PRH-09a")
+    result = run_guardrails(
+        output(
+            ("OSU-PRH-09a", "unsure", 0.4, FIELD),
+            ("OSU-GEN-06a", "pass", 0.3),
+        )
+    )
+    assert result.escalation_reasons == (
+        "low_confidence:OSU-GEN-06a",
+        "unsure:OSU-PRH-09a",
+        "low_confidence:OSU-PRH-09a",
+    )
 
 
 def test_a_verdict_on_a_code_check_counts_for_the_route_but_makes_no_flag():
@@ -132,26 +162,45 @@ def test_a_params_citation_resolves_when_some_rule_defines_the_param():
 def test_receipt_lines_resolve_when_the_receipt_has_them():
     snapshot = fixtures.snapshot("receipt_mismatch")
     payload = snapshot.payload.model_dump(mode="json")
-    assert payload["receipt"] is not None and payload["receipt"]["line_items"], "pick a fixture with receipt lines"
-    assert not unresolved_citation(cite("receipt", "receipt.line_items[0].description"), payload, RULES, ToolLedger())
-    assert unresolved_citation(cite("receipt", "receipt.line_items[99]"), payload, RULES, ToolLedger())
+    assert (
+        payload["receipt"] is not None and payload["receipt"]["line_items"]
+    ), "pick a fixture with receipt lines"
+    assert not unresolved_citation(
+        cite("receipt", "receipt.line_items[0].description"), payload, RULES, ToolLedger()
+    )
+    assert unresolved_citation(
+        cite("receipt", "receipt.line_items[99]"), payload, RULES, ToolLedger()
+    )
 
 
 def test_escalate_is_a_human_review_decided_by_the_guardrails():
     result = escalate("agent_failed")
     assert (result.route, result.decided_by, result.escalation_reasons, result.flags) == (
-        Route.HUMAN_REVIEW, DecidedBy.GUARDRAILS, ("agent_failed",), ()
+        Route.HUMAN_REVIEW,
+        DecidedBy.GUARDRAILS,
+        ("agent_failed",),
+        (),
     )
 
 
-@pytest.mark.parametrize("name", sorted(set(fixtures.agent_outputs()) & set(fixtures.decision_runs())))
+@pytest.mark.parametrize(
+    "name", sorted(set(fixtures.agent_outputs()) & set(fixtures.decision_runs()))
+)
 def test_the_fixtures_agree_with_the_guardrails(name):
     run = fixtures.decision_run(name)
     result = apply_guardrails(
-        fixtures.agent_output(name), snapshot=fixtures.snapshot_for(run), rules=RULES, ledger=ToolLedger(),
-        settings=SETTINGS, decision_id=run.decision_id,
+        fixtures.agent_output(name),
+        snapshot=fixtures.snapshot_for(run),
+        rules=RULES,
+        ledger=ToolLedger(),
+        settings=SETTINGS,
+        decision_id=run.decision_id,
     )
-    assert (result.route, result.decided_by, result.escalation_reasons) == (run.route, run.decided_by, run.escalation_reasons)
+    assert (result.route, result.decided_by, result.escalation_reasons) == (
+        run.route,
+        run.decided_by,
+        run.escalation_reasons,
+    )
     llm_flags = {(f.check_id, f.result) for f in fixtures.flags(name) if f.source is FlagSource.LLM}
     assert {(f.check_id, f.result) for f in result.flags} == llm_flags
 

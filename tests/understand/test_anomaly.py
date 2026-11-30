@@ -24,19 +24,29 @@ TEN = [Decimal(a) for a in ("100", "102", "104", "106", "108", "110", "112", "11
 _lines = iter(range(1000, 100000))
 
 
-def save_txn(conn, amount, on: date, *, cardholder_id: str = "01000|SMITH|J", renormalized_amount=None):
+def save_txn(
+    conn, amount, on: date, *, cardholder_id: str = "01000|SMITH|J", renormalized_amount=None
+):
     """One history transaction: its raw row, txn row, and normalized row (version 1). With
     `renormalized_amount`, a later version 2 row with that amount is saved too."""
     raw = raw_from_file(raw_id=uuid4(), source_line_no=next(_lines))
     txn_id = uuid4()
     records.save_raw_transaction(conn, raw)
     records.save_txn(conn, txn_id, raw.raw_id)
-    versions = [("1", amount)] + ([("2", renormalized_amount)] if renormalized_amount is not None else [])
+    versions = [("1", amount)] + (
+        [("2", renormalized_amount)] if renormalized_amount is not None else []
+    )
     for version, version_amount in versions:
         records.save_normalized_transaction(
             conn,
-            normalized(txn_id=txn_id, raw_id=raw.raw_id, amount=str(version_amount), transaction_date=on,
-                       cardholder_id=cardholder_id, normalizer_version=version),
+            normalized(
+                txn_id=txn_id,
+                raw_id=raw.raw_id,
+                amount=str(version_amount),
+                transaction_date=on,
+                cardholder_id=cardholder_id,
+                normalizer_version=version,
+            ),
         )
     return txn_id
 
@@ -55,7 +65,9 @@ def test_robust_z_uses_the_median_and_the_mad():
 
 
 def test_constant_spending_uses_the_mad_floor_instead_of_dividing_by_zero():
-    assert robust_z(Decimal("52"), [Decimal("50")] * 10, Decimal("1.00")) == pytest.approx(0.6745 * 2)
+    assert robust_z(Decimal("52"), [Decimal("50")] * 10, Decimal("1.00")) == pytest.approx(
+        0.6745 * 2
+    )
 
 
 def test_the_packaged_settings_load():
@@ -66,7 +78,11 @@ def test_the_packaged_settings_load():
 def test_a_cardholder_with_enough_history_is_scored(conn):
     save_history(conn)
     result = score_anomaly(conn, scored(), CONFIG)
-    assert (result.status, result.history_length, result.model_version) == (AnomalyStatus.SCORED, 10, "robust-z-test")
+    assert (result.status, result.history_length, result.model_version) == (
+        AnomalyStatus.SCORED,
+        10,
+        "robust-z-test",
+    )
     assert result.score == pytest.approx(0.6745 * 303 / 5)
     assert result.as_of == datetime(2025, 1, 14, tzinfo=timezone.utc)
 
@@ -74,7 +90,11 @@ def test_a_cardholder_with_enough_history_is_scored(conn):
 def test_too_little_history_is_insufficient_not_zero(conn):
     save_history(conn, TEN[:9])
     result = score_anomaly(conn, scored(), CONFIG)
-    assert (result.status, result.score, result.history_length) == (AnomalyStatus.INSUFFICIENT_HISTORY, None, 9)
+    assert (result.status, result.score, result.history_length) == (
+        AnomalyStatus.INSUFFICIENT_HISTORY,
+        None,
+        9,
+    )
 
 
 def test_transactions_on_or_after_the_date_are_never_used(conn):
@@ -108,6 +128,9 @@ def test_the_scored_transaction_is_not_its_own_history(conn):
     records.save_raw_transaction(conn, raw)
     records.save_txn(conn, TXN_ID, raw.raw_id)
     records.save_normalized_transaction(
-        conn, normalized(txn_id=TXN_ID, raw_id=raw.raw_id, transaction_date=SCORED_DATE - timedelta(days=5))
+        conn,
+        normalized(
+            txn_id=TXN_ID, raw_id=raw.raw_id, transaction_date=SCORED_DATE - timedelta(days=5)
+        ),
     )
     assert len(cardholder_history(conn, scored())) == 10

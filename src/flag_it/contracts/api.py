@@ -6,7 +6,15 @@ from uuid import UUID
 
 from pydantic import Field, model_validator
 
-from flag_it.contracts.common import CONTRACT_VERSION, InputModel, Money, NonEmptyStr, RecordModel, RuleId, SemVer
+from flag_it.contracts.common import (
+    CONTRACT_VERSION,
+    InputModel,
+    Money,
+    NonEmptyStr,
+    RecordModel,
+    RuleId,
+    SemVer,
+)
 from flag_it.contracts.decide import AgentVerdict, DecisionRun, Flag
 from flag_it.contracts.enums import IntakeStatus, ReviewFinal, Severity
 from flag_it.contracts.review import FlagReview, ReviewOutcome

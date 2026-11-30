@@ -54,7 +54,9 @@ def test_job_checks_are_llm_checks_for_the_category_and_match_the_answers(rules,
 
 def test_a_read_receipt_job_per_receipt():
     jobs = read_receipt_jobs()
-    assert {(j.receipt_id, j.txn_id) for j in jobs.values()} == {(r.receipt_id, r.txn_id) for r in receipts().values()}
+    assert {(j.receipt_id, j.txn_id) for j in jobs.values()} == {
+        (r.receipt_id, r.txn_id) for r in receipts().values()
+    }
 
 
 def test_reviews_point_at_runs_and_their_flags(rules, built):

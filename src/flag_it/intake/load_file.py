@@ -77,12 +77,16 @@ def load_rows(conn: Conn, source_file: str, lines: TextIO) -> LoadReport:
                 records.save_normalized_transaction(conn, txn)
                 txn_ids.append(txn_id)
         loaded += 1
-    return LoadReport(loaded=loaded, skipped=skipped, not_normalized=tuple(not_normalized), txn_ids=tuple(txn_ids))
+    return LoadReport(
+        loaded=loaded, skipped=skipped, not_normalized=tuple(not_normalized), txn_ids=tuple(txn_ids)
+    )
 
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m flag_it.intake.load_file")
-    parser.add_argument("path", type=Path, help="a monthly export CSV, such as data/raw/ok_pcard_2025-01.csv")
+    parser.add_argument(
+        "path", type=Path, help="a monthly export CSV, such as data/raw/ok_pcard_2025-01.csv"
+    )
     args = parser.parse_args(argv)
     with connect() as conn, args.path.open(encoding="utf-8-sig", newline="") as lines:
         report = load_rows(conn, args.path.name, lines)
@@ -91,9 +95,13 @@ def main(argv: list[str] | None = None) -> None:
     for txn_id in report.txn_ids:
         queue.enqueue(understand_spec(txn_id))
     if isinstance(queue, NoOpQueue) and report.txn_ids:
-        print(f"FLAG_IT_REDIS_URL is not set: {len(report.txn_ids)} transactions were stored but not queued")
-    print(f"{args.path.name}: {report.loaded} loaded, {report.skipped} already loaded, "
-          f"{len(report.not_normalized)} kept raw only")
+        print(
+            f"FLAG_IT_REDIS_URL is not set: {len(report.txn_ids)} transactions were stored but not queued"
+        )
+    print(
+        f"{args.path.name}: {report.loaded} loaded, {report.skipped} already loaded, "
+        f"{len(report.not_normalized)} kept raw only"
+    )
     for line, problem in report.not_normalized[:20]:
         print(f"  line {line}: {problem}")
 

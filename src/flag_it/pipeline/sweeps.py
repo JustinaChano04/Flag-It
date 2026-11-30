@@ -20,7 +20,9 @@ from flag_it.db.connection import Conn
 from flag_it.pipeline.jobs import JobSpec, decide_spec, read_receipt_spec, understand_spec
 
 SWEEP_LIMIT = 500  # jobs per sweep run, oldest first, so a backlog drains over several runs
-_CURRENT = "NOT EXISTS (SELECT 1 FROM decision_run later WHERE later.replaces_decision_id = r.decision_id)"
+_CURRENT = (
+    "NOT EXISTS (SELECT 1 FROM decision_run later WHERE later.replaces_decision_id = r.decision_id)"
+)
 
 
 def _grace(now: datetime, settings: PipelineSettings) -> datetime:
@@ -54,7 +56,11 @@ def unrun_transactions(
 
 
 def unread_receipts(
-    conn: Conn, now: datetime, settings: PipelineSettings, reader_model: str, limit: int = SWEEP_LIMIT
+    conn: Conn,
+    now: datetime,
+    settings: PipelineSettings,
+    reader_model: str,
+    limit: int = SWEEP_LIMIT,
 ) -> tuple[JobSpec, ...]:
     """Receipt files older than the grace that this reader model has not read: one read_receipt job each."""
     rows = conn.execute(
@@ -67,7 +73,11 @@ def unread_receipts(
 
 
 def lost_receipts(
-    conn: Conn, now: datetime, settings: PipelineSettings, reader_model: str, limit: int = SWEEP_LIMIT
+    conn: Conn,
+    now: datetime,
+    settings: PipelineSettings,
+    reader_model: str,
+    limit: int = SWEEP_LIMIT,
 ) -> tuple[JobSpec, ...]:
     """Current runs whose snapshot receipt is not the transaction's latest extraction (the extraction
     committed after the run built its snapshot): one late_receipt decide job each."""
@@ -104,7 +114,10 @@ def stuck_runs(conn: Conn, now: datetime, settings: PipelineSettings) -> tuple[D
     ended = []
     for row in rows:
         run = records.fill_route(
-            conn, row["decision_id"], route=Route.HUMAN_REVIEW, decided_by=DecidedBy.GUARDRAILS,
+            conn,
+            row["decision_id"],
+            route=Route.HUMAN_REVIEW,
+            decided_by=DecidedBy.GUARDRAILS,
             escalation_reasons=("agent_failed",),
         )
         if run is not None:

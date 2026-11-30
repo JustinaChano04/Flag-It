@@ -21,7 +21,14 @@ from uuid import uuid4
 from psycopg.errors import UniqueViolation
 
 from flag_it.contracts.decide import DecisionRun
-from flag_it.contracts.enums import CheckMethod, DecidedBy, FlagResult, FlagSource, Route, RunTrigger
+from flag_it.contracts.enums import (
+    CheckMethod,
+    DecidedBy,
+    FlagResult,
+    FlagSource,
+    Route,
+    RunTrigger,
+)
 from flag_it.contracts.jobs import DecideJob, load_job
 from flag_it.contracts.rules import RuleSet
 from flag_it.db import records
@@ -55,7 +62,9 @@ class DecideContext:
     unsupported: Mapping[str, str] = UNSUPPORTED
 
 
-def _has_work(conn: Conn, ctx: DecideContext, job: DecideJob, current: DecisionRun | None, now: datetime) -> bool:
+def _has_work(
+    conn: Conn, ctx: DecideContext, job: DecideJob, current: DecisionRun | None, now: datetime
+) -> bool:
     if job.trigger is RunTrigger.INITIAL:
         return current is None
     if current is None:  # a rerun replaces a run, so there must be one
@@ -72,10 +81,16 @@ def _has_work(conn: Conn, ctx: DecideContext, job: DecideJob, current: DecisionR
     )
 
 
-def _investigation_checks(ctx: DecideContext, category: str, outcome: RuleCheckOutcome) -> tuple[str, ...]:
+def _investigation_checks(
+    ctx: DecideContext, category: str, outcome: RuleCheckOutcome
+) -> tuple[str, ...]:
     """The applicable llm checks, then each code check this run found unclear."""
     ids = [check.id for _, check in ctx.rules.checks_for(category, CheckMethod.LLM)]
-    ids += [f.check_id for f in outcome.flags if f.source is FlagSource.CODE and f.result is FlagResult.UNCLEAR]
+    ids += [
+        f.check_id
+        for f in outcome.flags
+        if f.source is FlagSource.CODE and f.result is FlagResult.UNCLEAR
+    ]
     return tuple(dict.fromkeys(ids))
 
 
@@ -84,12 +99,21 @@ def _decide(
 ) -> tuple[JobSpec, ...]:
     decision_id = uuid4()
     snapshot = build_snapshot(
-        conn, job.txn_id, now=now, mcc_version=ctx.mcc_version, anomaly_version=ctx.anomaly_version,
+        conn,
+        job.txn_id,
+        now=now,
+        mcc_version=ctx.mcc_version,
+        anomaly_version=ctx.anomaly_version,
         reader_model=ctx.reader_model,
     )
     outcome = run_rule_checks(
-        snapshot, ctx.rules, decision_id=decision_id, deployment=ctx.deployment, calendar=ctx.calendar,
-        checkers=ctx.checkers, unsupported=ctx.unsupported,
+        snapshot,
+        ctx.rules,
+        decision_id=decision_id,
+        deployment=ctx.deployment,
+        calendar=ctx.calendar,
+        checkers=ctx.checkers,
+        unsupported=ctx.unsupported,
     )
     prior = prior_final(conn, job.txn_id) if current is not None else None
 
@@ -126,27 +150,36 @@ def _decide(
     if not check_ids:  # nothing for the agent to judge: a person looks at it
         log.error("run %s needs the agent but has no checks to give it", decision_id)
         records.fill_route(
-            conn, decision_id, route=Route.HUMAN_REVIEW, decided_by=DecidedBy.GUARDRAILS,
+            conn,
+            decision_id,
+            route=Route.HUMAN_REVIEW,
+            decided_by=DecidedBy.GUARDRAILS,
             escalation_reasons=("agent_failed",),
         )
         return ()
     return (investigate_spec(decision_id, snapshot.snapshot_id, check_ids),)
 
 
-def handle_decide(conn: Conn, ctx: DecideContext, payload: Mapping[str, Any], *, now: datetime) -> tuple[JobSpec, ...]:
+def handle_decide(
+    conn: Conn, ctx: DecideContext, payload: Mapping[str, Any], *, now: datetime
+) -> tuple[JobSpec, ...]:
     """Returns the jobs to enqueue next: one `investigate` job, or none."""
     job = load_job(DecideJob, payload)  # rejects a job from another major contract version
     current = records.load_current_decision(conn, job.txn_id)
     if not _has_work(conn, ctx, job, current, now):
         return ()
     try:
-        with conn.transaction():  # a savepoint: the snapshot, run and flags are saved together or not at all
+        with (
+            conn.transaction()
+        ):  # a savepoint: the snapshot, run and flags are saved together or not at all
             return _decide(conn, ctx, job, current, now)
     except UniqueViolation:
         # Two jobs for one transaction passed the check above together; the other one's run stands.
         # Any other duplicate key is a real failure, so confirm the other run exists.
         if current is None:
-            row = conn.execute("SELECT 1 FROM decision_run WHERE txn_id = %s", (job.txn_id,)).fetchone()
+            row = conn.execute(
+                "SELECT 1 FROM decision_run WHERE txn_id = %s", (job.txn_id,)
+            ).fetchone()
         else:
             row = conn.execute(
                 "SELECT 1 FROM decision_run WHERE replaces_decision_id = %s", (current.decision_id,)

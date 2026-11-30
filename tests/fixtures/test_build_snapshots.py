@@ -28,7 +28,11 @@ def test_chain_snapshots_share_their_parts_except_the_receipt(rules):
     snaps = snapshots(rules)
     for txn in ("lodging_stay", "missing_document"):
         first, second = snaps[f"{txn}_1"].payload, snaps[f"{txn}_2"].payload
-        assert (first.transaction, first.category, first.anomaly) == (second.transaction, second.category, second.anomaly)
+        assert (first.transaction, first.category, first.anomaly) == (
+            second.transaction,
+            second.category,
+            second.anomaly,
+        )
         assert snaps[f"{txn}_1"].created_at < snaps[f"{txn}_2"].created_at
     assert snaps["lodging_stay_1"].payload.receipt is None
     assert snaps["lodging_stay_2"].payload.receipt is not None

@@ -13,7 +13,13 @@ from flag_it.db.connection import Conn
 
 
 def build_snapshot(
-    conn: Conn, txn_id: UUID, *, now: datetime, mcc_version: str, anomaly_version: str, reader_model: str
+    conn: Conn,
+    txn_id: UUID,
+    *,
+    now: datetime,
+    mcc_version: str,
+    anomaly_version: str,
+    reader_model: str,
 ) -> CombinedExpenseSnapshot:
     """Save and return a new snapshot. Raises records.NotFound when a stage result is missing."""
     payload = CombinedExpense(

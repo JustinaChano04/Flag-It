@@ -20,7 +20,9 @@ def transaction_view(conn: Conn, txn_id: UUID) -> TransactionView | None:
         transaction = records.load_normalized_transaction(conn, txn_id)
     except records.NotFound:
         transaction = None
-    decision = next((run for run in records.load_decision_history(conn, txn_id) if run.route is not None), None)
+    decision = next(
+        (run for run in records.load_decision_history(conn, txn_id) if run.route is not None), None
+    )
     flags = records.load_flags(conn, decision.decision_id) if decision else ()
     return TransactionView(txn_id=txn_id, transaction=transaction, decision=decision, flags=flags)
 

@@ -33,7 +33,9 @@ NAMESPACE = uuid5(NAMESPACE_URL, "https://github.com/JustinaChano04/Flag-It/fixt
 
 DECIDED_AT = datetime(2025, 3, 3, 15, 0, tzinfo=timezone.utc)  # initial runs
 LATE_AT = datetime(2025, 3, 6, 15, 0, tzinfo=timezone.utc)  # the late folio's rerun
-SIGNOFF = datetime(2025, 4, 10, 23, 59, tzinfo=timezone.utc)  # billing-cycle sign-off: due_at of pending checks
+SIGNOFF = datetime(
+    2025, 4, 10, 23, 59, tzinfo=timezone.utc
+)  # billing-cycle sign-off: due_at of pending checks
 DEADLINE_AT = datetime(2025, 4, 11, 6, 0, tzinfo=timezone.utc)  # the deadline job's rerun
 
 READER = "qwen3-vl:8b-q4_K_M"
@@ -65,51 +67,133 @@ class TxnSpec:
 # Merchants are made up. MCC labels are real labels from the public export.
 CATEGORY_TXNS: dict[str, TxnSpec] = {
     "cat_airfare_baggage": TxnSpec(
-        "airfare_baggage", "AIRLINES  AIR CARRIERS", "PRAIRIE AIR 0012345678901", "PRAIRIE AIR", "386.20",
-        "Airfare."),
+        "airfare_baggage",
+        "AIRLINES  AIR CARRIERS",
+        "PRAIRIE AIR 0012345678901",
+        "PRAIRIE AIR",
+        "386.20",
+        "Airfare.",
+    ),
     "cat_lodging": TxnSpec(
-        "lodging", "LODGING  HOTELS  MOTELS  RESORTS", "CIMARRON INN STILLWATER", "CIMARRON INN STILLWATER",
-        "289.00", "One hotel night."),
+        "lodging",
+        "LODGING  HOTELS  MOTELS  RESORTS",
+        "CIMARRON INN STILLWATER",
+        "CIMARRON INN STILLWATER",
+        "289.00",
+        "One hotel night.",
+    ),
     "cat_ground_transportation": TxnSpec(
-        "ground_transportation", "TAXICABS/LIMOUSINES", "REDDIRT CAB CO", "REDDIRT CAB CO", "38.50", "Cab ride."),
+        "ground_transportation",
+        "TAXICABS/LIMOUSINES",
+        "REDDIRT CAB CO",
+        "REDDIRT CAB CO",
+        "38.50",
+        "Cab ride.",
+    ),
     "cat_parking_tolls": TxnSpec(
-        "parking_tolls", "TOLLS  ROAD AND BRIDGE FEES", "TURNPIKE TOLL 0447", "TURNPIKE TOLL", "6.75",
-        "Turnpike toll."),
+        "parking_tolls",
+        "TOLLS  ROAD AND BRIDGE FEES",
+        "TURNPIKE TOLL 0447",
+        "TURNPIKE TOLL",
+        "6.75",
+        "Turnpike toll.",
+    ),
     "cat_meals_refreshments": TxnSpec(
-        "meals_refreshments", "EATING PLACES  RESTAURANTS", "SQ *CAMPUS CORNER CAFE", "CAMPUS CORNER CAFE",
-        "84.60", "Restaurant meal."),
+        "meals_refreshments",
+        "EATING PLACES  RESTAURANTS",
+        "SQ *CAMPUS CORNER CAFE",
+        "CAMPUS CORNER CAFE",
+        "84.60",
+        "Restaurant meal.",
+    ),
     "cat_instructional_research_food": TxnSpec(
-        "instructional_research_food", "GROCERY STORES  SUPERMARKETS", "PRAIRIE FRESH MARKET #112",
-        "PRAIRIE FRESH MARKET", "64.18", "Groceries for a research study."),
+        "instructional_research_food",
+        "GROCERY STORES  SUPERMARKETS",
+        "PRAIRIE FRESH MARKET #112",
+        "PRAIRIE FRESH MARKET",
+        "64.18",
+        "Groceries for a research study.",
+    ),
     "cat_office_general_supplies": TxnSpec(
-        "office_general_supplies", "BOOK STORES", "CHISHOLM BOOKS", "CHISHOLM BOOKS", "47.25", "Books."),
+        "office_general_supplies",
+        "BOOK STORES",
+        "CHISHOLM BOOKS",
+        "CHISHOLM BOOKS",
+        "47.25",
+        "Books.",
+    ),
     "cat_lab_research_medical_supplies": TxnSpec(
-        "lab_research_medical_supplies", "LAB/MEDICAL/DENTAL/OPHTHALMIC HOSPITAL E", "REDBUD SCIENTIFIC",
-        "REDBUD SCIENTIFIC", "612.40", "Lab supplies."),
+        "lab_research_medical_supplies",
+        "LAB/MEDICAL/DENTAL/OPHTHALMIC HOSPITAL E",
+        "REDBUD SCIENTIFIC",
+        "REDBUD SCIENTIFIC",
+        "612.40",
+        "Lab supplies.",
+    ),
     "cat_equipment_tools": TxnSpec(
-        "equipment_tools", "HOME SUPPLY WAREHOUSE STORES", "SOONER HOME SUPPLY #0417", "SOONER HOME SUPPLY",
-        "143.88", "Hardware."),
+        "equipment_tools",
+        "HOME SUPPLY WAREHOUSE STORES",
+        "SOONER HOME SUPPLY #0417",
+        "SOONER HOME SUPPLY",
+        "143.88",
+        "Hardware.",
+    ),
     "cat_clothing_ppe": TxnSpec(
-        "clothing_ppe", "MEN S WOMENS AND CHILDREN S UNIFORMS AND", "OKIE WORKWEAR", "OKIE WORKWEAR", "96.00",
-        "Work uniforms."),
+        "clothing_ppe",
+        "MEN S WOMENS AND CHILDREN S UNIFORMS AND",
+        "OKIE WORKWEAR",
+        "OKIE WORKWEAR",
+        "96.00",
+        "Work uniforms.",
+    ),
     "cat_software_subscriptions": TxnSpec(
-        "software_subscriptions", "COMPUTER SOFTWARE STORES", "DATAPLAINS SOFTWARE", "DATAPLAINS SOFTWARE",
-        "249.00", "Software license."),
+        "software_subscriptions",
+        "COMPUTER SOFTWARE STORES",
+        "DATAPLAINS SOFTWARE",
+        "DATAPLAINS SOFTWARE",
+        "249.00",
+        "Software license.",
+    ),
     "cat_registrations_memberships": TxnSpec(
-        "registrations_memberships", "MEMBERSHIP ORGANIZATIONS NOT ELSEWHERE C", "SOUTHWEST SOCIETY OF ENGINEERS",
-        "SOUTHWEST SOCIETY OF ENGINEERS", "175.00", "Society membership."),
+        "registrations_memberships",
+        "MEMBERSHIP ORGANIZATIONS NOT ELSEWHERE C",
+        "SOUTHWEST SOCIETY OF ENGINEERS",
+        "SOUTHWEST SOCIETY OF ENGINEERS",
+        "175.00",
+        "Society membership.",
+    ),
     "cat_services_shipping_fees": TxnSpec(
-        "services_shipping_fees", "BUSINESS SERVICES NOT ELSEWHERE CLASSIFI", "PRAIRIE PRINT AND SHIP",
-        "PRAIRIE PRINT AND SHIP", "58.30", "Printing service."),
+        "services_shipping_fees",
+        "BUSINESS SERVICES NOT ELSEWHERE CLASSIFI",
+        "PRAIRIE PRINT AND SHIP",
+        "PRAIRIE PRINT AND SHIP",
+        "58.30",
+        "Printing service.",
+    ),
     "cat_utilities_facilities": TxnSpec(
-        "utilities_facilities", "UTILITIES-ELEC/GAS/HEAT OIL/SANITARY/WTR", "CITY OF STILLWATER UTIL",
-        "CITY OF STILLWATER UTIL", "212.67", "Utility bill."),
+        "utilities_facilities",
+        "UTILITIES-ELEC/GAS/HEAT OIL/SANITARY/WTR",
+        "CITY OF STILLWATER UTIL",
+        "CITY OF STILLWATER UTIL",
+        "212.67",
+        "Utility bill.",
+    ),
     "cat_restricted_items": TxnSpec(
-        "restricted_items", "MISCELLANEOUS SPECIALTY RETAIL", "PRAIRIE TROPHY AND AWARDS",
-        "PRAIRIE TROPHY AND AWARDS", "250.00", "Service award plaques for staff."),
+        "restricted_items",
+        "MISCELLANEOUS SPECIALTY RETAIL",
+        "PRAIRIE TROPHY AND AWARDS",
+        "PRAIRIE TROPHY AND AWARDS",
+        "250.00",
+        "Service award plaques for staff.",
+    ),
     "cat_other_unclear": TxnSpec(
-        "other_unclear", "ARTIST SUPPLY STORES  CRAFT SHOPS", "PRAIRIE CRAFTS", "PRAIRIE CRAFTS", "33.10",
-        "Craft supplies. The categorizer is unsure."),
+        "other_unclear",
+        "ARTIST SUPPLY STORES  CRAFT SHOPS",
+        "PRAIRIE CRAFTS",
+        "PRAIRIE CRAFTS",
+        "33.10",
+        "Craft supplies. The categorizer is unsure.",
+    ),
 }
 
 # Transactions decided more than once. Their snapshots are named <txn>_1, <txn>_2.
@@ -118,31 +202,59 @@ CHAIN_TXNS = frozenset({"lodging_stay", "missing_document"})
 
 def transactions(rules: RuleSet) -> dict[str, TxnSpec]:
     """Every fixture transaction: one per spend category, plus variants at the edges."""
-    limit = Decimal(str(rules.rule("OSU-LIM-01").param("max_single_transaction"))).quantize(Decimal("0.01"))
+    limit = Decimal(str(rules.rule("OSU-LIM-01").param("max_single_transaction"))).quantize(
+        Decimal("0.01")
+    )
     equipment = CATEGORY_TXNS["cat_equipment_tools"]
     office = CATEGORY_TXNS["cat_office_general_supplies"]
     lodging = CATEGORY_TXNS["cat_lodging"]
     return {
         **CATEGORY_TXNS,
         "over_single_limit": replace(
-            equipment, amount=str(limit + Decimal("0.01")), note="One cent over OSU-LIM-01 max_single_transaction."),
+            equipment,
+            amount=str(limit + Decimal("0.01")),
+            note="One cent over OSU-LIM-01 max_single_transaction.",
+        ),
         "at_single_limit": replace(
-            equipment, amount=str(limit), note="Exactly OSU-LIM-01 max_single_transaction, which passes."),
+            equipment,
+            amount=str(limit),
+            note="Exactly OSU-LIM-01 max_single_transaction, which passes.",
+        ),
         "refund": replace(office, amount="-47.25", note="A refund: negative amount."),
         "with_purpose": replace(
-            CATEGORY_TXNS["cat_meals_refreshments"], mcc_code="5812",
+            CATEGORY_TXNS["cat_meals_refreshments"],
+            mcc_code="5812",
             business_purpose="Lunch for a visiting seminar speaker",
-            note="Richer feed: has mcc_code and business_purpose."),
+            note="Richer feed: has mcc_code and business_purpose.",
+        ),
         "new_cardholder": replace(
-            office, last_name="NGUYEN", first_initial="T", note="Too little history for an anomaly score."),
+            office,
+            last_name="NGUYEN",
+            first_initial="T",
+            note="Too little history for an anomaly score.",
+        ),
         "unusual_amount": replace(
-            CATEGORY_TXNS["cat_lab_research_medical_supplies"], amount="4820.00", note="High anomaly score."),
-        "receipt_matched": replace(lodging, amount="129.00", note="Receipt read and matched. No tax lines."),
-        "receipt_mismatch": replace(office, amount="86.40", note="Receipt total differs from the charge."),
-        "receipt_unreadable": replace(office, amount="19.99", note="Receipt could not be read: every field empty."),
+            CATEGORY_TXNS["cat_lab_research_medical_supplies"],
+            amount="4820.00",
+            note="High anomaly score.",
+        ),
+        "receipt_matched": replace(
+            lodging, amount="129.00", note="Receipt read and matched. No tax lines."
+        ),
+        "receipt_mismatch": replace(
+            office, amount="86.40", note="Receipt total differs from the charge."
+        ),
+        "receipt_unreadable": replace(
+            office, amount="19.99", note="Receipt could not be read: every field empty."
+        ),
         "lodging_stay": replace(
-            lodging, amount="319.06", note="Decided without a receipt. The folio arrives later, with a tax line."),
-        "missing_document": replace(office, amount="122.50", note="No itemized receipt by cycle sign-off."),
+            lodging,
+            amount="319.06",
+            note="Decided without a receipt. The folio arrives later, with a tax line.",
+        ),
+        "missing_document": replace(
+            office, amount="122.50", note="No itemized receipt by cycle sign-off."
+        ),
     }
 
 
@@ -231,28 +343,56 @@ def receipts() -> dict[str, ReceiptExtraction]:
 
     def receipt(name: str, **fields) -> ReceiptExtraction:
         return ReceiptExtraction(
-            receipt_id=fid("receipt", name), txn_id=fid("txn", RECEIPT_TXN[name]), reader_model=READER, **fields
+            receipt_id=fid("receipt", name),
+            txn_id=fid("txn", RECEIPT_TXN[name]),
+            reader_model=READER,
+            **fields,
         )
 
     room = {"description": "Room, 1 night", "quantity": "1", "line_type": "room"}
     return {
         "receipt_matched": receipt(
-            "receipt_matched", match_status="matched", merchant="Cimarron Inn", receipt_date=date(2025, 2, 27),
-            subtotal="129.00", total="129.00",
+            "receipt_matched",
+            match_status="matched",
+            merchant="Cimarron Inn",
+            receipt_date=date(2025, 2, 27),
+            subtotal="129.00",
+            total="129.00",
             line_items=[room | {"unit_price": "129.00", "amount": "129.00"}],
         ),
         "receipt_mismatch": receipt(
-            "receipt_mismatch", match_status="mismatch", merchant="Chisholm Books", receipt_date=date(2025, 2, 27),
-            subtotal="68.40", total="68.40",
-            line_items=[{"description": "Field guide", "quantity": "2", "unit_price": "34.20", "amount": "68.40"}],
+            "receipt_mismatch",
+            match_status="mismatch",
+            merchant="Chisholm Books",
+            receipt_date=date(2025, 2, 27),
+            subtotal="68.40",
+            total="68.40",
+            line_items=[
+                {
+                    "description": "Field guide",
+                    "quantity": "2",
+                    "unit_price": "34.20",
+                    "amount": "68.40",
+                }
+            ],
         ),
         "receipt_unreadable": receipt("receipt_unreadable", match_status="unmatched"),
         "lodging_stay_folio": receipt(
-            "lodging_stay_folio", match_status="matched", merchant="Cimarron Inn", receipt_date=date(2025, 2, 28),
-            subtotal="289.00", tax="30.06", total="319.06",
+            "lodging_stay_folio",
+            match_status="matched",
+            merchant="Cimarron Inn",
+            receipt_date=date(2025, 2, 28),
+            subtotal="289.00",
+            tax="30.06",
+            total="319.06",
             line_items=[
                 room | {"unit_price": "289.00", "amount": "289.00"},
-                {"description": "State and city lodging tax", "quantity": "1", "amount": "30.06", "line_type": "tax"},
+                {
+                    "description": "State and city lodging tax",
+                    "quantity": "1",
+                    "amount": "30.06",
+                    "line_type": "tax",
+                },
             ],
         ),
     }
@@ -281,11 +421,21 @@ class SnapshotSpec:
 
 
 CHAIN_SNAPSHOTS = {
-    "lodging_stay_1": SnapshotSpec("lodging_stay", None, DECIDED_AT, "Lodging, before the folio arrives."),
+    "lodging_stay_1": SnapshotSpec(
+        "lodging_stay", None, DECIDED_AT, "Lodging, before the folio arrives."
+    ),
     "lodging_stay_2": SnapshotSpec(
-        "lodging_stay", "lodging_stay_folio", LATE_AT, "Same stay with the folio, which has a lodging tax line."),
-    "missing_document_1": SnapshotSpec("missing_document", None, DECIDED_AT, "Before cycle sign-off."),
-    "missing_document_2": SnapshotSpec("missing_document", None, DEADLINE_AT, "After sign-off, still no receipt."),
+        "lodging_stay",
+        "lodging_stay_folio",
+        LATE_AT,
+        "Same stay with the folio, which has a lodging tax line.",
+    ),
+    "missing_document_1": SnapshotSpec(
+        "missing_document", None, DECIDED_AT, "Before cycle sign-off."
+    ),
+    "missing_document_2": SnapshotSpec(
+        "missing_document", None, DEADLINE_AT, "After sign-off, still no receipt."
+    ),
 }
 
 
@@ -311,7 +461,9 @@ def snapshots(rules: RuleSet) -> dict[str, CombinedExpenseSnapshot]:
             category=category_result(spec.txn, txn),
             anomaly=anomaly_result(spec.txn, txn),
         )
-        result[name] = CombinedExpenseSnapshot.build(payload, snapshot_id=fid("snapshot", name), created_at=spec.taken_at)
+        result[name] = CombinedExpenseSnapshot.build(
+            payload, snapshot_id=fid("snapshot", name), created_at=spec.taken_at
+        )
     return result
 
 
@@ -322,8 +474,18 @@ TRAINED = ScreenerResult(probability=0.04, threshold=0.2, model_version="screene
 AGENT_CHECKS = ("OSU-GEN-06a", "OSU-PRH-09a")
 
 
-def decision_runs(rules: RuleSet, snaps: dict[str, CombinedExpenseSnapshot]) -> dict[str, DecisionRun]:
-    def run(name: str, snapshot: str, *, created_at=DECIDED_AT, trigger="initial", replaces=None, **fields):
+def decision_runs(
+    rules: RuleSet, snaps: dict[str, CombinedExpenseSnapshot]
+) -> dict[str, DecisionRun]:
+    def run(
+        name: str,
+        snapshot: str,
+        *,
+        created_at=DECIDED_AT,
+        trigger="initial",
+        replaces=None,
+        **fields,
+    ):
         snap = snaps[snapshot]
         return DecisionRun(
             decision_id=fid("decision", name),
@@ -339,29 +501,62 @@ def decision_runs(rules: RuleSet, snaps: dict[str, CombinedExpenseSnapshot]) -> 
     agent = {"decided_by": "agent", "screener": STAND_IN}
     guardrails = {"route": "human_review", "decided_by": "guardrails", "screener": STAND_IN}
     return {
-        "flag_over_limit": run("flag_over_limit", "over_single_limit", route="flag", decided_by="rules"),
+        "flag_over_limit": run(
+            "flag_over_limit", "over_single_limit", route="flag", decided_by="rules"
+        ),
         "auto_approved": run(
-            "auto_approved", "cat_office_general_supplies", route="auto_approve", decided_by="screener",
-            screener=TRAINED),
+            "auto_approved",
+            "cat_office_general_supplies",
+            route="auto_approve",
+            decided_by="screener",
+            screener=TRAINED,
+        ),
         "agent_working": run("agent_working", "with_purpose", screener=STAND_IN),
-        "agent_approved": run("agent_approved", "cat_meals_refreshments", route="agent_approve", **agent),
+        "agent_approved": run(
+            "agent_approved", "cat_meals_refreshments", route="agent_approve", **agent
+        ),
         "agent_flagged": run("agent_flagged", "cat_restricted_items", route="agent_flag", **agent),
         "guardrails_unsure": run(
-            "guardrails_unsure", "cat_registrations_memberships", escalation_reasons=["unsure:OSU-GEN-06a"],
-            **guardrails),
+            "guardrails_unsure",
+            "cat_registrations_memberships",
+            escalation_reasons=["unsure:OSU-GEN-06a"],
+            **guardrails,
+        ),
         "guardrails_low_confidence": run(
-            "guardrails_low_confidence", "cat_clothing_ppe", escalation_reasons=["low_confidence:OSU-PRH-09a"],
-            **guardrails),
+            "guardrails_low_confidence",
+            "cat_clothing_ppe",
+            escalation_reasons=["low_confidence:OSU-PRH-09a"],
+            **guardrails,
+        ),
         "agent_failed": run(
-            "agent_failed", "cat_software_subscriptions", escalation_reasons=["agent_failed"], **guardrails),
+            "agent_failed",
+            "cat_software_subscriptions",
+            escalation_reasons=["agent_failed"],
+            **guardrails,
+        ),
         "lodging_stay_1": run("lodging_stay_1", "lodging_stay_1", route="agent_approve", **agent),
         "lodging_stay_2": run(
-            "lodging_stay_2", "lodging_stay_2", trigger="late_receipt", replaces="lodging_stay_1",
-            created_at=LATE_AT, route="human_review", decided_by="rerun", escalation_reasons=["review_conflict"]),
-        "missing_document_1": run("missing_document_1", "missing_document_1", route="agent_approve", **agent),
+            "lodging_stay_2",
+            "lodging_stay_2",
+            trigger="late_receipt",
+            replaces="lodging_stay_1",
+            created_at=LATE_AT,
+            route="human_review",
+            decided_by="rerun",
+            escalation_reasons=["review_conflict"],
+        ),
+        "missing_document_1": run(
+            "missing_document_1", "missing_document_1", route="agent_approve", **agent
+        ),
         "missing_document_2": run(
-            "missing_document_2", "missing_document_2", trigger="deadline", replaces="missing_document_1",
-            created_at=DEADLINE_AT, route="flag", decided_by="rules"),
+            "missing_document_2",
+            "missing_document_2",
+            trigger="deadline",
+            replaces="missing_document_1",
+            created_at=DEADLINE_AT,
+            route="flag",
+            decided_by="rules",
+        ),
     }
 
 
@@ -379,10 +574,16 @@ LOW_CONFIDENCE = round(load_rules().agent_settings().min_confidence - 0.08, 2)
 
 def agent_outputs() -> dict[str, AgentOutput]:
     """The agent's answer for each run it finished, by run name, plus unresolved_citation, an
-    answer that is valid JSON but cites a receipt line that doesn't exist (the guardrails must catch it)."""
+    answer that is valid JSON but cites a receipt line that doesn't exist (the guardrails must catch it).
+    """
 
     def verdict(check_id: str, result: str, confidence: float, *evidence: dict) -> dict:
-        return {"check_id": check_id, "result": result, "confidence": confidence, "evidence": list(evidence)}
+        return {
+            "check_id": check_id,
+            "result": result,
+            "confidence": confidence,
+            "evidence": list(evidence),
+        }
 
     both_pass = [verdict("OSU-GEN-06a", "pass", 0.93), verdict("OSU-PRH-09a", "pass", 0.95)]
     answers = {
@@ -390,31 +591,56 @@ def agent_outputs() -> dict[str, AgentOutput]:
         "agent_flagged": [
             verdict("OSU-GEN-06a", "pass", 0.88),
             verdict(
-                "OSU-PRH-09a", "fail", 0.91,
+                "OSU-PRH-09a",
+                "fail",
+                0.91,
                 _policy("OSU-PRH-09"),
-                _field("transaction.merchant_norm", "PRAIRIE TROPHY AND AWARDS", "Plaques bought as staff service awards"),
+                _field(
+                    "transaction.merchant_norm",
+                    "PRAIRIE TROPHY AND AWARDS",
+                    "Plaques bought as staff service awards",
+                ),
             ),
         ],
         "guardrails_unsure": [
             verdict(
-                "OSU-GEN-06a", "unsure", 0.55,
-                _field("transaction.merchant_norm", "SOUTHWEST SOCIETY OF ENGINEERS", "Could be a student chapter"),
+                "OSU-GEN-06a",
+                "unsure",
+                0.55,
+                _field(
+                    "transaction.merchant_norm",
+                    "SOUTHWEST SOCIETY OF ENGINEERS",
+                    "Could be a student chapter",
+                ),
             ),
             verdict("OSU-PRH-09a", "pass", 0.9),
         ],
-        "guardrails_low_confidence": [verdict("OSU-GEN-06a", "pass", 0.86), verdict("OSU-PRH-09a", "pass", LOW_CONFIDENCE)],
+        "guardrails_low_confidence": [
+            verdict("OSU-GEN-06a", "pass", 0.86),
+            verdict("OSU-PRH-09a", "pass", LOW_CONFIDENCE),
+        ],
         "lodging_stay_1": both_pass,
         "missing_document_1": both_pass,
         "unresolved_citation": [
             verdict(
-                "OSU-GEN-06a", "fail", 0.8,
+                "OSU-GEN-06a",
+                "fail",
+                0.8,
                 _policy("OSU-GEN-06"),
-                {"kind": "receipt", "ref": "receipt.line_items[4]", "value": "12.00", "note": "No such line"},
+                {
+                    "kind": "receipt",
+                    "ref": "receipt.line_items[4]",
+                    "value": "12.00",
+                    "note": "No such line",
+                },
             ),
             verdict("OSU-PRH-09a", "pass", 0.9),
         ],
     }
-    return {name: AgentOutput.model_validate({"verdicts": verdicts}) for name, verdicts in answers.items()}
+    return {
+        name: AgentOutput.model_validate({"verdicts": verdicts})
+        for name, verdicts in answers.items()
+    }
 
 
 def flags(
@@ -423,7 +649,9 @@ def flags(
     """Flags by run name. Code flags are listed here; agent flags are copied from the agent's
     fail and unsure verdicts, the way plan 16 will write them."""
 
-    def flag(run_name: str, check_id: str, result: str, evidence, *, score=1.0, due_at=None) -> Flag:
+    def flag(
+        run_name: str, check_id: str, result: str, evidence, *, score=1.0, due_at=None
+    ) -> Flag:
         rule, check = rules.check(check_id)
         run = runs[run_name]
         return Flag(
@@ -440,34 +668,55 @@ def flags(
             due_at=due_at,
         )
 
-    limit = Decimal(str(rules.rule("OSU-LIM-01").param("max_single_transaction"))).quantize(Decimal("0.01"))
+    limit = Decimal(str(rules.rule("OSU-LIM-01").param("max_single_transaction"))).quantize(
+        Decimal("0.01")
+    )
     missing_receipt = _field("receipt", None, "missing input: receipt")
     found: dict[str, list[Flag]] = {
         "flag_over_limit": [
-            flag("flag_over_limit", "OSU-LIM-01a", "fail", [
-                _field("transaction.amount", str(limit + Decimal("0.01"))),
-                _policy("params.max_single_transaction", str(limit), "Over by 0.01"),
-            ]),
+            flag(
+                "flag_over_limit",
+                "OSU-LIM-01a",
+                "fail",
+                [
+                    _field("transaction.amount", str(limit + Decimal("0.01"))),
+                    _policy("params.max_single_transaction", str(limit), "Over by 0.01"),
+                ],
+            ),
         ],
         "lodging_stay_1": [
             flag("lodging_stay_1", "OSU-GEN-04a", "pending", [missing_receipt], due_at=SIGNOFF),
             flag("lodging_stay_1", "OSU-TRV-07a", "not_evaluated", [missing_receipt]),
         ],
         "lodging_stay_2": [
-            flag("lodging_stay_2", "OSU-TRV-07a", "fail", [
-                {"kind": "receipt", "ref": "receipt.line_items[1]", "value": "30.06",
-                 "note": "State and city lodging tax"},
-                _policy("OSU-TRV-07"),
-            ]),
+            flag(
+                "lodging_stay_2",
+                "OSU-TRV-07a",
+                "fail",
+                [
+                    {
+                        "kind": "receipt",
+                        "ref": "receipt.line_items[1]",
+                        "value": "30.06",
+                        "note": "State and city lodging tax",
+                    },
+                    _policy("OSU-TRV-07"),
+                ],
+            ),
         ],
         "missing_document_1": [
             flag("missing_document_1", "OSU-GEN-04a", "pending", [missing_receipt], due_at=SIGNOFF),
         ],
         "missing_document_2": [
-            flag("missing_document_2", "OSU-GEN-04a", "fail", [
-                _field("receipt", None, "no itemized receipt by cycle sign-off"),
-                _policy("OSU-GEN-04"),
-            ]),
+            flag(
+                "missing_document_2",
+                "OSU-GEN-04a",
+                "fail",
+                [
+                    _field("receipt", None, "no itemized receipt by cycle sign-off"),
+                    _policy("OSU-GEN-04"),
+                ],
+            ),
         ],
     }
     for name, output in outputs.items():
@@ -476,7 +725,9 @@ def flags(
         for v in output.verdicts:
             if v.result is not AgentResult.PASS:
                 result = "fail" if v.result is AgentResult.FAIL else "unclear"
-                found.setdefault(name, []).append(flag(name, v.check_id, result, v.evidence, score=v.confidence))
+                found.setdefault(name, []).append(
+                    flag(name, v.check_id, result, v.evidence, score=v.confidence)
+                )
     return {name: tuple(run_flags) for name, run_flags in found.items()}
 
 
@@ -488,14 +739,24 @@ def _pass(check_id: str) -> dict:
 INVALID_AGENT_OUTPUTS: dict[str, dict] = {
     "fail_without_policy": {
         "error": "must include a policy citation",
-        "output": {"verdicts": [{
-            "check_id": "OSU-PRH-09a", "result": "fail", "confidence": 0.9,
-            "evidence": [{"kind": "field", "ref": "transaction.amount", "value": "250.00"}],
-        }]},
+        "output": {
+            "verdicts": [
+                {
+                    "check_id": "OSU-PRH-09a",
+                    "result": "fail",
+                    "confidence": 0.9,
+                    "evidence": [{"kind": "field", "ref": "transaction.amount", "value": "250.00"}],
+                }
+            ]
+        },
     },
     "unsure_without_evidence": {
         "error": "needs at least one citation",
-        "output": {"verdicts": [{"check_id": "OSU-GEN-06a", "result": "unsure", "confidence": 0.5, "evidence": []}]},
+        "output": {
+            "verdicts": [
+                {"check_id": "OSU-GEN-06a", "result": "unsure", "confidence": 0.5, "evidence": []}
+            ]
+        },
     },
     "check_twice": {
         "error": "only once",
@@ -519,22 +780,41 @@ INVALID_AGENT_OUTPUTS: dict[str, dict] = {
 def investigate_jobs(runs: dict[str, DecisionRun]) -> dict[str, InvestigateJob]:
     """One job per run the screener sent to the agent, keyed by run name."""
     return {
-        name: InvestigateJob(decision_id=run.decision_id, snapshot_id=run.snapshot_id, check_ids=AGENT_CHECKS)
+        name: InvestigateJob(
+            decision_id=run.decision_id, snapshot_id=run.snapshot_id, check_ids=AGENT_CHECKS
+        )
         for name, run in runs.items()
         if run.screener is not None and run.screener.sends_to_agent
     }
 
 
 def read_receipt_jobs() -> dict[str, ReadReceiptJob]:
-    return {name: ReadReceiptJob(receipt_id=r.receipt_id, txn_id=r.txn_id) for name, r in receipts().items()}
+    return {
+        name: ReadReceiptJob(receipt_id=r.receipt_id, txn_id=r.txn_id)
+        for name, r in receipts().items()
+    }
 
 
-def review_outcomes(runs: dict[str, DecisionRun], found_flags: dict[str, tuple[Flag, ...]]) -> dict[str, ReviewOutcome]:
-    def review(name: str, run_name: str, final: str, reviewer: str, reason: str, *,
-               disagree: dict[str, str] | None = None, missed: tuple[str, ...] = ()) -> ReviewOutcome:
+def review_outcomes(
+    runs: dict[str, DecisionRun], found_flags: dict[str, tuple[Flag, ...]]
+) -> dict[str, ReviewOutcome]:
+    def review(
+        name: str,
+        run_name: str,
+        final: str,
+        reviewer: str,
+        reason: str,
+        *,
+        disagree: dict[str, str] | None = None,
+        missed: tuple[str, ...] = (),
+    ) -> ReviewOutcome:
         disagree = disagree or {}
         per_flag = [
-            {"flag_id": f.flag_id, "agree": f.check_id not in disagree, "note": disagree.get(f.check_id)}
+            {
+                "flag_id": f.flag_id,
+                "agree": f.check_id not in disagree,
+                "note": disagree.get(f.check_id),
+            }
             for f in found_flags.get(run_name, ())
         ]
         run = runs[run_name]
@@ -551,18 +831,35 @@ def review_outcomes(runs: dict[str, DecisionRun], found_flags: dict[str, tuple[F
 
     return {
         "lodging_stay_1_review": review(
-            "lodging_stay_1_review", "lodging_stay_1", "approve", "reviewer.a@example.edu",
-            "Conference hotel stay. Folio to follow."),
+            "lodging_stay_1_review",
+            "lodging_stay_1",
+            "approve",
+            "reviewer.a@example.edu",
+            "Conference hotel stay. Folio to follow.",
+        ),
         "lodging_stay_2_review": review(
-            "lodging_stay_2_review", "lodging_stay_2", "flag", "reviewer.b@example.edu",
-            "Folio shows Oklahoma lodging tax; the university is exempt."),
+            "lodging_stay_2_review",
+            "lodging_stay_2",
+            "flag",
+            "reviewer.b@example.edu",
+            "Folio shows Oklahoma lodging tax; the university is exempt.",
+        ),
         "guardrails_unsure_review": review(
-            "guardrails_unsure_review", "guardrails_unsure", "approve", "reviewer.a@example.edu",
+            "guardrails_unsure_review",
+            "guardrails_unsure",
+            "approve",
+            "reviewer.a@example.edu",
             "Department membership.",
-            disagree={"OSU-GEN-06a": "A professional society, not a student organization."}),
+            disagree={"OSU-GEN-06a": "A professional society, not a student organization."},
+        ),
         "agent_flagged_review": review(
-            "agent_flagged_review", "agent_flagged", "flag", "reviewer.b@example.edu",
-            "Plaques bought as staff service awards.", missed=("OSU-PRH-10",)),
+            "agent_flagged_review",
+            "agent_flagged",
+            "flag",
+            "reviewer.b@example.edu",
+            "Plaques bought as staff service awards.",
+            missed=("OSU-PRH-10",),
+        ),
     }
 
 
@@ -601,7 +898,9 @@ def catalog(
         receipt = p.receipt.match_status.value if p.receipt else "none"
         anomaly = p.anomaly.status.value if p.anomaly.score is None else str(p.anomaly.score)
         about = specs[name].note or txns[specs[name].txn].note
-        lines.append(f"| `{name}` | {p.category.category} | {p.transaction.amount} | {receipt} | {anomaly} | {about} |")
+        lines.append(
+            f"| `{name}` | {p.category.category} | {p.transaction.amount} | {receipt} | {anomaly} | {about} |"
+        )
     lines += [
         "",
         "## Decision runs",
@@ -620,7 +919,9 @@ def catalog(
         )
     lines += ["", "## Review outcomes", "", "| Name | Run | Final | Reason |", "|---|---|---|---|"]
     for name, review in reviews.items():
-        lines.append(f"| `{name}` | `{run_name[review.decision_id]}` | {review.final.value} | {review.reason} |")
+        lines.append(
+            f"| `{name}` | `{run_name[review.decision_id]}` | {review.final.value} | {review.reason} |"
+        )
     lines += [
         "",
         "## Agent outputs",
@@ -630,7 +931,10 @@ def catalog(
         "`agent_outputs_invalid.json` holds answers the schema must reject:",
         "",
     ]
-    lines += [f"- `{name}`: fails with \"{case['error']}\"" for name, case in INVALID_AGENT_OUTPUTS.items()]
+    lines += [
+        f"- `{name}`: fails with \"{case['error']}\""
+        for name, case in INVALID_AGENT_OUTPUTS.items()
+    ]
     lines += [
         "",
         "## Jobs",
@@ -652,13 +956,22 @@ def build(rules: RuleSet | None = None) -> dict[str, str]:
     reviews = review_outcomes(runs, found_flags)
     return {
         "raw_transactions.json": _json(_dump({n: raw_transaction(n, s) for n, s in txns.items()})),
-        "receipt_files.json": _json(_dump({n: receipt_file(n, r) for n, r in found_receipts.items()})),
+        "receipt_files.json": _json(
+            _dump({n: receipt_file(n, r) for n, r in found_receipts.items()})
+        ),
         "snapshots.json": _json(_dump(snaps)),
         "decision_runs.json": _json(_dump(runs)),
-        "flags.json": _json({n: [f.model_dump(mode="json") for f in fs] for n, fs in found_flags.items()}),
+        "flags.json": _json(
+            {n: [f.model_dump(mode="json") for f in fs] for n, fs in found_flags.items()}
+        ),
         "agent_outputs.json": _json(_dump(outputs)),
         "agent_outputs_invalid.json": _json(INVALID_AGENT_OUTPUTS),
-        "jobs.json": _json({"investigate": _dump(investigate_jobs(runs)), "read_receipt": _dump(read_receipt_jobs())}),
+        "jobs.json": _json(
+            {
+                "investigate": _dump(investigate_jobs(runs)),
+                "read_receipt": _dump(read_receipt_jobs()),
+            }
+        ),
         "review_outcomes.json": _json(_dump(reviews)),
         "catalog.md": catalog(txns, specs, snaps, runs, found_flags, reviews),
     }
@@ -688,12 +1001,16 @@ def check(directory: Path) -> list[str]:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m flag_it.fixtures.build")
-    parser.add_argument("--check", action="store_true", help="exit 1 if fixtures/ differs from a fresh build")
+    parser.add_argument(
+        "--check", action="store_true", help="exit 1 if fixtures/ differs from a fresh build"
+    )
     args = parser.parse_args(argv)
     if args.check:
         problems = check(fixtures_dir())
         if problems:
-            sys.exit("fixtures/ is stale. Run: python -m flag_it.fixtures.build\n" + "\n".join(problems))
+            sys.exit(
+                "fixtures/ is stale. Run: python -m flag_it.fixtures.build\n" + "\n".join(problems)
+            )
         return
     write(fixtures_dir())
 

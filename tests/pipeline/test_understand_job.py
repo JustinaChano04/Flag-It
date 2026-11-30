@@ -21,11 +21,16 @@ def test_a_saved_transaction_gets_both_results_and_one_decide_job(conn):
     save_example_transaction(conn)
     lookup = load_lookup(load_rules())
     (spec,) = handle_understand(conn, lookup, CONFIG, _payload())
-    assert records.load_category_result(conn, ex.TXN_ID, lookup.version).category == "meals_refreshments"
+    assert (
+        records.load_category_result(conn, ex.TXN_ID, lookup.version).category
+        == "meals_refreshments"
+    )
     records.load_anomaly_result(conn, ex.TXN_ID, CONFIG.version)
     assert spec.name == DECIDE
     assert spec.job_id == job_id_decide(ex.TXN_ID, RunTrigger.INITIAL, None)
-    assert DecideJob.model_validate(spec.payload) == DecideJob(txn_id=ex.TXN_ID, trigger=RunTrigger.INITIAL)
+    assert DecideJob.model_validate(spec.payload) == DecideJob(
+        txn_id=ex.TXN_ID, trigger=RunTrigger.INITIAL
+    )
 
 
 def test_a_repeat_saves_nothing_new_and_returns_the_same_job(conn):

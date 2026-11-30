@@ -49,6 +49,7 @@ def normalized(**over) -> NormalizedTransaction:
     }
     return NormalizedTransaction(**(data | over))
 
+
 from flag_it.contracts.understand import AnomalyResult, CategoryResult, ReceiptExtraction
 
 
@@ -87,12 +88,19 @@ def anomaly(**over) -> AnomalyResult:
     }
     return AnomalyResult(**(data | over))
 
+
 from flag_it.contracts.snapshot import CombinedExpense
 
 
 def combined(**over) -> CombinedExpense:
-    data = {"transaction": normalized(), "receipt": None, "category": category(), "anomaly": anomaly()}
+    data = {
+        "transaction": normalized(),
+        "receipt": None,
+        "category": category(),
+        "anomaly": anomaly(),
+    }
     return CombinedExpense(**(data | over))
+
 
 from flag_it.contracts.decide import Citation, DecisionRun, Flag
 
@@ -111,7 +119,10 @@ def flag(**over) -> Flag:
         "check_id": "OSU-LIM-01a",
         "result": "fail",
         "severity": "prohibited",
-        "evidence": [citation(), citation(kind="policy", ref="params.max_single_transaction", value="10000")],
+        "evidence": [
+            citation(),
+            citation(kind="policy", ref="params.max_single_transaction", value="10000"),
+        ],
         "score": 1.0,
         "source": "code",
     }

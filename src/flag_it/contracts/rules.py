@@ -8,7 +8,14 @@ from typing import Annotated, Literal, Self
 import yaml
 from pydantic import Field, model_validator
 
-from flag_it.contracts.common import CheckId, InputModel, NonEmptyStr, RuleId, UnitInterval, check_belongs_to_rule
+from flag_it.contracts.common import (
+    CheckId,
+    InputModel,
+    NonEmptyStr,
+    RuleId,
+    UnitInterval,
+    check_belongs_to_rule,
+)
 from flag_it.contracts.enums import CheckMethod, Severity
 
 _REPO_RULES_PATH = Path(__file__).resolve().parents[3] / "policies" / "osu" / "osu_rules.yaml"
@@ -22,7 +29,9 @@ def default_rules_path() -> Path:
 DEFAULT_RULES_PATH = default_rules_path()
 
 ParamValue = int | float | str | bool | list[int | float | str]
-Input = Annotated[str, Field(pattern=r"^(transaction|receipt|table:[a-z0-9_]+|records:[a-z0-9_]+)$")]
+Input = Annotated[
+    str, Field(pattern=r"^(transaction|receipt|table:[a-z0-9_]+|records:[a-z0-9_]+)$")
+]
 
 
 class UnknownParamError(KeyError):
@@ -76,14 +85,24 @@ class Check(InputModel):
     id: CheckId
     ask: NonEmptyStr
     pattern: Literal[
-        "threshold", "list_membership", "line_item", "document_presence",
-        "aggregation", "cross_reference", "purpose",
+        "threshold",
+        "list_membership",
+        "line_item",
+        "document_presence",
+        "aggregation",
+        "cross_reference",
+        "purpose",
     ]
     method: CheckMethod
     requires: Annotated[list[Input], Field(min_length=1)]
     uses: list[Input] = []
     scope: Literal[
-        "transaction", "card", "cardholder_window", "department_window", "billing_cycle", "trip",
+        "transaction",
+        "card",
+        "cardholder_window",
+        "department_window",
+        "billing_cycle",
+        "trip",
     ]
     role: Literal["gate"] | None = None
     when: When | None = None
@@ -105,7 +124,9 @@ class AgentSettings(InputModel):
     """Settings for the investigation agent (contracts.md step 7). They apply to every llm check."""
 
     min_confidence: UnitInterval  # a verdict below this sends the run to a person
-    max_tool_calls: Annotated[int, Field(ge=1, le=20)]  # tool calls per run; then the agent must answer
+    max_tool_calls: Annotated[
+        int, Field(ge=1, le=20)
+    ]  # tool calls per run; then the agent must answer
 
 
 class MissingAgentSettings(LookupError):
@@ -115,8 +136,12 @@ class MissingAgentSettings(LookupError):
 class PipelineSettings(InputModel):
     """Settings for the orchestrator (plan 21): retries, and when the sweeps treat work as lost."""
 
-    max_tries: Annotated[int, Field(ge=1, le=20)] = 5  # tries per queued job; then the last-try hook ends the run
-    stuck_after_minutes: Annotated[int, Field(ge=1)]  # a run still routeless after this long is ended
+    max_tries: Annotated[int, Field(ge=1, le=20)] = (
+        5  # tries per queued job; then the last-try hook ends the run
+    )
+    stuck_after_minutes: Annotated[
+        int, Field(ge=1)
+    ]  # a run still routeless after this long is ended
     sweep_grace_minutes: Annotated[int, Field(ge=0)]  # a sweep ignores work younger than this
 
 
@@ -175,9 +200,15 @@ class RuleSet(InputModel):
             if unknown:
                 raise ValueError(f"rule {rule.id} applies_to unknown categories: {sorted(unknown)}")
             for check in rule.checks:
-                missing = [ref for ref in (check.when.referenced() if check.when else []) if ref not in known]
+                missing = [
+                    ref
+                    for ref in (check.when.referenced() if check.when else [])
+                    if ref not in known
+                ]
                 if missing:
-                    raise ValueError(f"check {check.id} 'when' references unknown checks: {missing}")
+                    raise ValueError(
+                        f"check {check.id} 'when' references unknown checks: {missing}"
+                    )
         return self
 
     def agent_settings(self) -> AgentSettings:

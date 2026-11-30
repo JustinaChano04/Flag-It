@@ -38,7 +38,9 @@ def job_id_investigate(decision_id: UUID) -> str:
 
 
 def understand_spec(txn_id: UUID) -> JobSpec:
-    return JobSpec(UNDERSTAND, UnderstandJob(txn_id=txn_id).model_dump(mode="json"), job_id_understand(txn_id))
+    return JobSpec(
+        UNDERSTAND, UnderstandJob(txn_id=txn_id).model_dump(mode="json"), job_id_understand(txn_id)
+    )
 
 
 def decide_spec(txn_id: UUID, trigger: RunTrigger, after: UUID | None = None) -> JobSpec:

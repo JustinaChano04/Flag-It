@@ -43,7 +43,10 @@ def test_raw_and_normalized_rows_agree(rules):
 
 def test_edge_cases(rules):
     txns = transactions(rules)
-    assert anomaly_result("new_cardholder", txns["new_cardholder"]).status is AnomalyStatus.INSUFFICIENT_HISTORY
+    assert (
+        anomaly_result("new_cardholder", txns["new_cardholder"]).status
+        is AnomalyStatus.INSUFFICIENT_HISTORY
+    )
     assert anomaly_result("unusual_amount", txns["unusual_amount"]).score > 3.5
     assert Decimal(txns["refund"].amount) < 0
     assert txns["with_purpose"].business_purpose and txns["with_purpose"].mcc_code

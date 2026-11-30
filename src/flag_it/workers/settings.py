@@ -58,7 +58,9 @@ log = logging.getLogger(__name__)
 
 RULES = load_rules()
 PIPELINE = RULES.pipeline_settings()
-KEEP_RESULT = 60  # seconds a finished job's ID stays blocked; handlers are no-ops on a repeat anyway
+KEEP_RESULT = (
+    60  # seconds a finished job's ID stays blocked; handlers are no-ops on a repeat anyway
+)
 INVESTIGATE_RETRY_DEFER = 30  # seconds
 
 Ctx = dict[str, Any]
@@ -89,7 +91,9 @@ async def _run(ctx: Ctx, work: Callable[[Any], Sequence[JobSpec]]) -> None:
 
 
 async def understand_job(ctx: Ctx, payload: dict[str, Any]) -> None:
-    await _run(ctx, lambda conn: handle_understand(conn, ctx["lookup"], ctx["anomaly_config"], payload))
+    await _run(
+        ctx, lambda conn: handle_understand(conn, ctx["lookup"], ctx["anomaly_config"], payload)
+    )
 
 
 async def decide_job(ctx: Ctx, payload: dict[str, Any]) -> None:
@@ -98,7 +102,9 @@ async def decide_job(ctx: Ctx, payload: dict[str, Any]) -> None:
 
 async def read_receipt_job(ctx: Ctx, payload: dict[str, Any]) -> None:
     def work(conn) -> Sequence[JobSpec]:
-        extraction = handle_read_receipt(conn, ctx["store"], ctx["reader"], ctx["match_config"], payload)
+        extraction = handle_read_receipt(
+            conn, ctx["store"], ctx["reader"], ctx["match_config"], payload
+        )
         return decide_after_receipt(conn, extraction)
 
     await _run(ctx, work)
@@ -109,9 +115,14 @@ def _investigate(ctx: Ctx, payload: dict[str, Any]) -> None:
 
         def review_conflict(run: DecisionRun, result: GuardrailResult) -> GuardrailResult:
             route, decided_by, reasons = reconcile(
-                result.route, result.decided_by, result.escalation_reasons, prior_final(conn, run.txn_id)
+                result.route,
+                result.decided_by,
+                result.escalation_reasons,
+                prior_final(conn, run.txn_id),
             )
-            return dataclasses.replace(result, route=route, decided_by=decided_by, escalation_reasons=reasons)
+            return dataclasses.replace(
+                result, route=route, decided_by=decided_by, escalation_reasons=reasons
+            )
 
         handle_investigate(conn, ctx["llm"], ctx["rules"], payload, reconcile=review_conflict)
 
@@ -121,7 +132,10 @@ def _end_run(ctx: Ctx, payload: dict[str, Any]) -> None:
     job = load_job(InvestigateJob, payload)
     with ctx["connect"]() as conn:
         records.fill_route(
-            conn, job.decision_id, route=Route.HUMAN_REVIEW, decided_by=DecidedBy.GUARDRAILS,
+            conn,
+            job.decision_id,
+            route=Route.HUMAN_REVIEW,
+            decided_by=DecidedBy.GUARDRAILS,
             escalation_reasons=("agent_failed",),
         )
 
@@ -136,7 +150,9 @@ async def investigate_job(ctx: Ctx, payload: dict[str, Any]) -> None:
         if tries < max_tries:
             log.warning("investigate failed on try %d of %d, retrying: %r", tries, max_tries, error)
             raise Retry(defer=INVESTIGATE_RETRY_DEFER) from error
-        log.exception("investigate failed on its last try (%d); ending the run in human_review", tries)
+        log.exception(
+            "investigate failed on its last try (%d); ending the run in human_review", tries
+        )
         await asyncio.to_thread(_end_run, ctx, payload)
 
 
@@ -157,18 +173,26 @@ async def sweep_unrun_transactions(ctx: Ctx) -> None:
 
 
 async def sweep_unread_receipts(ctx: Ctx) -> None:
-    await _sweep(ctx, lambda conn, now: sweeps.unread_receipts(conn, now, PIPELINE, ctx["reader"].model_tag))
+    await _sweep(
+        ctx, lambda conn, now: sweeps.unread_receipts(conn, now, PIPELINE, ctx["reader"].model_tag)
+    )
 
 
 async def sweep_lost_receipts(ctx: Ctx) -> None:
-    await _sweep(ctx, lambda conn, now: sweeps.lost_receipts(conn, now, PIPELINE, ctx["reader"].model_tag))
+    await _sweep(
+        ctx, lambda conn, now: sweeps.lost_receipts(conn, now, PIPELINE, ctx["reader"].model_tag)
+    )
 
 
 async def sweep_stuck_runs(ctx: Ctx) -> None:
     def end_stuck(conn, now) -> Sequence[JobSpec]:
         for run in sweeps.stuck_runs(conn, now, PIPELINE):
-            log.error("run %s for %s had no route after %d minutes: sent to human_review",
-                      run.decision_id, run.txn_id, PIPELINE.stuck_after_minutes)
+            log.error(
+                "run %s for %s had no route after %d minutes: sent to human_review",
+                run.decision_id,
+                run.txn_id,
+                PIPELINE.stuck_after_minutes,
+            )
         return ()
 
     await _sweep(ctx, end_stuck)

@@ -104,7 +104,9 @@ def policy(ref: str, value=None, note: str | None = None) -> Citation:
 
 def blank(*refs: str) -> CannotTell:
     """The reader left these receipt fields blank, so the check can't tell."""
-    return CannotTell(tuple(receipt_ref(ref, None, "blank: the reader could not read it") for ref in refs))
+    return CannotTell(
+        tuple(receipt_ref(ref, None, "blank: the reader could not read it") for ref in refs)
+    )
 
 
 def _words(text: str) -> str:
@@ -144,7 +146,9 @@ def unreadable_lines(receipt: ReceiptExtraction) -> CannotTell | None:
     """CannotTell when the lines can't rule anything out: there are none, or one has no description."""
     if not receipt.line_items:
         return CannotTell((receipt_ref("receipt.line_items", None, "no line items were read"),))
-    blanks = [i for i, line in enumerate(receipt.line_items) if not (line.description or "").strip()]
+    blanks = [
+        i for i, line in enumerate(receipt.line_items) if not (line.description or "").strip()
+    ]
     if blanks:
         return blank(*(f"receipt.line_items[{i}].description" for i in blanks))
     return None

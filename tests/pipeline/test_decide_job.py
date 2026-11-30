@@ -5,7 +5,14 @@ import pytest
 
 from flag_it.contracts import examples as ex
 from flag_it.contracts.decide import Citation
-from flag_it.contracts.enums import CheckMethod, DecidedBy, FlagResult, ReviewFinal, Route, RunTrigger
+from flag_it.contracts.enums import (
+    CheckMethod,
+    DecidedBy,
+    FlagResult,
+    ReviewFinal,
+    Route,
+    RunTrigger,
+)
 from flag_it.contracts.jobs import DecideJob, InvestigateJob
 from flag_it.contracts.review import ReviewOutcome
 from flag_it.db import records
@@ -14,7 +21,15 @@ from flag_it.pipeline import decide_job
 from flag_it.pipeline.decide_job import handle_decide
 from flag_it.pipeline.jobs import INVESTIGATE, job_id_investigate
 from flag_it.pipeline.versions import stamp
-from tests.pipeline.helpers import NOW, RULES, SIGNOFF, Controls, context, save_receipt, save_results
+from tests.pipeline.helpers import (
+    NOW,
+    RULES,
+    SIGNOFF,
+    Controls,
+    context,
+    save_receipt,
+    save_results,
+)
 
 FOUND = Finding((Citation(kind="field", ref="transaction.amount", value="412.00"),))
 MAYBE = NeedsReview((Citation(kind="field", ref="transaction.amount", value="412.00"),))
@@ -34,7 +49,10 @@ def runs(conn):
 
 def review(run, final, hours=1):
     return ReviewOutcome(
-        review_id=uuid4(), decision_id=run.decision_id, reviewer="pat", final=final,
+        review_id=uuid4(),
+        decision_id=run.decision_id,
+        reviewer="pat",
+        final=final,
         created_at=NOW + timedelta(hours=hours),
     )
 
@@ -65,7 +83,9 @@ def test_the_stand_in_screener_sends_it_to_the_agent_with_the_check_ids(conn):
     job = InvestigateJob.model_validate(spec.payload)
     assert (job.decision_id, job.snapshot_id) == (run.decision_id, run.snapshot_id)
     llm = [c.id for _, c in RULES.checks_for("meals_refreshments", CheckMethod.LLM)]
-    assert list(job.check_ids) == llm + ["OSU-LIM-01a"] or set(job.check_ids) == set(llm) | {"OSU-LIM-01a"}
+    assert list(job.check_ids) == llm + ["OSU-LIM-01a"] or set(job.check_ids) == set(llm) | {
+        "OSU-LIM-01a"
+    }
 
 
 def test_the_agent_path_without_unclear_flags_lists_only_the_llm_checks(conn):
@@ -93,12 +113,17 @@ def test_a_late_receipt_makes_a_second_run_and_a_repeat_does_nothing(conn):
     save_results(conn)
     handle_decide(conn, context(p=0.1), payload(), now=NOW)
     first = current(conn)
-    assert handle_decide(conn, context(p=0.1), payload(RunTrigger.LATE_RECEIPT), now=NOW) == ()  # no receipt yet
+    assert (
+        handle_decide(conn, context(p=0.1), payload(RunTrigger.LATE_RECEIPT), now=NOW) == ()
+    )  # no receipt yet
     save_receipt(conn)
     later = NOW + timedelta(hours=1)
     handle_decide(conn, context(p=0.1), payload(RunTrigger.LATE_RECEIPT), now=later)
     second = current(conn)
-    assert (second.trigger, second.replaces_decision_id) == (RunTrigger.LATE_RECEIPT, first.decision_id)
+    assert (second.trigger, second.replaces_decision_id) == (
+        RunTrigger.LATE_RECEIPT,
+        first.decision_id,
+    )
     assert records.load_snapshot(conn, second.snapshot_id).payload.receipt is not None
     handle_decide(conn, context(p=0.1), payload(RunTrigger.LATE_RECEIPT), now=later)
     assert len(runs(conn)) == 2
@@ -125,7 +150,10 @@ def test_an_earlier_approve_and_a_rerun_that_flags_is_a_review_conflict(conn):
     handle_decide(conn, context(controls, p=0.1), payload(RunTrigger.LATE_RECEIPT), now=NOW)
     run = current(conn)
     assert (run.route, run.decided_by, run.escalation_reasons) == (
-        Route.HUMAN_REVIEW, DecidedBy.RERUN, ("review_conflict",))
+        Route.HUMAN_REVIEW,
+        DecidedBy.RERUN,
+        ("review_conflict",),
+    )
 
 
 def test_an_earlier_approve_and_a_rerun_that_approves_keeps_its_route(conn):
@@ -141,16 +169,28 @@ def test_a_deadline_rerun_happens_only_after_due_at(conn):
     save_results(conn)
     ctx = context(p=0.1)
     handle_decide(conn, ctx, payload(), now=NOW)
-    pending = [f for f in records.load_flags(conn, current(conn).decision_id) if f.result is FlagResult.PENDING]
+    pending = [
+        f
+        for f in records.load_flags(conn, current(conn).decision_id)
+        if f.result is FlagResult.PENDING
+    ]
     assert [f.due_at for f in pending] == [SIGNOFF]
-    assert handle_decide(conn, ctx, payload(RunTrigger.DEADLINE), now=SIGNOFF - timedelta(minutes=1)) == ()
+    assert (
+        handle_decide(conn, ctx, payload(RunTrigger.DEADLINE), now=SIGNOFF - timedelta(minutes=1))
+        == ()
+    )
     assert len(runs(conn)) == 1
     handle_decide(conn, ctx, payload(RunTrigger.DEADLINE), now=SIGNOFF)
     run = current(conn)
     assert run.trigger is RunTrigger.DEADLINE
     assert records.load_snapshot(conn, run.snapshot_id).created_at >= SIGNOFF
-    assert (run.route, run.decided_by) == (Route.FLAG, DecidedBy.RULES)  # the missing receipt is now a failure
-    assert handle_decide(conn, ctx, payload(RunTrigger.DEADLINE), now=SIGNOFF) == ()  # nothing pending now
+    assert (run.route, run.decided_by) == (
+        Route.FLAG,
+        DecidedBy.RULES,
+    )  # the missing receipt is now a failure
+    assert (
+        handle_decide(conn, ctx, payload(RunTrigger.DEADLINE), now=SIGNOFF) == ()
+    )  # nothing pending now
     assert len(runs(conn)) == 2
 
 
@@ -158,7 +198,9 @@ def test_the_run_records_the_stamp(conn):
     save_results(conn)
     ctx = context(p=0.1)
     handle_decide(conn, ctx, payload(), now=NOW)
-    assert current(conn).rules_version == stamp(ctx.rules, ctx.deployment, ctx.calendar, ctx.checkers, ctx.unsupported)
+    assert current(conn).rules_version == stamp(
+        ctx.rules, ctx.deployment, ctx.calendar, ctx.checkers, ctx.unsupported
+    )
 
 
 def test_a_concurrent_initial_job_that_loses_the_race_returns_nothing(conn, monkeypatch):
@@ -169,7 +211,10 @@ def test_a_concurrent_initial_job_that_loses_the_race_returns_nothing(conn, monk
     monkeypatch.setattr(decide_job.records, "load_current_decision", lambda conn, txn_id: None)
     assert handle_decide(conn, context(p=0.1), payload(), now=NOW) == ()
     assert len(runs(conn)) == 1
-    assert conn.execute("SELECT count(*) AS n FROM combined_expense_snapshot").fetchone()["n"] == snapshots
+    assert (
+        conn.execute("SELECT count(*) AS n FROM combined_expense_snapshot").fetchone()["n"]
+        == snapshots
+    )
 
 
 def test_a_job_from_another_major_version_is_rejected(conn):

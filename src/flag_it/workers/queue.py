@@ -29,6 +29,7 @@ def worker_redis_url() -> str:
     """The Redis URL the worker connects to, for both its job pool and the queue it enqueues on."""
     return os.environ.get(REDIS_URL_ENV) or DEFAULT_REDIS_URL
 
+
 log = logging.getLogger(__name__)
 
 
@@ -43,7 +44,9 @@ class ArqStageQueue:
         with self._lock:
             if self._loop is None:
                 loop = asyncio.new_event_loop()
-                threading.Thread(target=loop.run_forever, name="arq-stage-queue", daemon=True).start()
+                threading.Thread(
+                    target=loop.run_forever, name="arq-stage-queue", daemon=True
+                ).start()
                 self._loop = loop
             return self._loop
 

@@ -30,7 +30,10 @@ def _external_id(data: Any) -> str | None:
 def _validation_errors(error: ValidationError) -> list[tuple[str, str]]:
     """(field, message) pairs. A missing field says "required", as in contracts.md, not Pydantic's wording."""
     return [
-        (".".join(str(part) for part in e["loc"]) or "item", "required" if e["type"] == "missing" else e["msg"])
+        (
+            ".".join(str(part) for part in e["loc"]) or "item",
+            "required" if e["type"] == "missing" else e["msg"],
+        )
         for e in error.errors()
     ]
 
@@ -43,8 +46,15 @@ def submit_item(conn: Conn, data: Any, index: int = 0) -> IntakeItemResult:
         return IntakeItemResult(index=index, external_id=external_id, status=status, **fields)
 
     def invalid(errors) -> IntakeItemResult:
-        log.info("item %d (external_id %r) is invalid: %s", index, external_id, "; ".join(f"{f}: {m}" for f, m in errors))
-        return result(IntakeStatus.INVALID, errors=tuple(FieldError(field=f, message=m) for f, m in errors))
+        log.info(
+            "item %d (external_id %r) is invalid: %s",
+            index,
+            external_id,
+            "; ".join(f"{f}: {m}" for f, m in errors),
+        )
+        return result(
+            IntakeStatus.INVALID, errors=tuple(FieldError(field=f, message=m) for f, m in errors)
+        )
 
     try:
         item = TransactionIn.model_validate(data)
@@ -72,6 +82,10 @@ def submit_item(conn: Conn, data: Any, index: int = 0) -> IntakeItemResult:
         existing = find_txn_id(conn, item.source, item.external_id)
         if existing is None:
             raise
-        log.info("item %d (external_id %r) lost a race with a concurrent submit: duplicate", index, external_id)
+        log.info(
+            "item %d (external_id %r) lost a race with a concurrent submit: duplicate",
+            index,
+            external_id,
+        )
         return result(IntakeStatus.DUPLICATE, txn_id=existing)
     return result(IntakeStatus.ACCEPTED, txn_id=txn_id)

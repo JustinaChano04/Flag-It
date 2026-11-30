@@ -46,14 +46,23 @@ def test_a_duplicate_or_invalid_transaction_enqueues_nothing_more(client, queue)
 
 
 def test_a_batch_enqueues_one_job_per_accepted_item(client, queue):
-    items = [item(external_id="A-1"), item(external_id="A-2", amount="abc"), item(external_id="A-3"), item(external_id="A-1")]
+    items = [
+        item(external_id="A-1"),
+        item(external_id="A-2", amount="abc"),
+        item(external_id="A-3"),
+        item(external_id="A-1"),
+    ]
     response = client.post("/transactions/batch", json={"items": items}).json()
     accepted = [i["txn_id"] for i in response["items"] if i["status"] == "accepted"]
-    assert sorted(str(UnderstandJob.model_validate(s.payload).txn_id) for s in queue.specs) == sorted(accepted)
+    assert sorted(
+        str(UnderstandJob.model_validate(s.payload).txn_id) for s in queue.specs
+    ) == sorted(accepted)
     assert len(queue.specs) == 2
 
 
 def test_the_loader_reports_the_txn_ids_it_created(conn):
     report = load_rows(conn, FILE, io.StringIO(HEADER + GOOD + BAD))
     assert len(report.txn_ids) == 1  # the row that didn't normalize has no txn_id
-    assert load_rows(conn, FILE, io.StringIO(HEADER + GOOD + BAD)).txn_ids == ()  # nothing new on a reload
+    assert (
+        load_rows(conn, FILE, io.StringIO(HEADER + GOOD + BAD)).txn_ids == ()
+    )  # nothing new on a reload

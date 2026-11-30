@@ -12,7 +12,12 @@ from flag_it.pipeline.decide_job import handle_decide
 
 def test_a_transaction_with_a_run_that_lacks_the_receipt_gets_a_late_receipt_job(conn):
     save_results(conn)
-    handle_decide(conn, context(p=0.1), DecideJob(txn_id=ex.TXN_ID, trigger=RunTrigger.INITIAL).model_dump(mode="json"), now=NOW)
+    handle_decide(
+        conn,
+        context(p=0.1),
+        DecideJob(txn_id=ex.TXN_ID, trigger=RunTrigger.INITIAL).model_dump(mode="json"),
+        now=NOW,
+    )
     run = records.load_current_decision(conn, ex.TXN_ID)
     save_receipt(conn)
     extraction = records.latest_receipt(conn, ex.TXN_ID, ex.receipt().reader_model)
@@ -33,5 +38,10 @@ def test_a_run_that_already_has_the_receipt_gets_no_job(conn):
     save_results(conn)
     save_receipt(conn)
     extraction = records.latest_receipt(conn, ex.TXN_ID, ex.receipt().reader_model)
-    handle_decide(conn, context(Controls(), p=0.1), DecideJob(txn_id=ex.TXN_ID, trigger=RunTrigger.INITIAL).model_dump(mode="json"), now=NOW)
+    handle_decide(
+        conn,
+        context(Controls(), p=0.1),
+        DecideJob(txn_id=ex.TXN_ID, trigger=RunTrigger.INITIAL).model_dump(mode="json"),
+        now=NOW,
+    )
     assert decide_after_receipt(conn, extraction) == ()

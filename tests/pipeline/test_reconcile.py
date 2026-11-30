@@ -9,11 +9,17 @@ from flag_it.pipeline.reconcile import prior_final, reconcile
 
 APPROVE, FLAG = ReviewFinal.APPROVE, ReviewFinal.FLAG
 AGREES = {
-    (Route.AUTO_APPROVE, APPROVE), (Route.AGENT_APPROVE, APPROVE), (Route.FLAG, FLAG), (Route.AGENT_FLAG, FLAG),
+    (Route.AUTO_APPROVE, APPROVE),
+    (Route.AGENT_APPROVE, APPROVE),
+    (Route.FLAG, FLAG),
+    (Route.AGENT_FLAG, FLAG),
 }
 DECIDER = {
-    Route.FLAG: DecidedBy.RULES, Route.AUTO_APPROVE: DecidedBy.SCREENER, Route.AGENT_APPROVE: DecidedBy.AGENT,
-    Route.AGENT_FLAG: DecidedBy.AGENT, Route.HUMAN_REVIEW: DecidedBy.GUARDRAILS,
+    Route.FLAG: DecidedBy.RULES,
+    Route.AUTO_APPROVE: DecidedBy.SCREENER,
+    Route.AGENT_APPROVE: DecidedBy.AGENT,
+    Route.AGENT_FLAG: DecidedBy.AGENT,
+    Route.HUMAN_REVIEW: DecidedBy.GUARDRAILS,
 }
 
 
@@ -29,7 +35,13 @@ def test_the_full_table(route, prior):
 
 
 def _review(**over) -> ReviewOutcome:
-    data = {"review_id": REVIEW_ID, "decision_id": ex.DECISION_ID, "reviewer": "pat", "final": "approve", "created_at": ex.AS_OF}
+    data = {
+        "review_id": REVIEW_ID,
+        "decision_id": ex.DECISION_ID,
+        "reviewer": "pat",
+        "final": "approve",
+        "created_at": ex.AS_OF,
+    }
     return ReviewOutcome(**(data | over))
 
 
@@ -44,6 +56,10 @@ def test_the_most_recent_review_counts(conn):
 
     save_example_decision(conn)
     records.save_review_outcome(conn, _review())
-    later = _review(review_id=UUID("00000000-0000-0000-0000-0000000000b1"), final="flag", created_at=ex.AS_OF + timedelta(hours=1))
+    later = _review(
+        review_id=UUID("00000000-0000-0000-0000-0000000000b1"),
+        final="flag",
+        created_at=ex.AS_OF + timedelta(hours=1),
+    )
     records.save_review_outcome(conn, later)
     assert prior_final(conn, ex.TXN_ID) is FLAG

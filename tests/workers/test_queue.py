@@ -77,7 +77,9 @@ def test_with_a_redis_url_the_dependency_is_the_arq_queue(monkeypatch):
         get_job_queue.cache_clear()
 
 
-@pytest.mark.skipif(not os.environ.get("FLAG_IT_TEST_REDIS_URL"), reason="set FLAG_IT_TEST_REDIS_URL to test Redis")
+@pytest.mark.skipif(
+    not os.environ.get("FLAG_IT_TEST_REDIS_URL"), reason="set FLAG_IT_TEST_REDIS_URL to test Redis"
+)
 def test_a_real_redis_ignores_a_second_enqueue_of_the_same_job_id():
     from arq import create_pool
     from arq.connections import RedisSettings

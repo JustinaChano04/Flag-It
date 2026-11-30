@@ -14,10 +14,18 @@ from flag_it.db import records
 from flag_it.decide.checks.calendar import BillingCalendar
 from flag_it.pipeline.decide_job import handle_decide
 from flag_it.pipeline.jobs import DECIDE, READ_RECEIPT, UNDERSTAND, job_id_decide, job_id_understand
-from flag_it.pipeline.sweeps import due_reruns, lost_receipts, stuck_runs, unread_receipts, unrun_transactions
+from flag_it.pipeline.sweeps import (
+    due_reruns,
+    lost_receipts,
+    stuck_runs,
+    unread_receipts,
+    unrun_transactions,
+)
 from tests.pipeline.helpers import READER, SIGNOFF, context, save_receipt, save_results
 
-NO_CYCLES = BillingCalendar(cycles=[])  # no deadline is known, so a missing receipt is not a failure
+NO_CYCLES = BillingCalendar(
+    cycles=[]
+)  # no deadline is known, so a missing receipt is not a failure
 SETTINGS = PipelineSettings(max_tries=5, stuck_after_minutes=30, sweep_grace_minutes=5)
 REAL_NOW = lambda: datetime.now(timezone.utc)  # noqa: E731
 LATER = lambda: REAL_NOW() + timedelta(minutes=10)  # noqa: E731
@@ -37,17 +45,23 @@ def test_due_reruns_find_a_pending_check_past_its_deadline(conn):
     decide(conn, now=SIGNOFF - timedelta(days=5))  # pending until SIGNOFF
     run = records.load_current_decision(conn, ex.TXN_ID)
     assert due_reruns(conn, SIGNOFF - timedelta(hours=1), SETTINGS) == ()  # not yet due
-    assert due_reruns(conn, SIGNOFF + timedelta(minutes=1), SETTINGS) == ()  # due, but inside the grace
+    assert (
+        due_reruns(conn, SIGNOFF + timedelta(minutes=1), SETTINGS) == ()
+    )  # due, but inside the grace
     specs = due_reruns(conn, SIGNOFF + timedelta(minutes=6), SETTINGS)
     assert ids(specs) == [job_id_decide(ex.TXN_ID, RunTrigger.DEADLINE, run.decision_id)]
     assert specs[0].name == DECIDE
-    assert ids(due_reruns(conn, SIGNOFF + timedelta(minutes=6), SETTINGS)) == ids(specs)  # twice: same IDs
+    assert ids(due_reruns(conn, SIGNOFF + timedelta(minutes=6), SETTINGS)) == ids(
+        specs
+    )  # twice: same IDs
 
 
 def test_due_reruns_skip_a_run_that_was_replaced(conn):
     save_results(conn)
     decide(conn, now=SIGNOFF - timedelta(days=5))
-    decide(conn, RunTrigger.DEADLINE, now=SIGNOFF + timedelta(hours=1))  # the deadline run replaces it
+    decide(
+        conn, RunTrigger.DEADLINE, now=SIGNOFF + timedelta(hours=1)
+    )  # the deadline run replaces it
     assert due_reruns(conn, SIGNOFF + timedelta(days=1), SETTINGS) == ()
 
 
@@ -67,8 +81,12 @@ def test_unread_receipts_skip_a_receipt_with_an_extraction(conn):
 
     records.save_receipt_file(conn, receipt_file(uploaded_at=REAL_NOW() - timedelta(minutes=20)))
     specs = unread_receipts(conn, REAL_NOW(), SETTINGS, READER)
-    assert [s.name for s in specs] == [READ_RECEIPT] and ids(specs) == [f"read_receipt:{ex.RECEIPT_ID}"]
-    assert unread_receipts(conn, REAL_NOW() - timedelta(hours=1), SETTINGS, READER) == ()  # inside the grace
+    assert [s.name for s in specs] == [READ_RECEIPT] and ids(specs) == [
+        f"read_receipt:{ex.RECEIPT_ID}"
+    ]
+    assert (
+        unread_receipts(conn, REAL_NOW() - timedelta(hours=1), SETTINGS, READER) == ()
+    )  # inside the grace
     assert unread_receipts(conn, REAL_NOW(), SETTINGS, "another-reader") != ()  # per reader model
     records.save_receipt_extraction(conn, ex.receipt())
     assert unread_receipts(conn, REAL_NOW(), SETTINGS, READER) == ()
@@ -90,12 +108,17 @@ def test_lost_receipts_find_a_current_run_that_missed_the_latest_extraction(conn
 
 def test_stuck_runs_end_a_routeless_run_older_than_the_limit(conn):
     save_results(conn)
-    decide(conn, now=REAL_NOW() - timedelta(minutes=45), p=1.0, calendar=NO_CYCLES)  # sent to the agent: no route
+    decide(
+        conn, now=REAL_NOW() - timedelta(minutes=45), p=1.0, calendar=NO_CYCLES
+    )  # sent to the agent: no route
     assert records.load_current_decision(conn, ex.TXN_ID).route is None
     assert stuck_runs(conn, REAL_NOW() - timedelta(minutes=40), SETTINGS) == ()  # still young
     [ended] = stuck_runs(conn, REAL_NOW(), SETTINGS)
     assert (ended.route, ended.decided_by, ended.escalation_reasons) == (
-        Route.HUMAN_REVIEW, DecidedBy.GUARDRAILS, ("agent_failed",))
+        Route.HUMAN_REVIEW,
+        DecidedBy.GUARDRAILS,
+        ("agent_failed",),
+    )
     assert stuck_runs(conn, REAL_NOW(), SETTINGS) == ()  # twice: nothing more to end
 
 

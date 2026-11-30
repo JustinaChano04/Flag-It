@@ -36,7 +36,9 @@ def test_the_catalog_lists_every_snapshot_and_run():
 
 
 def test_committed_fixtures_match_a_fresh_build():
-    assert check(fixtures_dir()) == [], "fixtures/ is stale. Run: .venv/bin/python -m flag_it.fixtures.build"
+    assert (
+        check(fixtures_dir()) == []
+    ), "fixtures/ is stale. Run: .venv/bin/python -m flag_it.fixtures.build"
 
 
 def test_check_reports_a_stale_and_an_unknown_file(tmp_path):
@@ -44,4 +46,7 @@ def test_check_reports_a_stale_and_an_unknown_file(tmp_path):
         (tmp_path / name).write_text(text)
     (tmp_path / "flags.json").write_text("{}\n")
     (tmp_path / "old.json").write_text("{}\n")
-    assert check(tmp_path) == ["flags.json differs from a fresh build", "old.json is not built by build.py"]
+    assert check(tmp_path) == [
+        "flags.json differs from a fresh build",
+        "old.json is not built by build.py",
+    ]

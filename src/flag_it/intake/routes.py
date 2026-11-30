@@ -5,7 +5,13 @@ from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, HTTPException
 
-from flag_it.contracts.api import BatchRequest, BatchResponse, DecisionHistory, IntakeResponse, TransactionView
+from flag_it.contracts.api import (
+    BatchRequest,
+    BatchResponse,
+    DecisionHistory,
+    IntakeResponse,
+    TransactionView,
+)
 from flag_it.contracts.enums import IntakeStatus
 from flag_it.db.connection import Conn
 from flag_it.deps import get_conn
@@ -22,7 +28,8 @@ JobQueue = Annotated[StageQueue, Depends(get_job_queue)]
 
 def _queue_accepted(queue: StageQueue, items) -> None:
     """Queue the understand job for each accepted item. This runs before get_conn commits, so the job may
-    start first: its Retry covers that. If the queue is down this raises and the request rolls back."""
+    start first: its Retry covers that. If the queue is down this raises and the request rolls back.
+    """
     for item in items:
         if item.status is IntakeStatus.ACCEPTED:
             queue.enqueue(understand_spec(item.txn_id))

@@ -14,10 +14,13 @@ def test_every_table_is_rendered(conn):
 def test_composite_keys_and_refs_are_rendered(conn):
     text = render(conn)
     assert "(txn_id, normalizer_version) [pk]" in text
-    assert "Ref decision_run_replaces: decision_run.(replaces_decision_id, txn_id) > decision_run.(decision_id, txn_id)" in text
+    assert (
+        "Ref decision_run_replaces: decision_run.(replaces_decision_id, txn_id) > decision_run.(decision_id, txn_id)"
+        in text
+    )
 
 
 def test_schema_dbml_is_current(conn):
-    assert DBML_PATH.read_text() == render(conn), (
-        "docs/schema.dbml is out of date. Run: .venv/bin/python -m flag_it.db.dbml --url $FLAG_IT_TEST_DATABASE_URL"
-    )
+    assert DBML_PATH.read_text() == render(
+        conn
+    ), "docs/schema.dbml is out of date. Run: .venv/bin/python -m flag_it.db.dbml --url $FLAG_IT_TEST_DATABASE_URL"
