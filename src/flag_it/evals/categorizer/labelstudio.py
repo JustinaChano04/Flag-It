@@ -41,7 +41,7 @@ def label_config(rules: RuleSet) -> str:
 """
 
 
-def _row_text(row) -> str:
+def row_text(row) -> str:
     return (
         f"Merchant: {row.MERCHANT}\nMCC: {row.MCC_DESCRIPTION}\nItem: {row.ITEM_DESCR}\n"
         f"Amount: ${float(row.AMOUNT):,.2f}\nDate: {row.transaction_date.isoformat()}"
@@ -73,7 +73,7 @@ def to_tasks(
                 "row_key": row.row_key,
                 "set_name": set_name,
                 "label_pass": label_pass,
-                "row_text": _row_text(row),
+                "row_text": row_text(row),
                 "history_html": _history_html(history.get(row.row_key, [])),
             }
         }
