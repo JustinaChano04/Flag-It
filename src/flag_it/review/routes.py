@@ -50,7 +50,10 @@ def post_review(decision_id: UUID, body: ReviewIn, conn: DbConn, rules: Rules):
         return record_review(conn, decision_id, body, rules, now=datetime.now(timezone.utc))
     except InvalidReview as refused:
         # The same shape as FastAPI's own 422s, so the client handles both one way.
-        detail = [{"loc": ["body", *field.split(".")], "msg": message} for field, message in refused.errors]
+        detail = [
+            {"loc": ["body", *field.split(".")], "msg": message}
+            for field, message in refused.errors
+        ]
         return JSONResponse(status_code=422, content={"detail": detail})
     except ReviewRefused as refused:
         raise HTTPException(status_code=refused.status, detail=str(refused)) from None
@@ -68,7 +71,9 @@ def get_receipt_file(
     try:
         content = store.get(file.storage_key)
     except (OSError, S3Error):  # LocalStore raises FileNotFoundError; MinioStore raises S3Error
-        raise HTTPException(status_code=404, detail="the receipt file is missing from storage") from None
+        raise HTTPException(
+            status_code=404, detail="the receipt file is missing from storage"
+        ) from None
     # The type was checked against the file's first bytes at upload. nosniff stops the browser
     # from guessing another one; inline lets the review screen show it.
     headers = {"X-Content-Type-Options": "nosniff", "Content-Disposition": "inline"}

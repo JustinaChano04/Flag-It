@@ -76,7 +76,11 @@ def test_the_database_rejects_a_snapshot_whose_payload_names_another_transaction
             "decided_by": "screener",
             "screener": {"probability": 0.04, "threshold": 0.2, "model_version": "screener-lgbm-1"},
         },
-        {"route": "human_review", "decided_by": "guardrails", "escalation_reasons": ["unsure:OSU-GEN-06a"]},
+        {
+            "route": "human_review",
+            "decided_by": "guardrails",
+            "escalation_reasons": ["unsure:OSU-GEN-06a"],
+        },
     ],
     ids=["flag", "agent-working", "auto-approve", "human-review"],
 )
@@ -98,7 +102,11 @@ def test_fill_route_sets_the_route_once(results):
 def test_fill_route_can_send_the_run_to_a_person(results):
     run = new_run(results, **AGENT_WORKING)
     decided = fill_route(
-        results, run.decision_id, route="human_review", decided_by="guardrails", escalation_reasons=["agent_failed"]
+        results,
+        run.decision_id,
+        route="human_review",
+        decided_by="guardrails",
+        escalation_reasons=["agent_failed"],
     )
     assert load_decision_run(results, run.decision_id) == decided
     assert decided.escalation_reasons == ("agent_failed",)
@@ -122,13 +130,18 @@ def test_fill_route_skips_a_run_that_a_rerun_has_replaced(results):
 def test_a_decided_run_cannot_be_changed(results):
     run = new_run(results)
     with pytest.raises(RestrictViolation, match="already set"), results.transaction():
-        results.execute("UPDATE decision_run SET route = 'auto_approve' WHERE decision_id = %s", (run.decision_id,))
+        results.execute(
+            "UPDATE decision_run SET route = 'auto_approve' WHERE decision_id = %s",
+            (run.decision_id,),
+        )
 
 
 def test_only_the_route_fields_of_a_working_run_can_be_filled(results):
     run = new_run(results, **AGENT_WORKING)
     with pytest.raises(RestrictViolation, match="may only fill in"), results.transaction():
-        results.execute("UPDATE decision_run SET rules_version = 'x' WHERE decision_id = %s", (run.decision_id,))
+        results.execute(
+            "UPDATE decision_run SET rules_version = 'x' WHERE decision_id = %s", (run.decision_id,)
+        )
     # Filling the route while also changing another column is refused too.
     with pytest.raises(RestrictViolation, match="may only fill in"), results.transaction():
         results.execute(
@@ -171,7 +184,9 @@ def test_reruns_form_one_chain_and_the_last_is_current(results):
 def test_history_follows_the_chain_not_the_clock(results):
     # Equal and backwards timestamps, as can happen when reruns start in the same instant.
     first = new_run(results, route="agent_approve", decided_by="agent", created_at=ex.AS_OF)
-    second = new_run(results, trigger="late_receipt", replaces_decision_id=first.decision_id, created_at=ex.AS_OF)
+    second = new_run(
+        results, trigger="late_receipt", replaces_decision_id=first.decision_id, created_at=ex.AS_OF
+    )
     third = new_run(
         results,
         trigger="deadline",

@@ -9,7 +9,9 @@ from flag_it.contracts.examples import DECISION_ID, RECEIPT_ID, SNAPSHOT_ID, TXN
 
 
 def test_jobs_are_stamped_and_round_trip():
-    job = InvestigateJob(decision_id=DECISION_ID, snapshot_id=SNAPSHOT_ID, check_ids=["OSU-GEN-02b"])
+    job = InvestigateJob(
+        decision_id=DECISION_ID, snapshot_id=SNAPSHOT_ID, check_ids=["OSU-GEN-02b"]
+    )
     assert load_job(InvestigateJob, job.model_dump(mode="json")) == job
 
 

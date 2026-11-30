@@ -21,5 +21,7 @@ def txn_exists(conn: Conn, txn_id: UUID) -> bool:
 
 def file_lines_loaded(conn: Conn, source_file: str) -> set[int]:
     """Line numbers of a file that already have a raw row."""
-    rows = conn.execute("SELECT source_line_no FROM raw_transaction WHERE source_file = %s", (source_file,))
+    rows = conn.execute(
+        "SELECT source_line_no FROM raw_transaction WHERE source_file = %s", (source_file,)
+    )
     return {row["source_line_no"] for row in rows.fetchall()}

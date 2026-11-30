@@ -114,7 +114,9 @@ def _valid_extras(decider: DecidedBy, route: Route) -> dict:
     if decider is DecidedBy.SCREENER:
         extras["screener"] = SCREENER_LOW
     if route is Route.HUMAN_REVIEW:
-        extras["escalation_reasons"] = ["review_conflict" if decider is DecidedBy.RERUN else "agent_failed"]
+        extras["escalation_reasons"] = [
+            "review_conflict" if decider is DecidedBy.RERUN else "agent_failed"
+        ]
     if decider is DecidedBy.RERUN:
         extras |= {"trigger": "late_receipt", "replaces_decision_id": uuid4()}
     return extras
@@ -146,7 +148,9 @@ def test_human_review_needs_reasons_and_only_human_review_has_them():
         decision_run(route="human_review", decided_by="guardrails")
     with pytest.raises(ValidationError, match="escalation_reasons"):
         decision_run(escalation_reasons=["agent_failed"])
-    run = decision_run(route="human_review", decided_by="guardrails", escalation_reasons=["unsure:OSU-GEN-02b"])
+    run = decision_run(
+        route="human_review", decided_by="guardrails", escalation_reasons=["unsure:OSU-GEN-02b"]
+    )
     assert run.escalation_reasons == ("unsure:OSU-GEN-02b",)
 
 
@@ -167,8 +171,13 @@ def test_initial_runs_replace_nothing_and_reruns_replace_something():
 def test_a_review_conflict_is_a_rerun_decision():
     with pytest.raises(ValidationError, match="review_conflict"):
         decision_run(
-            route="human_review", decided_by="rerun", escalation_reasons=["agent_failed"],
-            trigger="late_receipt", replaces_decision_id=uuid4(),
+            route="human_review",
+            decided_by="rerun",
+            escalation_reasons=["agent_failed"],
+            trigger="late_receipt",
+            replaces_decision_id=uuid4(),
         )
     with pytest.raises(ValidationError, match="initial"):
-        decision_run(route="human_review", decided_by="rerun", escalation_reasons=["review_conflict"])
+        decision_run(
+            route="human_review", decided_by="rerun", escalation_reasons=["review_conflict"]
+        )

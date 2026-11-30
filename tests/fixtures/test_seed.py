@@ -17,7 +17,9 @@ def test_seed_saves_every_fixture(conn):
     assert count(conn, "combined_expense_snapshot") == len(fixtures.snapshots())
     assert count(conn, "decision_run") == len(runs)
     assert count(conn, "flag") == sum(len(fixtures.flags(n)) for n in runs)
-    assert count(conn, "agent_verdict") == sum(len(o.verdicts) for n, o in fixtures.agent_outputs().items() if n in runs)
+    assert count(conn, "agent_verdict") == sum(
+        len(o.verdicts) for n, o in fixtures.agent_outputs().items() if n in runs
+    )
     assert count(conn, "review_outcome") == len(fixtures.review_outcomes())
 
 
@@ -27,7 +29,9 @@ def test_saved_rows_read_back_equal(conn):
         assert records.load_snapshot(conn, snap.snapshot_id) == snap
     for name, run in fixtures.decision_runs().items():
         assert records.load_decision_run(conn, run.decision_id) == run
-        assert records.load_flags(conn, run.decision_id) == tuple(sorted(fixtures.flags(name), key=lambda f: f.check_id))
+        assert records.load_flags(conn, run.decision_id) == tuple(
+            sorted(fixtures.flags(name), key=lambda f: f.check_id)
+        )
     for review in fixtures.review_outcomes().values():
         assert review in records.load_review_outcomes(conn, review.decision_id)
 

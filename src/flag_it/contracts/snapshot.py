@@ -7,7 +7,13 @@ from uuid import UUID, uuid4
 
 from pydantic import model_validator
 
-from flag_it.contracts.common import CONTRACT_VERSION, NonEmptyStr, RecordModel, SemVer, require_version
+from flag_it.contracts.common import (
+    CONTRACT_VERSION,
+    NonEmptyStr,
+    RecordModel,
+    SemVer,
+    require_version,
+)
 from flag_it.contracts.transactions import NormalizedTransaction
 from flag_it.contracts.understand import AnomalyResult, CategoryResult, ReceiptExtraction
 

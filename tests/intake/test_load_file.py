@@ -31,7 +31,9 @@ def test_rows_load_and_bad_rows_stay_raw(conn):
         " WHERE r.source_file = %s ORDER BY r.source_line_no",
         (FILE,),
     ).fetchall()
-    assert [(r["source_line_no"], r["agencynbr"], r["merchant_norm"], r["amount"]) for r in rows] == [
+    assert [
+        (r["source_line_no"], r["agencynbr"], r["merchant_norm"], r["amount"]) for r in rows
+    ] == [
         (2, " 01000", "JOURNYHSE RIGBY", Decimal("75.00")),
         (3, " 01000", None, None),
     ]

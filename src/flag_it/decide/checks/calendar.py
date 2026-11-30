@@ -17,7 +17,9 @@ from pydantic import AwareDatetime, model_validator
 from flag_it.contracts.common import InputModel
 from flag_it.contracts.transactions import NormalizedTransaction
 
-_REPO_CALENDAR_PATH = Path(__file__).resolve().parents[4] / "policies" / "osu" / "billing_cycles.yaml"
+_REPO_CALENDAR_PATH = (
+    Path(__file__).resolve().parents[4] / "policies" / "osu" / "billing_cycles.yaml"
+)
 
 
 def default_calendar_path() -> Path:

@@ -3,7 +3,14 @@
 import pytest
 from pydantic import ValidationError
 
-from flag_it.decide.checks.base import CannotTell, Finding, NeedsReview, matching_lines, mentions, unreadable_lines
+from flag_it.decide.checks.base import (
+    CannotTell,
+    Finding,
+    NeedsReview,
+    matching_lines,
+    mentions,
+    unreadable_lines,
+)
 from flag_it.decide.checks.deployment import Deployment, load_deployment
 from tests.decide.checks.helpers import context, line, receipt
 
@@ -33,7 +40,9 @@ def test_an_exception_phrase_cancels_a_match_on_its_line():
 
 
 def test_lines_without_descriptions_cannot_rule_anything_out():
-    assert isinstance(unreadable_lines(receipt(line_items=[line("Burger"), line(None)])), CannotTell)
+    assert isinstance(
+        unreadable_lines(receipt(line_items=[line("Burger"), line(None)])), CannotTell
+    )
     assert isinstance(unreadable_lines(receipt()), CannotTell)
     assert unreadable_lines(receipt(line_items=[line("Burger")])) is None
 
@@ -48,7 +57,10 @@ def test_terms_must_be_a_list_of_words(rules):
     assert "wine" in context(rules, "OSU-PRH-01b").terms("alcohol_line_terms")
     with pytest.raises(TypeError):
         context(rules, "OSU-RST-04a").terms("max_fee_pct")
-    assert context(rules, "OSU-PRH-14a").optional_terms("penalty_line_review_terms") == ("interest", "penalty")
+    assert context(rules, "OSU-PRH-14a").optional_terms("penalty_line_review_terms") == (
+        "interest",
+        "penalty",
+    )
     assert context(rules, "OSU-PRH-19b").optional_terms("postage_line_review_terms") == ()
 
 

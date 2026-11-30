@@ -10,7 +10,13 @@ from pydantic import ValidationError
 from flag_it import fixtures
 from flag_it.contracts.decide import DecisionRun, ScreenerResult
 from flag_it.contracts.enums import DecidedBy, Route
-from flag_it.decide.screener import STAND_IN, Screener, StandInScreener, route_after_screening, screen
+from flag_it.decide.screener import (
+    STAND_IN,
+    Screener,
+    StandInScreener,
+    route_after_screening,
+    screen,
+)
 
 SNAPSHOT = fixtures.snapshot("cat_office_general_supplies")
 
@@ -35,7 +41,10 @@ def test_the_stand_in_sends_everything_to_the_agent():
 
 def test_below_the_threshold_the_screener_auto_approves():
     result = screen(SNAPSHOT, Fixed(0.04))
-    assert route_after_screening(result, needs_review=False) == (Route.AUTO_APPROVE, DecidedBy.SCREENER)
+    assert route_after_screening(result, needs_review=False) == (
+        Route.AUTO_APPROVE,
+        DecidedBy.SCREENER,
+    )
 
 
 def test_a_run_whose_rule_checks_need_review_is_never_auto_approved():
@@ -60,8 +69,14 @@ def test_an_auto_approval_is_a_valid_decision_run():
     result = screen(SNAPSHOT, Fixed(0.04))
     route, decided_by = route_after_screening(result, needs_review=False)
     DecisionRun(
-        decision_id=uuid4(), txn_id=SNAPSHOT.txn_id, snapshot_id=SNAPSHOT.snapshot_id, route=route,
-        decided_by=decided_by, trigger="initial", screener=result, rules_version="test",
+        decision_id=uuid4(),
+        txn_id=SNAPSHOT.txn_id,
+        snapshot_id=SNAPSHOT.snapshot_id,
+        route=route,
+        decided_by=decided_by,
+        trigger="initial",
+        screener=result,
+        rules_version="test",
         created_at=datetime.now(timezone.utc),
     )
 

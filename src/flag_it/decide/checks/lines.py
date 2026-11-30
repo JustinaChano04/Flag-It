@@ -34,10 +34,17 @@ def _no_line_with(name: str):
         receipt, excepted = ctx.receipt, ctx.optional_terms(f"{name}_except_terms")
         hits = matching_lines(receipt, ctx.terms(f"{name}_terms"), excepted)
         if hits:
-            return Finding((*(line_citation(i, line, term) for i, line, term in hits), policy(ctx.rule.id)))
+            return Finding(
+                (*(line_citation(i, line, term) for i, line, term in hits), policy(ctx.rule.id))
+            )
         maybe = matching_lines(receipt, ctx.optional_terms(f"{name}_review_terms"), excepted)
         if maybe:
-            return NeedsReview((*(line_citation(i, line, term) for i, line, term in maybe), policy(ctx.rule.id, None, AMBIGUOUS)))
+            return NeedsReview(
+                (
+                    *(line_citation(i, line, term) for i, line, term in maybe),
+                    policy(ctx.rule.id, None, AMBIGUOUS),
+                )
+            )
         return unreadable_lines(receipt) or NoFinding()
 
     checker.__name__ = f"no_line_with_{name}"
@@ -63,10 +70,12 @@ def insurance_is_physical_damage_only(ctx: CheckContext) -> Outcome:
         if mentions(line.description, damage_terms) is None
     ]
     if other:
-        return Finding((
-            *(line_citation(i, line, term) for i, line, term in other),
-            policy(ctx.rule.id, None, "insurance other than physical damage coverage"),
-        ))
+        return Finding(
+            (
+                *(line_citation(i, line, term) for i, line, term in other),
+                policy(ctx.rule.id, None, "insurance other than physical damage coverage"),
+            )
+        )
     return unreadable_lines(receipt) or NoFinding()
 
 
@@ -80,16 +89,29 @@ def registration_and_lodging_together(ctx: CheckContext) -> Outcome:
         return unreadable_lines(receipt) or NoFinding()
     excepted = ctx.optional_terms("lodging_except_terms")
     rooms = {i for i, line in enumerate(receipt.line_items) if line.line_type is LineType.ROOM}
-    lodging = sorted(rooms | {i for i, _, _ in matching_lines(receipt, ctx.terms("lodging_terms"), excepted)})
+    lodging = sorted(
+        rooms | {i for i, _, _ in matching_lines(receipt, ctx.terms("lodging_terms"), excepted)}
+    )
     cited = tuple(line_citation(i, line, term) for i, line, term in registration)
     if lodging:
         lines = receipt.line_items
-        return Finding((
-            *cited,
-            *(receipt_ref(f"receipt.line_items[{i}]", lines[i].description, "lodging line") for i in lodging),
-            policy(ctx.rule.id),
-        ))
+        return Finding(
+            (
+                *cited,
+                *(
+                    receipt_ref(f"receipt.line_items[{i}]", lines[i].description, "lodging line")
+                    for i in lodging
+                ),
+                policy(ctx.rule.id),
+            )
+        )
     maybe = matching_lines(receipt, ctx.optional_terms("lodging_review_terms"), excepted)
     if maybe:
-        return NeedsReview((*cited, *(line_citation(i, line, term) for i, line, term in maybe), policy(ctx.rule.id, None, AMBIGUOUS)))
+        return NeedsReview(
+            (
+                *cited,
+                *(line_citation(i, line, term) for i, line, term in maybe),
+                policy(ctx.rule.id, None, AMBIGUOUS),
+            )
+        )
     return unreadable_lines(receipt) or NoFinding()

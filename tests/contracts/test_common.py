@@ -92,8 +92,14 @@ def test_record_models_ignore_unknown_fields_and_are_frozen():
 
 # unsure and low_confidence must name a check ID; the other reasons stand alone.
 def test_escalation_reasons_are_a_fixed_list():
-    ok = ("unsure:OSU-TRV-13b", "low_confidence:OSU-TRV-13b", "citation_unresolved",
-          "invalid_output", "agent_failed", "review_conflict")
+    ok = (
+        "unsure:OSU-TRV-13b",
+        "low_confidence:OSU-TRV-13b",
+        "citation_unresolved",
+        "invalid_output",
+        "agent_failed",
+        "review_conflict",
+    )
     assert _Record(amount="1.00", reasons=ok).reasons == ok
     for bad in ("unsure", "unsure:OSU-TRV-13", "something_else"):
         with pytest.raises(ValidationError):
@@ -121,5 +127,9 @@ def test_require_version_needs_a_stamp():
 # Enum values are the exact strings in docs/contracts.md.
 def test_enum_values_match_contract():
     assert [r.value for r in Route] == [
-        "flag", "auto_approve", "agent_approve", "agent_flag", "human_review",
+        "flag",
+        "auto_approve",
+        "agent_approve",
+        "agent_flag",
+        "human_review",
     ]

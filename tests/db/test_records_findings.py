@@ -8,7 +8,12 @@ from psycopg.errors import CheckViolation, ForeignKeyViolation, UniqueViolation
 
 from flag_it.contracts import examples as ex
 from flag_it.contracts.decide import AgentVerdict
-from flag_it.db.examples import agent_verdict, review_outcome, save_example_decision, save_example_review
+from flag_it.db.examples import (
+    agent_verdict,
+    review_outcome,
+    save_example_decision,
+    save_example_review,
+)
 from flag_it.db.records import (
     load_agent_verdicts,
     load_flags,
@@ -26,7 +31,9 @@ PENDING = {
     "result": "pending",
     "severity": "documentation",
     "due_at": ex.AS_OF + timedelta(days=30),
-    "evidence": [{"kind": "field", "ref": "receipt", "value": None, "note": "missing input: receipt"}],
+    "evidence": [
+        {"kind": "field", "ref": "receipt", "value": None, "note": "missing input: receipt"}
+    ],
 }
 
 
@@ -40,7 +47,10 @@ def test_flags_round_trip_in_check_order(decided):
     fail, pending = ex.flag(), ex.flag(**PENDING)
     save_flag(decided, fail)
     save_flag(decided, pending)
-    assert load_flags(decided, ex.DECISION_ID) == (pending, fail)  # OSU-GEN-04a sorts before OSU-LIM-01a
+    assert load_flags(decided, ex.DECISION_ID) == (
+        pending,
+        fail,
+    )  # OSU-GEN-04a sorts before OSU-LIM-01a
 
 
 def test_a_check_flags_once_per_run(decided):
@@ -93,7 +103,9 @@ def test_a_check_gets_one_verdict_per_run(decided):
 def test_review_outcomes_round_trip_oldest_first(decided):
     save_flag(decided, ex.flag())
     first = review_outcome()
-    second = review_outcome(review_id=uuid4(), final="approve", per_flag=[], created_at=ex.AS_OF + timedelta(hours=1))
+    second = review_outcome(
+        review_id=uuid4(), final="approve", per_flag=[], created_at=ex.AS_OF + timedelta(hours=1)
+    )
     save_review_outcome(decided, second)
     save_review_outcome(decided, first)
     assert load_review_outcomes(decided, ex.DECISION_ID) == (first, second)

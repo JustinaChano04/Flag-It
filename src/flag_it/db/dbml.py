@@ -1,8 +1,8 @@
 """Write docs/schema.dbml from a migrated database, so the diagram always matches the tables.
 
-    python -m flag_it.db.dbml                 # rewrite docs/schema.dbml (FLAG_IT_DATABASE_URL)
-    python -m flag_it.db.dbml --check         # exit 1 if docs/schema.dbml is out of date
-    python -m flag_it.db.dbml --url URL       # read another database, e.g. the test database
+python -m flag_it.db.dbml                 # rewrite docs/schema.dbml (FLAG_IT_DATABASE_URL)
+python -m flag_it.db.dbml --check         # exit 1 if docs/schema.dbml is out of date
+python -m flag_it.db.dbml --url URL       # read another database, e.g. the test database
 """
 
 import argparse
@@ -151,7 +151,9 @@ def render(conn: Conn) -> str:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m flag_it.db.dbml")
-    parser.add_argument("--check", action="store_true", help="exit 1 if docs/schema.dbml is out of date")
+    parser.add_argument(
+        "--check", action="store_true", help="exit 1 if docs/schema.dbml is out of date"
+    )
     parser.add_argument("--url", help="database URL (default: FLAG_IT_DATABASE_URL)")
     args = parser.parse_args(argv)
     with connect(args.url) as conn:

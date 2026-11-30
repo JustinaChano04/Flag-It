@@ -1,9 +1,9 @@
 """Generate, write, and check the committed JSON Schema files.
 
-    python -m flag_it.contracts.schema_export                     # regenerate after a version bump
-    python -m flag_it.contracts.schema_export --init              # first export only
-    python -m flag_it.contracts.schema_export --check             # schemas match the models
-    python -m flag_it.contracts.schema_export --check --base F    # ...and F (main's manifest) is older
+python -m flag_it.contracts.schema_export                     # regenerate after a version bump
+python -m flag_it.contracts.schema_export --init              # first export only
+python -m flag_it.contracts.schema_export --check             # schemas match the models
+python -m flag_it.contracts.schema_export --check --base F    # ...and F (main's manifest) is older
 """
 
 import argparse
@@ -22,7 +22,9 @@ def generate() -> dict[str, str]:
     files = {}
     for name, model in sorted(SCHEMA_MODELS.items()):
         mode = "validation" if issubclass(model, InputModel) else "serialization"
-        files[f"{name}.json"] = json.dumps(model.model_json_schema(mode=mode), indent=2, sort_keys=True) + "\n"
+        files[f"{name}.json"] = (
+            json.dumps(model.model_json_schema(mode=mode), indent=2, sort_keys=True) + "\n"
+        )
     return files
 
 
@@ -49,7 +51,9 @@ def write(schema_dir: Path = SCHEMA_DIR, *, init: bool = False) -> None:
     new_fingerprint = fingerprint(files)
     manifest = _read_manifest(schema_dir)
     if manifest is None and any(schema_dir.glob("*.json")) and not init:
-        raise SystemExit(f"{MANIFEST} is missing but schema files exist. Restore it from git; don't regenerate.")
+        raise SystemExit(
+            f"{MANIFEST} is missing but schema files exist. Restore it from git; don't regenerate."
+        )
     if (
         manifest is not None
         and manifest["fingerprint"] != new_fingerprint
@@ -66,7 +70,8 @@ def write(schema_dir: Path = SCHEMA_DIR, *, init: bool = False) -> None:
     for name, text in files.items():
         (schema_dir / name).write_text(text)
     (schema_dir / MANIFEST).write_text(
-        json.dumps({"contract_version": CONTRACT_VERSION, "fingerprint": new_fingerprint}, indent=2) + "\n"
+        json.dumps({"contract_version": CONTRACT_VERSION, "fingerprint": new_fingerprint}, indent=2)
+        + "\n"
     )
 
 
@@ -88,7 +93,9 @@ def check(schema_dir: Path = SCHEMA_DIR, *, base_manifest: dict | None = None) -
         problems.append(f"missing {MANIFEST}")
     else:
         if manifest["contract_version"] != CONTRACT_VERSION:
-            problems.append(f"{MANIFEST} has version {manifest['contract_version']}, code has {CONTRACT_VERSION}")
+            problems.append(
+                f"{MANIFEST} has version {manifest['contract_version']}, code has {CONTRACT_VERSION}"
+            )
         if manifest["fingerprint"] != current_fingerprint:
             problems.append(f"{MANIFEST} fingerprint is out of date")
     if (
@@ -106,8 +113,12 @@ def check(schema_dir: Path = SCHEMA_DIR, *, base_manifest: dict | None = None) -
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="python -m flag_it.contracts.schema_export")
     parser.add_argument("--check", action="store_true", help="only report problems; write nothing")
-    parser.add_argument("--base", type=Path, help="with --check: main's manifest.json to compare against")
-    parser.add_argument("--init", action="store_true", help="first export, when no manifest exists yet")
+    parser.add_argument(
+        "--base", type=Path, help="with --check: main's manifest.json to compare against"
+    )
+    parser.add_argument(
+        "--init", action="store_true", help="first export, when no manifest exists yet"
+    )
     args = parser.parse_args(argv)  # an unknown flag exits with an error instead of writing
     if args.check:
         base = json.loads(args.base.read_text()) if args.base and args.base.exists() else None
@@ -115,7 +126,9 @@ def main(argv: list[str]) -> int:
         for problem in problems:
             print(problem)
         if problems:
-            print("Run: python -m flag_it.contracts.schema_export (bump CONTRACT_VERSION first if a model changed)")
+            print(
+                "Run: python -m flag_it.contracts.schema_export (bump CONTRACT_VERSION first if a model changed)"
+            )
         return 1 if problems else 0
     write(SCHEMA_DIR, init=args.init)
     return 0

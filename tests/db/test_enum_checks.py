@@ -49,6 +49,8 @@ def allowed_values(conn, table: str, column: str) -> set[str]:
     return set(re.findall(r"'([a-z_]+)'::text", rows[0]["definition"]))
 
 
-@pytest.mark.parametrize(("table", "column", "enum"), ENUM_COLUMNS, ids=[f"{t}.{c}" for t, c, _ in ENUM_COLUMNS])
+@pytest.mark.parametrize(
+    ("table", "column", "enum"), ENUM_COLUMNS, ids=[f"{t}.{c}" for t, c, _ in ENUM_COLUMNS]
+)
 def test_check_matches_the_enum(conn, table, column, enum):
     assert allowed_values(conn, table, column) == {member.value for member in enum}

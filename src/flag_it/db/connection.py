@@ -14,7 +14,9 @@ Conn = psycopg.Connection[dict[str, Any]]
 def database_url() -> str:
     url = os.environ.get(URL_ENV)
     if not url:
-        raise RuntimeError(f"set {URL_ENV}, e.g. postgresql://flag_it:flag_it@localhost:5432/flag_it")
+        raise RuntimeError(
+            f"set {URL_ENV}, e.g. postgresql://flag_it:flag_it@localhost:5432/flag_it"
+        )
     return url
 
 

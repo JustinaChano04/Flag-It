@@ -49,4 +49,11 @@ SCHEMA_MODELS: dict[str, type[ContractModel]] = {
     )
 }
 
-__all__ = ["CONTRACT_VERSION", "ContractModel", "InputModel", "RecordModel", "SCHEMA_MODELS", *SCHEMA_MODELS]
+__all__ = [
+    "CONTRACT_VERSION",
+    "ContractModel",
+    "InputModel",
+    "RecordModel",
+    "SCHEMA_MODELS",
+    *SCHEMA_MODELS,
+]

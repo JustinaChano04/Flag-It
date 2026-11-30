@@ -45,10 +45,12 @@ def single_transaction_limit(ctx: CheckContext) -> Outcome:
     amount = ctx.txn.amount
     if amount <= limit:
         return NoFinding()
-    return Finding((
-        field("transaction.amount", str(amount)),
-        policy("params.max_single_transaction", str(limit), f"Over by {amount - limit}"),
-    ))
+    return Finding(
+        (
+            field("transaction.amount", str(amount)),
+            policy("params.max_single_transaction", str(limit), f"Over by {amount - limit}"),
+        )
+    )
 
 
 def itemized_receipt(ctx: CheckContext) -> Outcome:
@@ -67,7 +69,11 @@ def itemized_receipt(ctx: CheckContext) -> Outcome:
     ]
     if not receipt.line_items:
         blanks.append("receipt.line_items")
-    blanks += [f"receipt.line_items[{i}].amount" for i, line in enumerate(receipt.line_items) if line.amount is None]
+    blanks += [
+        f"receipt.line_items[{i}].amount"
+        for i, line in enumerate(receipt.line_items)
+        if line.amount is None
+    ]
     return blank(*blanks) if blanks else NoFinding()
 
 
@@ -90,22 +96,41 @@ def receipt_total_matches_charge(ctx: CheckContext) -> Outcome:
         policy("params.total_tolerance", str(tolerance)),
     )
     if charged > total and receipt.tip is None:
-        return NeedsReview((*evidence, policy(ctx.rule.id, None, "charged more than the receipt: possibly a tip added after printing")))
-    if receipt.match_status is MatchStatus.MISMATCH:  # it may be another charge's receipt: never a hard failure
-        return NeedsReview((*evidence, policy(ctx.rule.id, None, "the receipt doesn't match this charge")))
+        return NeedsReview(
+            (
+                *evidence,
+                policy(
+                    ctx.rule.id,
+                    None,
+                    "charged more than the receipt: possibly a tip added after printing",
+                ),
+            )
+        )
+    if (
+        receipt.match_status is MatchStatus.MISMATCH
+    ):  # it may be another charge's receipt: never a hard failure
+        return NeedsReview(
+            (*evidence, policy(ctx.rule.id, None, "the receipt doesn't match this charge"))
+        )
     return Finding((*evidence, policy(ctx.rule.id)))
 
 
 def receipt_belongs_to_charge(ctx: CheckContext) -> Outcome:
     """OSU-GEN-04c: the receipt matched its charge (plan 13's matching: merchant, date, total).
-    Matching is approximate, so a mismatch only needs review; too little read to compare can't tell."""
+    Matching is approximate, so a mismatch only needs review; too little read to compare can't tell.
+    """
     status = ctx.receipt.match_status
     if status is MatchStatus.MATCHED:
         return NoFinding()
     cited = receipt_ref("receipt.match_status", status.value)
     if status is MatchStatus.UNMATCHED:
         return CannotTell((cited,))
-    return NeedsReview((cited, policy(ctx.rule.id, None, "merchant, date, or total is outside the matching tolerance")))
+    return NeedsReview(
+        (
+            cited,
+            policy(ctx.rule.id, None, "merchant, date, or total is outside the matching tolerance"),
+        )
+    )
 
 
 def processing_fee_share(ctx: CheckContext) -> Outcome:
@@ -120,31 +145,47 @@ def processing_fee_share(ctx: CheckContext) -> Outcome:
     if receipt.subtotal is None:
         return blank("receipt.subtotal")
     if receipt.subtotal <= 0:
-        return CannotTell((receipt_ref("receipt.subtotal", str(receipt.subtotal), "subtotal is not positive"),))
+        return CannotTell(
+            (receipt_ref("receipt.subtotal", str(receipt.subtotal), "subtotal is not positive"),)
+        )
     fees = sum((line.amount for _, line, _ in hits), Decimal(0))
     limit = _param_decimal(ctx, "max_fee_pct")
     if not _over_share(fees, receipt.subtotal, limit):
         return NoFinding()
-    return Finding((
-        *(line_citation(i, line, term) for i, line, term in hits),
-        receipt_ref("receipt.subtotal", str(receipt.subtotal)),
-        policy("params.max_fee_pct", str(limit), f"Fees are {_percent(fees, receipt.subtotal)}% of the subtotal"),
-    ))
+    return Finding(
+        (
+            *(line_citation(i, line, term) for i, line, term in hits),
+            receipt_ref("receipt.subtotal", str(receipt.subtotal)),
+            policy(
+                "params.max_fee_pct",
+                str(limit),
+                f"Fees are {_percent(fees, receipt.subtotal)}% of the subtotal",
+            ),
+        )
+    )
 
 
 def tip_share(ctx: CheckContext) -> Outcome:
     """OSU-RST-17a: the tip is at most max_tip_pct of the service amount (the subtotal).
-    The tip is the receipt's tip field, or else the sum of its tip lines. No tip, nothing to check."""
+    The tip is the receipt's tip field, or else the sum of its tip lines. No tip, nothing to check.
+    """
     receipt = ctx.receipt
-    tip_lines = [(i, line) for i, line in enumerate(receipt.line_items) if line.line_type is LineType.TIP]
+    tip_lines = [
+        (i, line) for i, line in enumerate(receipt.line_items) if line.line_type is LineType.TIP
+    ]
     if receipt.tip is not None:
         tip, cited = receipt.tip, [receipt_ref("receipt.tip", str(receipt.tip))]
     elif tip_lines:
-        unpriced = [f"receipt.line_items[{i}].amount" for i, line in tip_lines if line.amount is None]
+        unpriced = [
+            f"receipt.line_items[{i}].amount" for i, line in tip_lines if line.amount is None
+        ]
         if unpriced:
             return blank(*unpriced)
         tip = sum((line.amount for _, line in tip_lines), Decimal(0))
-        cited = [receipt_ref(f"receipt.line_items[{i}]", str(line.amount), "tip line") for i, line in tip_lines]
+        cited = [
+            receipt_ref(f"receipt.line_items[{i}]", str(line.amount), "tip line")
+            for i, line in tip_lines
+        ]
     else:
         return NoFinding()
     if tip <= 0:
@@ -152,12 +193,20 @@ def tip_share(ctx: CheckContext) -> Outcome:
     if receipt.subtotal is None:
         return blank("receipt.subtotal")
     if receipt.subtotal <= 0:
-        return CannotTell((receipt_ref("receipt.subtotal", str(receipt.subtotal), "subtotal is not positive"),))
+        return CannotTell(
+            (receipt_ref("receipt.subtotal", str(receipt.subtotal), "subtotal is not positive"),)
+        )
     limit = _param_decimal(ctx, "max_tip_pct")
     if not _over_share(tip, receipt.subtotal, limit):
         return NoFinding()
-    return Finding((
-        *cited,
-        receipt_ref("receipt.subtotal", str(receipt.subtotal)),
-        policy("params.max_tip_pct", str(limit), f"Tip is {_percent(tip, receipt.subtotal)}% of the subtotal"),
-    ))
+    return Finding(
+        (
+            *cited,
+            receipt_ref("receipt.subtotal", str(receipt.subtotal)),
+            policy(
+                "params.max_tip_pct",
+                str(limit),
+                f"Tip is {_percent(tip, receipt.subtotal)}% of the subtotal",
+            ),
+        )
+    )

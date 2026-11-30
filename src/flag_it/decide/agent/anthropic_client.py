@@ -17,13 +17,19 @@ DEFAULT_MODEL = "claude-sonnet-5-5"  # overridden by the setting FLAG_IT_JUDGE_M
 
 def _blocks(message: Message) -> list[dict[str, Any]]:
     blocks: list[dict[str, Any]] = [
-        {"type": "tool_result", "tool_use_id": r.tool_use_id, "content": r.content, "is_error": r.is_error}
+        {
+            "type": "tool_result",
+            "tool_use_id": r.tool_use_id,
+            "content": r.content,
+            "is_error": r.is_error,
+        }
         for r in message.tool_results
     ]
     if message.text:
         blocks.append({"type": "text", "text": message.text})
     blocks += [
-        {"type": "tool_use", "id": u.id, "name": u.name, "input": dict(u.arguments)} for u in message.tool_uses
+        {"type": "tool_use", "id": u.id, "name": u.name, "input": dict(u.arguments)}
+        for u in message.tool_uses
     ]
     return blocks
 
@@ -38,7 +44,9 @@ def _is_transient(error: anthropic.APIError) -> bool:
 class AnthropicClient:
     def __init__(self, model: str, *, client: Any = None, max_tokens: int = 8192) -> None:
         self.model_tag = model
-        self._client = client if client is not None else anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
+        self._client = (
+            client if client is not None else anthropic.Anthropic()
+        )  # reads ANTHROPIC_API_KEY
         self._max_tokens = max_tokens
 
     def complete(
@@ -57,7 +65,8 @@ class AnthropicClient:
         }
         if tools:
             request["tools"] = [
-                {"name": t.name, "description": t.description, "input_schema": dict(t.parameters)} for t in tools
+                {"name": t.name, "description": t.description, "input_schema": dict(t.parameters)}
+                for t in tools
             ]
         if force_tool is not None:
             request["tool_choice"] = {"type": "tool", "name": force_tool}
@@ -67,8 +76,14 @@ class AnthropicClient:
             if not _is_transient(error):
                 raise  # a bad key, an unknown model or a bad request will not fix itself: fail the job loudly
             raise LlmUnavailable(f"{type(error).__name__}: {error}") from error
-        if response.stop_reason == "max_tokens":  # the answer may be cut off and then fail validation
-            log.warning("model %s stopped at max_tokens (%s): the reply may be truncated", self.model_tag, self._max_tokens)
+        if (
+            response.stop_reason == "max_tokens"
+        ):  # the answer may be cut off and then fail validation
+            log.warning(
+                "model %s stopped at max_tokens (%s): the reply may be truncated",
+                self.model_tag,
+                self._max_tokens,
+            )
         text = "".join(block.text for block in response.content if block.type == "text")
         uses = tuple(
             ToolUse(id=block.id, name=block.name, arguments=dict(block.input))

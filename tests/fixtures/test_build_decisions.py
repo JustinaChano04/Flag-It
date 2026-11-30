@@ -2,7 +2,15 @@
 
 import pytest
 
-from flag_it.contracts.enums import AgentResult, DecidedBy, FlagResult, FlagSource, Route, RunTrigger, Severity
+from flag_it.contracts.enums import (
+    AgentResult,
+    DecidedBy,
+    FlagResult,
+    FlagSource,
+    Route,
+    RunTrigger,
+    Severity,
+)
 from flag_it.fixtures.build import agent_outputs, decision_runs, flags, snapshots
 
 HARD_SEVERITIES = {Severity.PROHIBITED, Severity.CONDITIONAL, Severity.DOCUMENTATION}
@@ -60,7 +68,11 @@ def test_flags_match_their_rules_checks_and_runs(rules, built):
         category = by_id[run.snapshot_id].payload.category.category
         for flag in run_flags:
             rule, check = rules.check(flag.check_id)
-            assert (flag.rule_id, flag.severity, flag.source.value) == (rule.id, rule.severity, check.method.value)
+            assert (flag.rule_id, flag.severity, flag.source.value) == (
+                rule.id,
+                rule.severity,
+                check.method.value,
+            )
             assert "all" in rule.applies_to or category in rule.applies_to, flag.check_id
             assert (flag.decision_id, flag.txn_id) == (run.decision_id, run.txn_id)
 
@@ -78,8 +90,14 @@ def test_agent_flags_copy_the_agent_verdicts(built):
         for flag in run_flags:
             if flag.source is FlagSource.LLM:
                 verdict = next(v for v in outputs[name].verdicts if v.check_id == flag.check_id)
-                expected = FlagResult.FAIL if verdict.result is AgentResult.FAIL else FlagResult.UNCLEAR
-                assert (flag.result, flag.score, flag.evidence) == (expected, verdict.confidence, verdict.evidence)
+                expected = (
+                    FlagResult.FAIL if verdict.result is AgentResult.FAIL else FlagResult.UNCLEAR
+                )
+                assert (flag.result, flag.score, flag.evidence) == (
+                    expected,
+                    verdict.confidence,
+                    verdict.evidence,
+                )
 
 
 def test_escalation_reasons_point_at_agent_verdicts(built):

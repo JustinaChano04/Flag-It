@@ -21,7 +21,10 @@ _PLAIN_DECIMAL = re.compile(r"[+-]?\d+(\.\d+)?")  # no exponents ("1e30"), no Na
 
 # Merchant cleanup, ported from canon_merchant in data_exploration/ok_pcard_exploration.ipynb.
 _PROCESSOR_PREFIX = re.compile(r"^(SQ|TST|PP|PAYPAL|SP|GOOGLE)\s?\*\s?")
-_AIRLINES = {"AMERICAN": ("AMERICAN AIRLINES", "AMERICAN AIR"), "UNITED": ("UNITED AIRLINES", "UNITED AIR")}
+_AIRLINES = {
+    "AMERICAN": ("AMERICAN AIRLINES", "AMERICAN AIR"),
+    "UNITED": ("UNITED AIRLINES", "UNITED AIR"),
+}
 _BRANDS = [
     (r"^(AMAZON|AMZN)", "AMAZON"),
     (r"^(WAL-?MART|WM SUPERCENTER|WALMART|WM )", "WALMART"),
@@ -84,7 +87,9 @@ def merchant_norm(merchant: str, mcc_description: str) -> str:
     for pattern, canonical in _BRANDS:
         if re.match(pattern, name):
             return canonical
-    words = [w for w in re.sub(r"[^A-Z0-9& ]", " ", name).split() if not any(c.isdigit() for c in w)]
+    words = [
+        w for w in re.sub(r"[^A-Z0-9& ]", " ", name).split() if not any(c.isdigit() for c in w)
+    ]
     if words:
         return " ".join(words[:2])
     return " ".join(name.split()) or merchant.strip()

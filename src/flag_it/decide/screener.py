@@ -59,7 +59,9 @@ def screen(snapshot: CombinedExpenseSnapshot, screener: Screener) -> ScreenerRes
     )
 
 
-def route_after_screening(result: ScreenerResult, *, needs_review: bool) -> tuple[Route, DecidedBy] | None:
+def route_after_screening(
+    result: ScreenerResult, *, needs_review: bool
+) -> tuple[Route, DecidedBy] | None:
     """(auto_approve, screener) below the threshold; None when the run goes to the agent.
     needs_review (a rule check found suggestive evidence) always sends it to the agent. It has no
     default, so a caller can't forget it and auto-approve a run that needs review."""

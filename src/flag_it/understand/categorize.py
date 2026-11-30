@@ -50,9 +50,13 @@ def load_lookup(rules: RuleSet, path: Path = LOOKUP_PATH) -> MccLookup:
     for line, row in enumerate(csv.DictReader(content.decode("utf-8-sig").splitlines()), start=2):
         name, label = row["category"].strip(), row["confidence"].strip()
         if name not in ids_by_name:
-            raise ValueError(f"{path.name} line {line}: {name!r} is not a category in the rules YAML")
+            raise ValueError(
+                f"{path.name} line {line}: {name!r} is not a category in the rules YAML"
+            )
         if label not in CONFIDENCE:
-            raise ValueError(f"{path.name} line {line}: unknown confidence {label!r}; use one of {sorted(CONFIDENCE)}")
+            raise ValueError(
+                f"{path.name} line {line}: unknown confidence {label!r}; use one of {sorted(CONFIDENCE)}"
+            )
         key, entry = mcc_key(row["MCC_DESCRIPTION"]), (ids_by_name[name], CONFIDENCE[label])
         if entries.get(key, entry) != entry:
             raise ValueError(f"{path.name} line {line}: two rows for {key!r} disagree")
@@ -67,7 +71,12 @@ log = logging.getLogger(__name__)
 def categorize(txn: NormalizedTransaction, lookup: MccLookup) -> CategoryResult:
     found = lookup.get(txn.mcc_description)
     if found is None:  # logged so new MCCs get added to the lookup instead of staying unclear
-        log.warning("MCC %r is not in lookup %s: categorized as %s", txn.mcc_description, lookup.version, FALLBACK_CATEGORY)
+        log.warning(
+            "MCC %r is not in lookup %s: categorized as %s",
+            txn.mcc_description,
+            lookup.version,
+            FALLBACK_CATEGORY,
+        )
     category, confidence = found or (FALLBACK_CATEGORY, 0.0)
     return CategoryResult(
         txn_id=txn.txn_id,
