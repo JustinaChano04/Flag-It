@@ -33,6 +33,7 @@ explore = [
     "jupyter>=1.0",
     "ipykernel>=6.29",
 ]
+eval = ["pandas>=2.1", "numpy>=1.26"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -43,6 +44,7 @@ where = ["src"]
 "flag_it.understand" = ["mcc_to_category.csv", "anomaly.yaml"]
 "flag_it.understand.receipts" = ["matching.yaml"]
 "flag_it.decide.checks" = ["inputs.yaml"]
+"flag_it.evals.categorizer" = ["config.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
