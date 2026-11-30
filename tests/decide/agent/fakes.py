@@ -16,12 +16,24 @@ class ScriptedClient:
         self.calls: list[dict[str, Any]] = []
 
     def complete(
-        self, *, system: str, messages: Sequence[Message], tools: Sequence[ToolSpec], force_tool: str | None = None
+        self,
+        *,
+        system: str,
+        messages: Sequence[Message],
+        tools: Sequence[ToolSpec],
+        force_tool: str | None = None,
     ) -> Reply:
         self.calls.append(
-            {"system": system, "messages": tuple(messages), "tools": tuple(t.name for t in tools), "force_tool": force_tool}
+            {
+                "system": system,
+                "messages": tuple(messages),
+                "tools": tuple(t.name for t in tools),
+                "force_tool": force_tool,
+            }
         )
-        nxt = self._replies.pop(0)  # an IndexError here means the code asked the model more than the test expected
+        nxt = self._replies.pop(
+            0
+        )  # an IndexError here means the code asked the model more than the test expected
         if isinstance(nxt, Exception):
             raise nxt
         return nxt
@@ -36,7 +48,12 @@ def reply(*tool_uses: ToolUse, text: str = "") -> Reply:
 
 
 def verdict(check_id: str, result: str, confidence: float, *evidence: dict) -> dict:
-    return {"check_id": check_id, "result": result, "confidence": confidence, "evidence": list(evidence)}
+    return {
+        "check_id": check_id,
+        "result": result,
+        "confidence": confidence,
+        "evidence": list(evidence),
+    }
 
 
 def submit(*verdicts: dict, id: str = "tu_submit") -> Reply:

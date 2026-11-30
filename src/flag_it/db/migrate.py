@@ -40,7 +40,9 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m flag_it.db.migrate")
     parser.add_argument("action", choices=["upgrade", "downgrade"])
     parser.add_argument("revision", nargs="?")
-    parser.add_argument("--force", action="store_true", help="allow a downgrade of a database not named *_test")
+    parser.add_argument(
+        "--force", action="store_true", help="allow a downgrade of a database not named *_test"
+    )
     args = parser.parse_args(argv)
     if args.action == "upgrade":
         upgrade(revision=args.revision or "head")

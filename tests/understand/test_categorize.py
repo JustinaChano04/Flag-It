@@ -41,7 +41,11 @@ def test_the_packaged_lookup_loads_and_every_category_is_in_the_rules(rules, loo
 
 def test_a_known_mcc_gets_its_category(lookup):
     result = categorize(normalized(mcc_description="EATING PLACES, RESTAURANTS"), lookup)
-    assert (result.txn_id, result.category, result.method) == (TXN_ID, "meals_refreshments", CategoryMethod.LOOKUP)
+    assert (result.txn_id, result.category, result.method) == (
+        TXN_ID,
+        "meals_refreshments",
+        CategoryMethod.LOOKUP,
+    )
     assert result.model_version == lookup.version
     assert 0 < result.confidence < 1
 
@@ -59,9 +63,13 @@ def test_an_unknown_mcc_is_other_unclear_with_no_confidence_and_logged(lookup, c
 
 def test_the_version_changes_when_the_file_changes(rules, tmp_path):
     path = tmp_path / "lookup.csv"
-    path.write_text("MCC_DESCRIPTION,category,confidence\nAMERICAN AIRLINES,Airfare & baggage,high\n")
+    path.write_text(
+        "MCC_DESCRIPTION,category,confidence\nAMERICAN AIRLINES,Airfare & baggage,high\n"
+    )
     first = load_lookup(rules, path)
-    path.write_text("MCC_DESCRIPTION,category,confidence\nAMERICAN AIRLINES,Airfare & baggage,medium\n")
+    path.write_text(
+        "MCC_DESCRIPTION,category,confidence\nAMERICAN AIRLINES,Airfare & baggage,medium\n"
+    )
     assert load_lookup(rules, path).version != first.version
 
 

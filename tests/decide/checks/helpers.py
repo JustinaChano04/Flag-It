@@ -35,14 +35,26 @@ def receipt(**fields) -> ReceiptExtraction:
 
 
 def snapshot(
-    *, receipt: ReceiptExtraction | None = None, amount: str | None = None, category: str | None = None,
-    base: str = BASE, taken_at: datetime | None = None,
+    *,
+    receipt: ReceiptExtraction | None = None,
+    amount: str | None = None,
+    category: str | None = None,
+    base: str = BASE,
+    taken_at: datetime | None = None,
 ) -> CombinedExpenseSnapshot:
     """A fixture snapshot with its receipt, amount, category, or time changed."""
     snap = fixtures.snapshot(base)
     payload = snap.payload
-    txn = payload.transaction if amount is None else payload.transaction.model_copy(update={"amount": Decimal(amount)})
-    cat = payload.category if category is None else payload.category.model_copy(update={"category": category})
+    txn = (
+        payload.transaction
+        if amount is None
+        else payload.transaction.model_copy(update={"amount": Decimal(amount)})
+    )
+    cat = (
+        payload.category
+        if category is None
+        else payload.category.model_copy(update={"category": category})
+    )
     payload = payload.model_copy(update={"transaction": txn, "category": cat, "receipt": receipt})
     return snap.model_copy(update={"payload": payload, "created_at": taken_at or snap.created_at})
 

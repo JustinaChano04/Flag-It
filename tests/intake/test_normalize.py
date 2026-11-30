@@ -24,7 +24,10 @@ def test_the_example_row_normalizes_to_the_example_record():
     ("text", "expected"),
     [
         ("412.00", "412.00"),
-        ("75.000000000000000000000000000000000000000000000000000", "75.00"),  # as the state export writes it
+        (
+            "75.000000000000000000000000000000000000000000000000000",
+            "75.00",
+        ),  # as the state export writes it
         (" -12.5 ", "-12.50"),
         ("0", "0.00"),
     ],
@@ -33,7 +36,9 @@ def test_amounts_become_decimals_with_two_places(text, expected):
     assert parse_amount(text) == Decimal(expected)
 
 
-@pytest.mark.parametrize("text", ["abc", "1.005", "NaN", "Infinity", "", "1e30", "1E+3", "1" * 40, "12.", "$5.00"])
+@pytest.mark.parametrize(
+    "text", ["abc", "1.005", "NaN", "Infinity", "", "1e30", "1E+3", "1" * 40, "12.", "$5.00"]
+)
 def test_bad_amounts_are_refused(text):
     with pytest.raises(ValueError):
         parse_amount(text)
@@ -41,7 +46,11 @@ def test_bad_amounts_are_refused(text):
 
 @pytest.mark.parametrize(
     ("text", "expected"),
-    [("31-Dec-24", date(2024, 12, 31)), ("02-JAN-25", date(2025, 1, 2)), ("2025-01-14", date(2025, 1, 14))],
+    [
+        ("31-Dec-24", date(2024, 12, 31)),
+        ("02-JAN-25", date(2025, 1, 2)),
+        ("2025-01-14", date(2025, 1, 14)),
+    ],
 )
 def test_dates_in_the_export_form_and_iso(text, expected):
     assert parse_date(text) == expected
@@ -78,7 +87,13 @@ def test_optional_fields_are_typed_or_left_empty():
 
 
 def test_every_problem_is_reported_at_once():
-    raw = raw_from_file(amount="abc", transaction_date="yesterday", merchant_name="  ", last_name=None, mcc_code="58")
+    raw = raw_from_file(
+        amount="abc",
+        transaction_date="yesterday",
+        merchant_name="  ",
+        last_name=None,
+        mcc_code="58",
+    )
     with pytest.raises(NormalizationError) as caught:
         normalize(raw, TXN_ID)
     assert dict(caught.value.errors) == {

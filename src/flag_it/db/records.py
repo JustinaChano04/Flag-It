@@ -29,7 +29,9 @@ class NotFound(LookupError):
     """No row has that key."""
 
 
-def _row(record: BaseModel, *, json: Iterable[str] = (), exclude: Iterable[str] = ()) -> dict[str, Any]:
+def _row(
+    record: BaseModel, *, json: Iterable[str] = (), exclude: Iterable[str] = ()
+) -> dict[str, Any]:
     """Column values for a record: `json` fields as jsonb, enums as their values, tuples as arrays."""
     json, exclude = set(json), set(exclude)
     row: dict[str, Any] = {}
@@ -69,7 +71,9 @@ def save_raw_transaction(conn: Conn, raw: RawTransaction) -> None:
 
 
 def load_raw_transaction(conn: Conn, raw_id: UUID) -> RawTransaction:
-    return RawTransaction.model_validate(_one(conn, "SELECT * FROM raw_transaction WHERE raw_id = %s", raw_id))
+    return RawTransaction.model_validate(
+        _one(conn, "SELECT * FROM raw_transaction WHERE raw_id = %s", raw_id)
+    )
 
 
 def save_txn(conn: Conn, txn_id: UUID, raw_id: UUID) -> None:
@@ -109,7 +113,9 @@ def save_receipt_file(conn: Conn, file: ReceiptFile) -> None:
 
 
 def load_receipt_file(conn: Conn, receipt_id: UUID) -> ReceiptFile:
-    return ReceiptFile.model_validate(_one(conn, "SELECT * FROM receipt_file WHERE receipt_id = %s", receipt_id))
+    return ReceiptFile.model_validate(
+        _one(conn, "SELECT * FROM receipt_file WHERE receipt_id = %s", receipt_id)
+    )
 
 
 def save_receipt_extraction(conn: Conn, receipt: ReceiptExtraction) -> None:
@@ -131,7 +137,12 @@ def save_category_result(conn: Conn, result: CategoryResult) -> None:
 
 
 def load_category_result(conn: Conn, txn_id: UUID, model_version: str) -> CategoryResult:
-    row = _one(conn, "SELECT * FROM category_result WHERE txn_id = %s AND model_version = %s", txn_id, model_version)
+    row = _one(
+        conn,
+        "SELECT * FROM category_result WHERE txn_id = %s AND model_version = %s",
+        txn_id,
+        model_version,
+    )
     return CategoryResult.model_validate(row)
 
 
@@ -140,7 +151,12 @@ def save_anomaly_result(conn: Conn, result: AnomalyResult) -> None:
 
 
 def load_anomaly_result(conn: Conn, txn_id: UUID, model_version: str) -> AnomalyResult:
-    row = _one(conn, "SELECT * FROM anomaly_result WHERE txn_id = %s AND model_version = %s", txn_id, model_version)
+    row = _one(
+        conn,
+        "SELECT * FROM anomaly_result WHERE txn_id = %s AND model_version = %s",
+        txn_id,
+        model_version,
+    )
     return AnomalyResult.model_validate(row)
 
 
@@ -153,7 +169,9 @@ def save_snapshot(conn: Conn, snapshot: CombinedExpenseSnapshot) -> None:
 
 def load_snapshot(conn: Conn, snapshot_id: UUID) -> CombinedExpenseSnapshot:
     """Refuses a snapshot written under another major contract version."""
-    return _validate_snapshot(_one(conn, "SELECT * FROM combined_expense_snapshot WHERE snapshot_id = %s", snapshot_id))
+    return _validate_snapshot(
+        _one(conn, "SELECT * FROM combined_expense_snapshot WHERE snapshot_id = %s", snapshot_id)
+    )
 
 
 _SCREENER_COLUMNS = {
@@ -172,11 +190,15 @@ def save_decision_run(conn: Conn, run: DecisionRun) -> None:
 
 def _decision_run(row: dict[str, Any]) -> DecisionRun:
     screener = {field: row.pop(column) for column, field in _SCREENER_COLUMNS.items()}
-    return DecisionRun.model_validate({**row, "screener": screener if screener["model_version"] else None})
+    return DecisionRun.model_validate(
+        {**row, "screener": screener if screener["model_version"] else None}
+    )
 
 
 def load_decision_run(conn: Conn, decision_id: UUID) -> DecisionRun:
-    return _decision_run(_one(conn, "SELECT * FROM decision_run WHERE decision_id = %s", decision_id))
+    return _decision_run(
+        _one(conn, "SELECT * FROM decision_run WHERE decision_id = %s", decision_id)
+    )
 
 
 def fill_route(
@@ -208,7 +230,13 @@ def fill_route(
         "UPDATE decision_run SET route = %s, decided_by = %s, escalation_reasons = %s"
         " WHERE decision_id = %s AND route IS NULL"
         " AND NOT EXISTS (SELECT 1 FROM decision_run later WHERE later.replaces_decision_id = %s)",
-        (decided.route.value, decided.decided_by.value, list(decided.escalation_reasons), decision_id, decision_id),
+        (
+            decided.route.value,
+            decided.decided_by.value,
+            list(decided.escalation_reasons),
+            decision_id,
+            decision_id,
+        ),
     )
     return decided if updated.rowcount == 1 else None
 
@@ -225,7 +253,8 @@ def load_current_decision(conn: Conn, txn_id: UUID) -> DecisionRun | None:
 
 def load_decision_history(conn: Conn, txn_id: UUID) -> tuple[DecisionRun, ...]:
     """Every run for a transaction, newest first. Walks the rerun chain from the initial run, so the
-    order never depends on `created_at`, which the caller sets and which can tie or run backwards."""
+    order never depends on `created_at`, which the caller sets and which can tie or run backwards.
+    """
     rows = conn.execute(
         """
         WITH RECURSIVE chain AS (
@@ -248,7 +277,9 @@ def save_flag(conn: Conn, flag: Flag) -> None:
 
 
 def load_flags(conn: Conn, decision_id: UUID) -> tuple[Flag, ...]:
-    rows = conn.execute("SELECT * FROM flag WHERE decision_id = %s ORDER BY check_id", (decision_id,)).fetchall()
+    rows = conn.execute(
+        "SELECT * FROM flag WHERE decision_id = %s ORDER BY check_id", (decision_id,)
+    ).fetchall()
     return tuple(Flag.model_validate(row) for row in rows)
 
 

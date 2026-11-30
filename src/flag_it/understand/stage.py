@@ -20,7 +20,9 @@ from flag_it.understand.categorize import MccLookup, categorize
 R = TypeVar("R")
 
 
-def _keep_first(conn: Conn, result: R, save: Callable[[Conn, R], None], reload: Callable[[], R]) -> R:
+def _keep_first(
+    conn: Conn, result: R, save: Callable[[Conn, R], None], reload: Callable[[], R]
+) -> R:
     """Save result, or return the one a concurrent run saved first. The savepoint keeps a duplicate
     key from aborting the caller's transaction."""
     try:
@@ -43,9 +45,13 @@ def understand(
     try:
         category = saved_category()
     except records.NotFound:
-        category = _keep_first(conn, categorize(txn, lookup), records.save_category_result, saved_category)
+        category = _keep_first(
+            conn, categorize(txn, lookup), records.save_category_result, saved_category
+        )
     try:
         anomaly = saved_anomaly()
     except records.NotFound:
-        anomaly = _keep_first(conn, score_anomaly(conn, txn, config), records.save_anomaly_result, saved_anomaly)
+        anomaly = _keep_first(
+            conn, score_anomaly(conn, txn, config), records.save_anomaly_result, saved_anomaly
+        )
     return category, anomaly

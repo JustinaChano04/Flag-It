@@ -23,7 +23,9 @@ def test_lookups_by_name():
     assert isinstance(run, DecisionRun)
     assert fixtures.snapshot_for(run) == fixtures.snapshot("cat_restricted_items")
     assert [f.check_id for f in fixtures.flags("agent_flagged")] == ["OSU-PRH-09a"]
-    assert fixtures.flags("auto_approved") == ()  # exempt from the pending receipt flag; see "What the fixtures cover"
+    assert (
+        fixtures.flags("auto_approved") == ()
+    )  # exempt from the pending receipt flag; see "What the fixtures cover"
 
 
 def test_unknown_names_list_the_known_ones():

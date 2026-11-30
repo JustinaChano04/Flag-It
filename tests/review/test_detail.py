@@ -18,7 +18,9 @@ def test_the_detail_holds_the_run_its_snapshot_flags_and_cited_rules(conn):
     assert detail.snapshot == fixtures.snapshot_for(run)
     assert [f.check_id for f in detail.flags] == ["OSU-LIM-01a"]
     rule = RULES.rule("OSU-LIM-01")
-    assert [(r.rule_id, r.title, r.text) for r in detail.rules] == [(rule.id, rule.title, rule.text)]
+    assert [(r.rule_id, r.title, r.text) for r in detail.rules] == [
+        (rule.id, rule.title, rule.text)
+    ]
     assert detail.history == (run,)
 
 

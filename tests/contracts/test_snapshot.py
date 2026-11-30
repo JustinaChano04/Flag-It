@@ -7,11 +7,21 @@ from pydantic import ValidationError
 
 from flag_it.contracts.common import CONTRACT_VERSION, IncompatibleContractVersion
 from flag_it.contracts.snapshot import CombinedExpenseSnapshot, load_snapshot
-from flag_it.contracts.examples import AS_OF, SNAPSHOT_ID, TXN_ID, anomaly, category, combined, receipt
+from flag_it.contracts.examples import (
+    AS_OF,
+    SNAPSHOT_ID,
+    TXN_ID,
+    anomaly,
+    category,
+    combined,
+    receipt,
+)
 
 
 def test_build_fills_ids_versions_and_stamp():
-    snap = CombinedExpenseSnapshot.build(combined(receipt=receipt()), snapshot_id=SNAPSHOT_ID, created_at=AS_OF)
+    snap = CombinedExpenseSnapshot.build(
+        combined(receipt=receipt()), snapshot_id=SNAPSHOT_ID, created_at=AS_OF
+    )
     assert snap.txn_id == TXN_ID
     assert snap.contract_version == CONTRACT_VERSION
     assert snap.source_versions.reader_model == "qwen3-vl:8b-q4_K_M"
@@ -41,7 +51,9 @@ def test_snapshot_txn_id_must_match_payload():
         CombinedExpenseSnapshot(**(snap.model_dump() | {"txn_id": uuid4()}))
 
 
-@pytest.mark.parametrize("field, value", [("categorizer", "other"), ("reader_model", "other-reader")])
+@pytest.mark.parametrize(
+    "field, value", [("categorizer", "other"), ("reader_model", "other-reader")]
+)
 # The recorded versions can't drift from the versions inside the payload.
 def test_source_versions_must_match_payload(field, value):
     snap = CombinedExpenseSnapshot.build(combined(receipt=receipt()))

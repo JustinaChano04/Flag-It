@@ -19,7 +19,9 @@ RULES = load_rules()
 _lines = iter(range(500000, 600000))
 
 
-def save_history(conn, *, on: date, amount="10.00", merchant=None, cardholder_id=None, agency_id=None):
+def save_history(
+    conn, *, on: date, amount="10.00", merchant=None, cardholder_id=None, agency_id=None
+):
     raw = ex.raw_from_file(raw_id=uuid4(), source_line_no=next(_lines))
     txn_id = uuid4()
     records.save_raw_transaction(conn, raw)
@@ -27,9 +29,13 @@ def save_history(conn, *, on: date, amount="10.00", merchant=None, cardholder_id
     records.save_normalized_transaction(
         conn,
         ex.normalized(
-            txn_id=txn_id, raw_id=raw.raw_id, amount=amount, transaction_date=on,
+            txn_id=txn_id,
+            raw_id=raw.raw_id,
+            amount=amount,
+            transaction_date=on,
             merchant_norm=merchant or TXN.merchant_norm,
-            cardholder_id=cardholder_id or TXN.cardholder_id, agency_id=agency_id or TXN.agency_id,
+            cardholder_id=cardholder_id or TXN.cardholder_id,
+            agency_id=agency_id or TXN.agency_id,
         ),
     )
 
@@ -53,7 +59,12 @@ def test_cardholder_history_returns_only_earlier_purchases_by_this_cardholder(co
     save_history(conn, on=TXN.transaction_date - timedelta(days=3), amount="11.00")
     save_history(conn, on=TXN.transaction_date, amount="99.00")  # same day: not before as_of
     save_history(conn, on=TXN.transaction_date + timedelta(days=2), amount="98.00")  # later
-    save_history(conn, on=TXN.transaction_date - timedelta(days=1), amount="97.00", cardholder_id="someone|ELSE|X")
+    save_history(
+        conn,
+        on=TXN.transaction_date - timedelta(days=1),
+        amount="97.00",
+        cardholder_id="someone|ELSE|X",
+    )
     box, ledger = toolbox(conn)
     result = call(box, "cardholder_history")
     body = json.loads(result.content)
@@ -75,14 +86,24 @@ def test_cardholder_history_honors_a_limit_and_rejects_a_bad_one(conn):
 def test_merchant_history_counts_this_cardholder_and_agency_at_one_merchant(conn):
     save_history(conn, on=TXN.transaction_date - timedelta(days=5), amount="10.00")
     save_history(conn, on=TXN.transaction_date - timedelta(days=2), amount="15.00")
-    save_history(conn, on=TXN.transaction_date - timedelta(days=2), amount="50.00", merchant="OTHER SHOP")
-    save_history(conn, on=TXN.transaction_date - timedelta(days=2), amount="70.00", agency_id="99999")
+    save_history(
+        conn, on=TXN.transaction_date - timedelta(days=2), amount="50.00", merchant="OTHER SHOP"
+    )
+    save_history(
+        conn, on=TXN.transaction_date - timedelta(days=2), amount="70.00", agency_id="99999"
+    )
     box, _ = toolbox(conn)
     body = json.loads(call(box, "merchant_history").content)
-    assert (body["merchant"], body["visits"], Decimal(body["total_amount"])) == (fence(TXN.merchant_norm), 2, Decimal("25.00"))
+    assert (body["merchant"], body["visits"], Decimal(body["total_amount"])) == (
+        fence(TXN.merchant_norm),
+        2,
+        Decimal("25.00"),
+    )
     other = json.loads(call(box, "merchant_history", id="tu_2", merchant="OTHER SHOP").content)
     assert (other["visits"], Decimal(other["total_amount"])) == (1, Decimal("50.00"))
-    assert body["history_ref"] != other["history_ref"]  # the citation names the query, not just the tool
+    assert (
+        body["history_ref"] != other["history_ref"]
+    )  # the citation names the query, not just the tool
 
 
 def test_policy_lookup_returns_the_rule_text_and_its_source(conn):
@@ -118,17 +139,24 @@ def test_merchant_text_in_a_history_result_is_fenced(conn):
 
 
 def test_a_failed_query_leaves_the_jobs_transaction_usable(conn, monkeypatch):
-    monkeypatch.setattr("flag_it.decide.agent.tools._CARDHOLDER_HISTORY", "SELECT 1/0 AS boom WHERE %s IS NOT NULL AND %s IS NOT NULL AND %s IS NOT NULL AND %s IS NOT NULL")
+    monkeypatch.setattr(
+        "flag_it.decide.agent.tools._CARDHOLDER_HISTORY",
+        "SELECT 1/0 AS boom WHERE %s IS NOT NULL AND %s IS NOT NULL AND %s IS NOT NULL AND %s IS NOT NULL",
+    )
     # The query fails on the server (division by zero), which aborts a transaction that has no savepoint.
     box, ledger = toolbox(conn)
     bad = call(box, "cardholder_history", id="tu_bad", limit=3)
     assert bad.is_error and not ledger.has("tu_bad")
-    good = call(box, "merchant_history", id="tu_good")  # would fail with InFailedSqlTransaction without a savepoint
+    good = call(
+        box, "merchant_history", id="tu_good"
+    )  # would fail with InFailedSqlTransaction without a savepoint
     assert not good.is_error and ledger.has("tu_good")
 
 
 def test_merchant_history_ignores_case_in_the_merchant_name(conn):
-    save_history(conn, on=TXN.transaction_date - timedelta(days=2), amount="10.00", merchant="ACME SUPPLY")
+    save_history(
+        conn, on=TXN.transaction_date - timedelta(days=2), amount="10.00", merchant="ACME SUPPLY"
+    )
     box, _ = toolbox(conn)
     body = json.loads(call(box, "merchant_history", merchant="Acme Supply").content)
     assert body["visits"] == 1

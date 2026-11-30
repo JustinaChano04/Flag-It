@@ -17,7 +17,15 @@ from typing import Any
 from uuid import UUID, uuid5
 
 from flag_it.contracts.decide import AgentOutput, AgentVerdict, Citation, Flag
-from flag_it.contracts.enums import AgentResult, CheckMethod, DecidedBy, EvidenceKind, FlagResult, FlagSource, Route
+from flag_it.contracts.enums import (
+    AgentResult,
+    CheckMethod,
+    DecidedBy,
+    EvidenceKind,
+    FlagResult,
+    FlagSource,
+    Route,
+)
 from flag_it.contracts.rules import AgentSettings, RuleSet
 from flag_it.contracts.snapshot import CombinedExpenseSnapshot
 from flag_it.decide.agent.tools import ToolLedger
@@ -78,7 +86,9 @@ def _policy_exists(ref: str, rules: RuleSet) -> bool:
     return False
 
 
-def unresolved_citation(citation: Citation, payload: Mapping[str, Any], rules: RuleSet, ledger: ToolLedger) -> bool:
+def unresolved_citation(
+    citation: Citation, payload: Mapping[str, Any], rules: RuleSet, ledger: ToolLedger
+) -> bool:
     """True when the citation points to something that doesn't exist."""
     match citation.kind:
         case EvidenceKind.FIELD | EvidenceKind.RECEIPT:
@@ -92,7 +102,9 @@ def unresolved_citation(citation: Citation, payload: Mapping[str, Any], rules: R
     return True
 
 
-def _flag(verdict: AgentVerdict, rules: RuleSet, snapshot: CombinedExpenseSnapshot, decision_id: UUID) -> Flag | None:
+def _flag(
+    verdict: AgentVerdict, rules: RuleSet, snapshot: CombinedExpenseSnapshot, decision_id: UUID
+) -> Flag | None:
     rule, check = rules.check(verdict.check_id)
     if check.method is not CheckMethod.LLM or verdict.result is AgentResult.PASS:
         return None
@@ -134,6 +146,10 @@ def apply_guardrails(
         if not unresolved and (flag := _flag(verdict, rules, snapshot, decision_id)) is not None:
             flags.append(flag)
     if reasons:
-        return GuardrailResult(Route.HUMAN_REVIEW, DecidedBy.GUARDRAILS, tuple(reasons), tuple(flags))
+        return GuardrailResult(
+            Route.HUMAN_REVIEW, DecidedBy.GUARDRAILS, tuple(reasons), tuple(flags)
+        )
     failed = any(v.result is AgentResult.FAIL for v in output.verdicts)
-    return GuardrailResult(Route.AGENT_FLAG if failed else Route.AGENT_APPROVE, DecidedBy.AGENT, (), tuple(flags))
+    return GuardrailResult(
+        Route.AGENT_FLAG if failed else Route.AGENT_APPROVE, DecidedBy.AGENT, (), tuple(flags)
+    )

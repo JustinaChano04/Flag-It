@@ -43,7 +43,9 @@ def save_example_results(conn: Conn) -> None:
 
 def snapshot(**over) -> CombinedExpenseSnapshot:
     """The example transaction with its receipt, as the snapshot SNAPSHOT_ID."""
-    snap = CombinedExpenseSnapshot.build(ex.combined(receipt=ex.receipt()), snapshot_id=ex.SNAPSHOT_ID, created_at=ex.AS_OF)
+    snap = CombinedExpenseSnapshot.build(
+        ex.combined(receipt=ex.receipt()), snapshot_id=ex.SNAPSHOT_ID, created_at=ex.AS_OF
+    )
     return snap.model_copy(update=over) if over else snap
 
 

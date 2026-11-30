@@ -24,7 +24,9 @@ def db_url() -> str:
             pytest.fail(f"{TEST_URL_ENV} is not set; CI must run the database tests")
         pytest.skip(f"{TEST_URL_ENV} is not set; start Postgres (see tests/conftest.py)")
     if not psycopg.conninfo.conninfo_to_dict(url).get("dbname", "").endswith("_test"):
-        pytest.fail(f"{TEST_URL_ENV} must name a database ending in _test: these tests drop its schema")
+        pytest.fail(
+            f"{TEST_URL_ENV} must name a database ending in _test: these tests drop its schema"
+        )
     return url
 
 

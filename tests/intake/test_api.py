@@ -34,7 +34,12 @@ def test_submitting_one_invalid_item_still_returns_202(client):
 
 
 def test_a_batch_with_bad_items_accepts_the_others(client):
-    items = [item(external_id="A-1"), item(external_id="A-2", amount="abc"), {"source": "erp"}, item(external_id="A-1")]
+    items = [
+        item(external_id="A-1"),
+        item(external_id="A-2", amount="abc"),
+        {"source": "erp"},
+        item(external_id="A-1"),
+    ]
     response = client.post("/transactions/batch", json={"items": items})
     assert response.status_code == 202
     results = [(i["index"], i["status"]) for i in response.json()["items"]]
@@ -64,7 +69,11 @@ def test_a_transaction_shows_its_decided_run_and_that_run_flags(client, conn):
 def test_a_run_still_waiting_for_the_agent_is_not_shown_as_the_decision(client, conn):
     save_example_results(conn)
     records.save_snapshot(conn, snapshot())
-    working = {"route": None, "decided_by": None, "screener": {"probability": 1.0, "threshold": 0.5, "model_version": "stand-in-1"}}
+    working = {
+        "route": None,
+        "decided_by": None,
+        "screener": {"probability": 1.0, "threshold": 0.5, "model_version": "stand-in-1"},
+    }
     records.save_decision_run(conn, ex.decision_run(**working))
     assert client.get(f"/transactions/{ex.TXN_ID}").json()["decision"] is None
 

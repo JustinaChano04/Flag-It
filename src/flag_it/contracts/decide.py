@@ -137,7 +137,9 @@ class DecisionRun(RecordModel):
             if self.screener is None:
                 raise ValueError("a screener decision needs the screener result")
             if self.screener.sends_to_agent:
-                raise ValueError("the screener auto-approves only when its probability is below its threshold")
+                raise ValueError(
+                    "the screener auto-approves only when its probability is below its threshold"
+                )
         if (self.route is Route.HUMAN_REVIEW) != bool(self.escalation_reasons):
             raise ValueError("escalation_reasons are required for human_review, and only for it")
         if (self.trigger is RunTrigger.INITIAL) != (self.replaces_decision_id is None):

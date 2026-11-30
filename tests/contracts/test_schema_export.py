@@ -41,7 +41,9 @@ def test_init_then_check_is_clean(tmp_path):
 
 def test_write_refuses_changed_schemas_without_a_version_bump(tmp_path):
     schema_export.write(tmp_path, init=True)
-    _rewrite_manifest(tmp_path, fingerprint="0" * 64)  # pretend the committed schemas were different
+    _rewrite_manifest(
+        tmp_path, fingerprint="0" * 64
+    )  # pretend the committed schemas were different
     with pytest.raises(SystemExit, match="CONTRACT_VERSION did not"):
         schema_export.write(tmp_path)
 
@@ -84,7 +86,10 @@ def test_check_against_main_needs_a_higher_version_when_schemas_changed(tmp_path
     current = _manifest(tmp_path)
     same_version = {"contract_version": CONTRACT_VERSION, "fingerprint": "0" * 64}
     lower_version = {"contract_version": "0.1.0", "fingerprint": "0" * 64}
-    assert any("not higher than main" in p for p in schema_export.check(tmp_path, base_manifest=same_version))
+    assert any(
+        "not higher than main" in p
+        for p in schema_export.check(tmp_path, base_manifest=same_version)
+    )
     assert schema_export.check(tmp_path, base_manifest=lower_version) == []
     assert schema_export.check(tmp_path, base_manifest=current) == []  # nothing changed
 

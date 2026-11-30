@@ -114,9 +114,16 @@ def build_user_message(
     checks: list[dict[str, Any]] = []
     for check_id in check_ids:
         rule, check = rules.check(check_id)
-        item: dict[str, Any] = {"check_id": check.id, "rule_id": rule.id, "rule_title": rule.title, "ask": check.ask}
+        item: dict[str, Any] = {
+            "check_id": check.id,
+            "rule_id": rule.id,
+            "rule_title": rule.title,
+            "ask": check.ask,
+        }
         if check.decision is not None:
-            item["criteria"] = {k: v for k, v in check.decision.model_dump().items() if v is not None}
+            item["criteria"] = {
+                k: v for k, v in check.decision.model_dump().items() if v is not None
+            }
         if check.screen is not None:
             item["hint"] = check.screen.match
         if check_id in unclear:

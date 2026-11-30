@@ -32,7 +32,9 @@ JOB_NAME = "investigate"
 log = logging.getLogger(__name__)
 
 
-def _unclear_code_flags(conn: Conn, rules: RuleSet, run: DecisionRun, check_ids: Sequence[str]) -> tuple[Flag, ...]:
+def _unclear_code_flags(
+    conn: Conn, rules: RuleSet, run: DecisionRun, check_ids: Sequence[str]
+) -> tuple[Flag, ...]:
     """Check the job's check IDs. Each is an llm check, or a code check this run flagged as unclear."""
     unclear = {
         f.check_id: f
@@ -48,19 +50,25 @@ def _unclear_code_flags(conn: Conn, rules: RuleSet, run: DecisionRun, check_ids:
         if check.method is CheckMethod.LLM:
             continue
         if check_id not in unclear:
-            raise ValueError(f"{check_id} is a code check with no unclear flag in run {run.decision_id}")
+            raise ValueError(
+                f"{check_id} is a code check with no unclear flag in run {run.decision_id}"
+            )
         found.append(unclear[check_id])
     return tuple(found)
 
 
-def handle_investigate(conn: Conn, client: LlmClient, rules: RuleSet, payload: Mapping[str, Any]) -> DecisionRun | None:
+def handle_investigate(
+    conn: Conn, client: LlmClient, rules: RuleSet, payload: Mapping[str, Any]
+) -> DecisionRun | None:
     """The run with its route filled in, or None when it already had a route or a later run replaced it."""
     job = load_job(InvestigateJob, payload)  # rejects a job from another major contract version
     run = records.load_decision_run(conn, job.decision_id)
     if run.route is not None:
         return None
     if run.snapshot_id != job.snapshot_id:
-        raise ValueError(f"job snapshot {job.snapshot_id} is not run {run.decision_id}'s snapshot {run.snapshot_id}")
+        raise ValueError(
+            f"job snapshot {job.snapshot_id} is not run {run.decision_id}'s snapshot {run.snapshot_id}"
+        )
     snapshot = records.load_snapshot(conn, job.snapshot_id)
     unclear = _unclear_code_flags(conn, rules, run, job.check_ids)
     settings = rules.agent_settings()
@@ -77,14 +85,26 @@ def handle_investigate(conn: Conn, client: LlmClient, rules: RuleSet, payload: M
             check_ids=job.check_ids,
         )
     except LlmUnavailable as error:
-        log.error("run %s: the model is unavailable (%s): %s", run.decision_id, client.model_tag, error)
+        log.error(
+            "run %s: the model is unavailable (%s): %s", run.decision_id, client.model_tag, error
+        )
         result = escalate("agent_failed")
     except InvalidOutput as error:
-        log.error("run %s: the model's answer is invalid (%s): %s", run.decision_id, client.model_tag, error)
+        log.error(
+            "run %s: the model's answer is invalid (%s): %s",
+            run.decision_id,
+            client.model_tag,
+            error,
+        )
         result = escalate("invalid_output")
     else:
         result = apply_guardrails(
-            output, snapshot=snapshot, rules=rules, ledger=ledger, settings=settings, decision_id=run.decision_id
+            output,
+            snapshot=snapshot,
+            rules=rules,
+            ledger=ledger,
+            settings=settings,
+            decision_id=run.decision_id,
         )
     return _save(conn, run, output, result)
 

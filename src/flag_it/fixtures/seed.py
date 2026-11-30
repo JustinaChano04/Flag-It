@@ -34,9 +34,13 @@ def seed(conn: Conn) -> None:
         records.save_normalized_transaction(conn, txn)
     for file in fixtures.receipt_files().values():
         records.save_receipt_file(conn, file)
-    for receipt in {(p.receipt.receipt_id, p.receipt.reader_model): p.receipt for p in parts if p.receipt}.values():
+    for receipt in {
+        (p.receipt.receipt_id, p.receipt.reader_model): p.receipt for p in parts if p.receipt
+    }.values():
         records.save_receipt_extraction(conn, receipt)
-    for category in {(p.category.txn_id, p.category.model_version): p.category for p in parts}.values():
+    for category in {
+        (p.category.txn_id, p.category.model_version): p.category for p in parts
+    }.values():
         records.save_category_result(conn, category)
     for anomaly in {(p.anomaly.txn_id, p.anomaly.model_version): p.anomaly for p in parts}.values():
         records.save_anomaly_result(conn, anomaly)
@@ -51,7 +55,9 @@ def seed(conn: Conn) -> None:
             records.save_flag(conn, flag)
         if name in outputs:
             for verdict in outputs[name].verdicts:
-                records.save_agent_verdict(conn, StoredAgentVerdict.from_verdict(run.decision_id, verdict))
+                records.save_agent_verdict(
+                    conn, StoredAgentVerdict.from_verdict(run.decision_id, verdict)
+                )
     for review in fixtures.review_outcomes().values():
         records.save_review_outcome(conn, review)
 
@@ -66,8 +72,14 @@ def sample_receipt_pdf(title: str, receipt: ReceiptExtraction | None) -> bytes:
     lines = [f"SAMPLE RECEIPT ({title})", ""]
     if receipt is not None:
         lines += [receipt.merchant or "(no merchant)", str(receipt.receipt_date or "(no date)"), ""]
-        lines += [f"{line.description or '?':<28} {_text(line.amount)}" for line in receipt.line_items]
-        lines += ["", f"{'SUBTOTAL':<28} {_text(receipt.subtotal)}", f"{'TAX':<28} {_text(receipt.tax)}"]
+        lines += [
+            f"{line.description or '?':<28} {_text(line.amount)}" for line in receipt.line_items
+        ]
+        lines += [
+            "",
+            f"{'SUBTOTAL':<28} {_text(receipt.subtotal)}",
+            f"{'TAX':<28} {_text(receipt.tax)}",
+        ]
         lines += [f"{'TIP':<28} {_text(receipt.tip)}", f"{'TOTAL':<28} {_text(receipt.total)}"]
     image = Image.new("RGB", (420, 40 + 16 * len(lines)), "white")
     draw = ImageDraw.Draw(image)
@@ -87,14 +99,20 @@ def put_sample_receipts(store: ReceiptStore) -> int:
     }
     files = fixtures.receipt_files()
     for name, file in files.items():
-        store.put(file.storage_key, sample_receipt_pdf(name, readings.get(file.receipt_id)), file.content_type)
+        store.put(
+            file.storage_key,
+            sample_receipt_pdf(name, readings.get(file.receipt_id)),
+            file.content_type,
+        )
     return len(files)
 
 
 def main() -> None:
     with connect() as conn:
         if conn.execute("SELECT 1 FROM decision_run LIMIT 1").fetchone() is not None:
-            sys.exit("the database already has decision runs; seed only an empty, migrated database")
+            sys.exit(
+                "the database already has decision runs; seed only an empty, migrated database"
+            )
         seed(conn)
     count = put_sample_receipts(store_from_env())
     print(f"seeded {len(fixtures.decision_runs())} decision runs and {count} sample receipt files")

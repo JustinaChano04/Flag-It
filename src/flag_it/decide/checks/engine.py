@@ -75,7 +75,9 @@ def _missing_receipt() -> Citation:
     return field("receipt", None, "missing input: receipt")
 
 
-def _gate_allows(check: Check, gates: Mapping[str, bool | None], skipped: set[str]) -> bool | None | str:
+def _gate_allows(
+    check: Check, gates: Mapping[str, bool | None], skipped: set[str]
+) -> bool | None | str:
     """Whether a dependent check runs: True, False (not applicable), None (can't tell), or 'skipped'."""
     if check.when is None:
         return True
@@ -110,17 +112,27 @@ def _evaluate(
         and receipt.match_status is MatchStatus.MISMATCH
         and check.pattern != "cross_reference"
     ):
-        return CannotTell((receipt_ref("receipt.match_status", "mismatch", "the receipt may not be this charge's"),))
+        return CannotTell(
+            (
+                receipt_ref(
+                    "receipt.match_status", "mismatch", "the receipt may not be this charge's"
+                ),
+            )
+        )
     if check.id in unsupported:
         return CannotTell((policy(rule.id, None, f"not evaluated: {unsupported[check.id]}"),))
     checker = checkers.get(check.id)
     if checker is None:
-        return CannotTell((policy(rule.id, None, "not evaluated: no checker is implemented for this check"),))
+        return CannotTell(
+            (policy(rule.id, None, "not evaluated: no checker is implemented for this check"),)
+        )
     try:
         return checker(CheckContext(snapshot.payload, rule, check))
     except Exception as error:  # one broken checker must not stop the other checks
         log.exception("checker for %s failed on snapshot %s", check.id, snapshot.snapshot_id)
-        return CannotTell((policy(rule.id, None, f"not evaluated: checker error ({type(error).__name__})"),))
+        return CannotTell(
+            (policy(rule.id, None, f"not evaluated: checker error ({type(error).__name__})"),)
+        )
 
 
 def _flag(
@@ -145,7 +157,13 @@ def _flag(
         if deadline is None:
             result = FlagResult.NOT_EVALUATED
             post_date = snapshot.payload.transaction.post_date.isoformat()
-            evidence += (policy("billing_cycles", post_date, "deadline unknown: no billing cycle covers this post date"),)
+            evidence += (
+                policy(
+                    "billing_cycles",
+                    post_date,
+                    "deadline unknown: no billing cycle covers this post date",
+                ),
+            )
         elif snapshot.created_at < deadline:
             result, due = FlagResult.PENDING, deadline
         else:
@@ -178,7 +196,9 @@ def run_rule_checks(
     """Flags for every applicable code check. "Now" is the snapshot's created_at, so a rerun of an
     old snapshot gives the same answer. The caller saves the flags and picks the route."""
     applicable = rules.checks_for(snapshot.payload.category.category, CheckMethod.CODE)
-    ordered = sorted(applicable, key=lambda pair: pair[1].role != "gate")  # gates first, file order kept
+    ordered = sorted(
+        applicable, key=lambda pair: pair[1].role != "gate"
+    )  # gates first, file order kept
     gates: dict[str, bool | None] = {}
     skipped: list[str] = []
     flags: list[Flag] = []
@@ -194,7 +214,13 @@ def run_rule_checks(
             continue
         if allowed is None:
             gate_ids = ", ".join(check.when.referenced())
-            outcome: Outcome = CannotTell((policy(rule.id, None, f"not evaluated: depends on {gate_ids}, which couldn't tell"),))
+            outcome: Outcome = CannotTell(
+                (
+                    policy(
+                        rule.id, None, f"not evaluated: depends on {gate_ids}, which couldn't tell"
+                    ),
+                )
+            )
         else:
             outcome = _evaluate(rule, check, snapshot, checkers, unsupported)
         if check.role == "gate":

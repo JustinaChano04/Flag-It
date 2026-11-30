@@ -45,7 +45,9 @@ class ToolLedger:
     def __init__(self) -> None:
         self._entries: dict[str, LedgerEntry] = {}
 
-    def record(self, call_id: str, tool: str, arguments: Mapping[str, Any], history_ref: str | None = None) -> LedgerEntry:
+    def record(
+        self, call_id: str, tool: str, arguments: Mapping[str, Any], history_ref: str | None = None
+    ) -> LedgerEntry:
         entry = LedgerEntry(call_id, tool, dict(arguments), history_ref)
         self._entries[call_id] = entry
         return entry
@@ -63,7 +65,9 @@ class ToolLedger:
 
 def _digest(arguments: Mapping[str, Any]) -> str:
     """Short hash of a call's arguments, so a history citation names the query and not just the tool."""
-    return hashlib.sha256(json.dumps(dict(arguments), sort_keys=True, default=str).encode()).hexdigest()[:8]
+    return hashlib.sha256(
+        json.dumps(dict(arguments), sort_keys=True, default=str).encode()
+    ).hexdigest()[:8]
 
 
 SPECS = (
@@ -72,7 +76,14 @@ SPECS = (
         "This cardholder's earlier purchases (before this transaction), newest first: merchant, amount, date.",
         {
             "type": "object",
-            "properties": {"limit": {"type": "integer", "minimum": 1, "maximum": MAX_LIMIT, "default": DEFAULT_LIMIT}},
+            "properties": {
+                "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": MAX_LIMIT,
+                    "default": DEFAULT_LIMIT,
+                }
+            },
             "additionalProperties": False,
         },
     ),
@@ -80,7 +91,11 @@ SPECS = (
         "merchant_history",
         "How often this cardholder has bought from a merchant, within this agency, before this transaction "
         "(the merchant name is matched ignoring case). With no merchant, uses this transaction's merchant.",
-        {"type": "object", "properties": {"merchant": {"type": "string"}}, "additionalProperties": False},
+        {
+            "type": "object",
+            "properties": {"merchant": {"type": "string"}},
+            "additionalProperties": False,
+        },
     ),
     ToolSpec(
         "policy_lookup",
@@ -114,7 +129,9 @@ WHERE cardholder_id = %s AND agency_id = %s AND lower(merchant_norm) = lower(%s)
 
 
 class ToolBox:
-    def __init__(self, conn: Conn, snapshot: CombinedExpenseSnapshot, rules: RuleSet, ledger: ToolLedger) -> None:
+    def __init__(
+        self, conn: Conn, snapshot: CombinedExpenseSnapshot, rules: RuleSet, ledger: ToolLedger
+    ) -> None:
         self._conn, self._rules, self._ledger = conn, rules, ledger
         self._txn = snapshot.payload.transaction
         self._as_of = as_of_for(self._txn)
@@ -148,9 +165,14 @@ class ToolBox:
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= MAX_LIMIT:
             raise ValueError(f"limit must be a whole number from 1 to {MAX_LIMIT}")
         rows = self._conn.execute(
-            _CARDHOLDER_HISTORY, (self._txn.cardholder_id, self._txn.transaction_date, self._txn.txn_id, limit)
+            _CARDHOLDER_HISTORY,
+            (self._txn.cardholder_id, self._txn.transaction_date, self._txn.txn_id, limit),
         ).fetchall()
-        return {"transactions": [{**row, "merchant_norm": fence(row["merchant_norm"])} for row in map(dict, rows)]}
+        return {
+            "transactions": [
+                {**row, "merchant_norm": fence(row["merchant_norm"])} for row in map(dict, rows)
+            ]
+        }
 
     def _merchant_history(self, arguments: Mapping[str, Any]) -> dict[str, Any]:
         merchant = arguments.get("merchant", self._txn.merchant_norm)
@@ -158,7 +180,13 @@ class ToolBox:
             raise ValueError("merchant must be a non-empty string")
         row = self._conn.execute(
             _MERCHANT_HISTORY,
-            (self._txn.cardholder_id, self._txn.agency_id, merchant, self._txn.transaction_date, self._txn.txn_id),
+            (
+                self._txn.cardholder_id,
+                self._txn.agency_id,
+                merchant,
+                self._txn.transaction_date,
+                self._txn.txn_id,
+            ),
         ).fetchone()
         return {"merchant": fence(merchant), **dict(row)}
 

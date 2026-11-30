@@ -60,7 +60,13 @@ def run_agent(
         force = SUBMIT if calls >= settings.max_tool_calls else None
         reply = client.complete(system=system, messages=messages, tools=tools, force_tool=force)
         # An assistant message with no text and no tool calls is an empty content list, which the API rejects.
-        messages.append(Message("assistant", reply.text or ("" if reply.tool_uses else "(no answer)"), reply.tool_uses))
+        messages.append(
+            Message(
+                "assistant",
+                reply.text or ("" if reply.tool_uses else "(no answer)"),
+                reply.tool_uses,
+            )
+        )
         submitted = next((u for u in reply.tool_uses if u.name == SUBMIT), None)
         if submitted is None:
             if not reply.tool_uses:  # prose only
@@ -88,7 +94,11 @@ def run_agent(
             Message(
                 "user",
                 tool_results=tuple(
-                    ToolResult(u.id, problem if u.id == submitted.id else "not run: fix your answer first", True)
+                    ToolResult(
+                        u.id,
+                        problem if u.id == submitted.id else "not run: fix your answer first",
+                        True,
+                    )
                     for u in reply.tool_uses
                 ),
             )

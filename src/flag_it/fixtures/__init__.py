@@ -53,12 +53,16 @@ def _get(mapping: Mapping[str, T], name: str, kind: str) -> T:
 
 @cache
 def raw_transactions() -> Mapping[str, RawTransaction]:
-    return _frozen({n: RawTransaction.model_validate(d) for n, d in _read("raw_transactions.json").items()})
+    return _frozen(
+        {n: RawTransaction.model_validate(d) for n, d in _read("raw_transactions.json").items()}
+    )
 
 
 @cache
 def receipt_files() -> Mapping[str, ReceiptFile]:
-    return _frozen({n: ReceiptFile.model_validate(d) for n, d in _read("receipt_files.json").items()})
+    return _frozen(
+        {n: ReceiptFile.model_validate(d) for n, d in _read("receipt_files.json").items()}
+    )
 
 
 @cache
@@ -72,7 +76,9 @@ def snapshot(name: str) -> CombinedExpenseSnapshot:
 
 @cache
 def decision_runs() -> Mapping[str, DecisionRun]:
-    return _frozen({n: DecisionRun.model_validate(d) for n, d in _read("decision_runs.json").items()})
+    return _frozen(
+        {n: DecisionRun.model_validate(d) for n, d in _read("decision_runs.json").items()}
+    )
 
 
 def decision_run(name: str) -> DecisionRun:
@@ -85,7 +91,9 @@ def snapshot_for(run: DecisionRun) -> CombinedExpenseSnapshot:
 
 @cache
 def _flags() -> Mapping[str, tuple[Flag, ...]]:
-    return _frozen({n: tuple(Flag.model_validate(f) for f in fs) for n, fs in _read("flags.json").items()})
+    return _frozen(
+        {n: tuple(Flag.model_validate(f) for f in fs) for n, fs in _read("flags.json").items()}
+    )
 
 
 def flags(run_name: str) -> tuple[Flag, ...]:
@@ -96,12 +104,16 @@ def flags(run_name: str) -> tuple[Flag, ...]:
 
 @cache
 def review_outcomes() -> Mapping[str, ReviewOutcome]:
-    return _frozen({n: ReviewOutcome.model_validate(d) for n, d in _read("review_outcomes.json").items()})
+    return _frozen(
+        {n: ReviewOutcome.model_validate(d) for n, d in _read("review_outcomes.json").items()}
+    )
 
 
 @cache
 def agent_outputs() -> Mapping[str, AgentOutput]:
-    return _frozen({n: AgentOutput.model_validate(d) for n, d in _read("agent_outputs.json").items()})
+    return _frozen(
+        {n: AgentOutput.model_validate(d) for n, d in _read("agent_outputs.json").items()}
+    )
 
 
 def agent_output(name: str) -> AgentOutput:
@@ -117,15 +129,22 @@ class InvalidAgentOutput:
 def invalid_agent_outputs() -> Mapping[str, InvalidAgentOutput]:
     """Not cached: each call re-reads the file, so a test that edits an output can't affect another."""
     return _frozen(
-        {n: InvalidAgentOutput(output=c["output"], error=c["error"]) for n, c in _read("agent_outputs_invalid.json").items()}
+        {
+            n: InvalidAgentOutput(output=c["output"], error=c["error"])
+            for n, c in _read("agent_outputs_invalid.json").items()
+        }
     )
 
 
 @cache
 def investigate_jobs() -> Mapping[str, InvestigateJob]:
-    return _frozen({n: load_job(InvestigateJob, d) for n, d in _read("jobs.json")["investigate"].items()})
+    return _frozen(
+        {n: load_job(InvestigateJob, d) for n, d in _read("jobs.json")["investigate"].items()}
+    )
 
 
 @cache
 def read_receipt_jobs() -> Mapping[str, ReadReceiptJob]:
-    return _frozen({n: load_job(ReadReceiptJob, d) for n, d in _read("jobs.json")["read_receipt"].items()})
+    return _frozen(
+        {n: load_job(ReadReceiptJob, d) for n, d in _read("jobs.json")["read_receipt"].items()}
+    )

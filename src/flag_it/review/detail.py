@@ -39,7 +39,11 @@ def review_detail(conn: Conn, decision_id: UUID, rules: RuleSet) -> ReviewDetail
     )
     history = records.load_decision_history(conn, run.txn_id)
     reviews = sorted(
-        (review for past in history for review in records.load_review_outcomes(conn, past.decision_id)),
+        (
+            review
+            for past in history
+            for review in records.load_review_outcomes(conn, past.decision_id)
+        ),
         key=lambda review: (review.created_at, str(review.review_id)),
     )
     cited = {flag.rule_id for flag in flags} | {_rule_of_check(rules, v.check_id) for v in verdicts}

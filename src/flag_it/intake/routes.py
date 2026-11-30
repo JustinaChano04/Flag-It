@@ -5,7 +5,13 @@ from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, HTTPException
 
-from flag_it.contracts.api import BatchRequest, BatchResponse, DecisionHistory, IntakeResponse, TransactionView
+from flag_it.contracts.api import (
+    BatchRequest,
+    BatchResponse,
+    DecisionHistory,
+    IntakeResponse,
+    TransactionView,
+)
 from flag_it.db.connection import Conn
 from flag_it.deps import get_conn
 from flag_it.intake.service import submit_item
@@ -24,7 +30,9 @@ def submit_one(body: Annotated[Any, Body()], conn: DbConn) -> IntakeResponse:
 
 @router.post("/transactions/batch", status_code=202, response_model=BatchResponse)
 def submit_batch(body: BatchRequest, conn: DbConn) -> BatchResponse:
-    return BatchResponse(items=tuple(submit_item(conn, data, index) for index, data in enumerate(body.items)))
+    return BatchResponse(
+        items=tuple(submit_item(conn, data, index) for index, data in enumerate(body.items))
+    )
 
 
 @router.get("/transactions/{txn_id}", response_model=TransactionView)
