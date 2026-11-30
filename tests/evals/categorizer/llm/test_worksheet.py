@@ -4,7 +4,14 @@ from pathlib import Path
 import pandas as pd
 
 from flag_it.evals.categorizer.llm.prompt import LlmAnswer
-from flag_it.evals.categorizer.llm.worksheet import compare, match_rows, parse_marked, render_report
+from flag_it.evals.categorizer.llm.worksheet import (
+    compare,
+    history_at,
+    match_rows,
+    parse_marked,
+    render_report,
+    ws_id,
+)
 
 SAMPLE = Path(__file__).with_name("worksheet_sample.md")
 
@@ -72,15 +79,18 @@ def test_match_picks_smallest_keyed_train_row(rules):
     m = match_rows(_marks(rules), _rows()).set_index(["card", "n"])
     assert m.loc[("office_general_supplies", 1), "row_key"] == "f:2"
     assert m.loc[("office_general_supplies", 1), "duplicates"] == 2
-    # the only keyed Staples row is in dev, so it is never used
+    assert m.loc[("office_general_supplies", 1), "row_index"] == 1
+    # the only keyed Staples row is in dev: the unkeyed training row is used
     assert pd.isna(m.loc[("office_general_supplies", 2), "row_key"])
+    assert m.loc[("office_general_supplies", 2), "row_index"] == 2
     assert m.loc[("office_general_supplies", 2), "duplicates"] == 1
+    assert pd.isna(m.loc[("restricted_items", 3), "row_index"])
     assert m.loc[("restricted_items", 3), "duplicates"] == 0
 
 
 def _answers():
     return {
-        "f:2": LlmAnswer(
+        ws_id("office_general_supplies", 1): LlmAnswer(
             category="lab_research_medical_supplies",
             confidence="sure",
             misfit=False,
@@ -91,10 +101,9 @@ def _answers():
 
 def test_compare_and_report(rules):
     marks = match_rows(_marks(rules), _rows())
-    marks.loc[marks["n"].eq(4) & marks["card"].eq("office_general_supplies"), "row_key"] = "f:7"
     answers = {
         **_answers(),
-        "f:7": LlmAnswer(
+        ws_id("office_general_supplies", 4): LlmAnswer(
             category="services_shipping_fees",
             confidence="best_guess",
             misfit=False,
@@ -110,3 +119,18 @@ def test_compare_and_report(rules):
     assert "Agreement" in report and "1 of 1" in report
     assert "office_supplies" in report  # invalid marks are listed
     assert "| office_general_supplies |" in report
+
+
+def test_history_at_uses_earlier_rows_of_the_same_cardholder():
+    rows = pd.DataFrame(
+        {
+            "cardholder": ["A", "A", "A", "B"],
+            "transaction_date": [date(2024, 1, d) for d in (1, 2, 3, 1)],
+            "MERCHANT": ["m1", "m2", "m3", "m4"],
+            "MCC_DESCRIPTION": "c",
+            "ITEM_DESCR": "i",
+            "AMOUNT": 1.0,
+        }
+    )
+    h = history_at(rows, [2], 10)
+    assert [e["merchant"] for e in h[2]] == ["m2", "m1"]

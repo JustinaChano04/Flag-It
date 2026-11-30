@@ -61,38 +61,78 @@ def parse_marked(text: str, rules: RuleSet) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def ws_id(card: str, n: int) -> str:
+    """A worksheet row's id: its card and number. Some worksheet rows have no ROWID, so no row key."""
+    return f"{card}:{n}"
+
+
 def match_rows(marks: pd.DataFrame, rows: pd.DataFrame) -> pd.DataFrame:
     """Finds each worksheet row in the training split. Identical rows (same merchant, MCC, item and amount)
-    are told apart only by date and cardholder: the smallest row key is used and the count recorded.
-    """
+    differ only in date and cardholder: the keyed row with the smallest key is used, else the first one,
+    and the count is recorded. `row_index` is the row's index in `rows`."""
     train = rows[rows["split"] == "train"]
     index: dict[tuple, list] = {}
-    for key, m, c, i, a in zip(
+    for idx, key, m, c, i, a in zip(
+        train.index,
         train["row_key"],
         train["MERCHANT"],
         train["MCC_DESCRIPTION"],
         train["ITEM_DESCR"],
         train["AMOUNT"],
     ):
-        index.setdefault((_norm(m), _norm(c), _norm(i), round(float(a), 2)), []).append(key)
-    keys, counts = [], []
+        index.setdefault((_norm(m), _norm(c), _norm(i), round(float(a), 2)), []).append((idx, key))
+    picked, keys, counts = [], [], []
     for m in marks.itertuples():
         found = index.get((_norm(m.merchant), _norm(m.mcc), _norm(m.item), m.amount), [])
-        keyed = sorted(k for k in found if isinstance(k, str))
-        keys.append(keyed[0] if keyed else None)
+        keyed = sorted((k, idx) for idx, k in found if isinstance(k, str))
+        if keyed:
+            keys.append(keyed[0][0])
+            picked.append(keyed[0][1])
+        else:
+            keys.append(None)
+            picked.append(found[0][0] if found else None)
         counts.append(len(found))
-    return marks.assign(row_key=keys, duplicates=counts)
+    return marks.assign(row_index=picked, row_key=keys, duplicates=counts)
+
+
+def history_at(rows: pd.DataFrame, indices: list, n: int) -> dict:
+    """The cardholder's n purchases before each row, by row index (rows without a key included)."""
+    wanted = rows.loc[indices]
+    by_holder = {
+        holder: part.sort_values("transaction_date", ascending=False)
+        for holder, part in rows[rows["cardholder"].isin(set(wanted["cardholder"]))].groupby(
+            "cardholder"
+        )
+    }
+    out = {}
+    for idx, row in wanted.iterrows():
+        earlier = by_holder[row["cardholder"]]
+        earlier = earlier[earlier["transaction_date"] < row["transaction_date"]].head(n)
+        out[idx] = [
+            {
+                "date": e.transaction_date.isoformat(),
+                "merchant": str(e.MERCHANT),
+                "mcc": str(e.MCC_DESCRIPTION),
+                "item": str(e.ITEM_DESCR),
+                "amount": float(e.AMOUNT),
+            }
+            for e in earlier.itertuples()
+        ]
+    return out
 
 
 def compare(marks: pd.DataFrame, answers: dict[str, LlmAnswer]) -> pd.DataFrame:
-    def get(key, field):
-        a = answers.get(key) if isinstance(key, str) else None
+    """`answers` is keyed by ws_id."""
+    ids = [ws_id(c, n) for c, n in zip(marks["card"], marks["n"])]
+
+    def get(i, field):
+        a = answers.get(i)
         return getattr(a, field) if a else None
 
     out = marks.copy()
-    out["llm_category"] = [get(k, "category") for k in out["row_key"]]
-    out["llm_confidence"] = [get(k, "confidence") for k in out["row_key"]]
-    out["reason"] = [get(k, "reason") or "" for k in out["row_key"]]
+    out["llm_category"] = [get(i, "category") for i in ids]
+    out["llm_confidence"] = [get(i, "confidence") for i in ids]
+    out["reason"] = [get(i, "reason") or "" for i in ids]
     out["ruling"] = [
         f"ruling {m.group(1)}" if (m := _RULING.search(r)) else "" for r in out["reason"]
     ]
@@ -120,7 +160,7 @@ def render_report(
         f"# Worksheet check: {model}, prompt {prompt_version}, codebook {codebook_version}",
         "",
         f"- Rows: {len(frame)}; answered by the LLM: {len(answered)}; not answered: "
-        f"{len(frame) - len(answered)} (no training row key, or an API error)",
+        f"{len(frame) - len(answered)} (not found in the training split, or an API error)",
         f"- **Agreement** with your single-category marks: **{n_agree} of {len(marked)} ({pct})**",
         "- Your marks were made under codebook v0.1. Where the LLM's reason cites a ruling, the ruling"
         " may settle the disagreement: check it before calling the LLM wrong.",

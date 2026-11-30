@@ -20,7 +20,7 @@ REASONS_PATH = Path("exports/llm/reasons.jsonl")
 class LlmLabel(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
     row_key: str
-    purpose: Literal["worksheet", "train", "eval"]
+    purpose: Literal["train", "eval"]
     model: str
     prompt_version: str
     codebook_version: str
