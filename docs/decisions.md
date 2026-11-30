@@ -8,6 +8,25 @@ How to add an entry:
 - Keep each entry to a few lines.
 - If a later decision changes an earlier one, say so in both entries.
 
+## 2026-11-30: LLM labeler: stored labels keyed by model, prompt and codebook version; three models compared on dev
+
+- **Decided:**
+  - **Code** is in `src/flag_it/evals/categorizer/llm/`, run as `python -m flag_it.evals.categorizer.llm`. Nothing calls the API without `--yes`; without it each command prints the request count and a rough cost.
+  - **Requests:** the system prompt is short instructions plus the whole codebook, cached (1-hour TTL). The row is rendered exactly as Label Studio shows it, history as a Markdown table. Answers use structured outputs: category (enum of the 16 ids), confidence, misfit, one-sentence reason. Effort `low`. Training and dev runs use the Message Batches API (half price); the worksheet check runs one request at a time by default.
+  - **Models:** `claude-opus-5-5` (default), `claude-sonnet-5-5` and `claude-haiku-5-5` are configured with prices in `config.yaml`. All three are scored on dev against the trust bar, and the cheapest one that passes labels the training rows.
+  - **Storage:** `evals/categorizer/llm_labels/llm_labels.csv`, committed and append-only, keyed by row key + model + prompt version + codebook version, with token counts. A run skips rows already labeled under the same key; a new prompt or codebook version labels them again. The LLM's reason can quote row text, so it goes to `exports/llm/reasons.jsonl`, which is not committed.
+  - **Worksheet check (job 1):** worksheet rows are keyed by card and number, because 22 of the 200 have no `ROWID`. Answers and the report stay in `exports/llm/`.
+  - **Training rows:** every keyed training row in one fixed random order (`train_seed`), so the first 5,000 sit inside the first 10,000. Rows without a `ROWID` are not labeled.
+  - **Trust bar:** agreement on the human labels that are not `cant_tell`, against self-agreement minus 0.05, plus the LLM not claiming `sure` on at least half of the human `cant_tell` rows.
+  - **No refusal fallbacks:** a fallback model would label under a different model than the key records, and the Batches API rejects them. A refused row stays unlabeled and is reported.
+  - **Confidence as a number** for scoring: sure 0.9, best_guess 0.6, cant_tell 0.3 (`config.yaml`).
+  - The merchant-memory baseline moves from plan 32 to plan 33.
+- **Why:** The label key makes every training label traceable to the prompt and codebook that produced it, so a codebook ruling shows exactly which labels went stale. Comparing models on dev turns the model choice into a measurement. The spend gate keeps an accidental run from costing money.
+- **Rejected:**
+  - Free-text answers parsed with regexes: structured outputs guarantee a valid category.
+  - Storing the reason in the committed file: it can carry row text, which stays out of the repo.
+  - One label file per model: one file with a model column is simpler to compare.
+
 ## 2026-11-29: Categorizer evaluation: a human-labeled test set, LLM labels for training, LightGBM first
 
 - **Decided:**

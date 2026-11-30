@@ -86,7 +86,9 @@ These are not the test sets in the [Synthetic data plan](#synthetic-data-plan). 
 
 Human labels for the spend category live in `evals/categorizer/`: a sample of dev and test rows, labeled blind
 in Label Studio against `evals/categorizer/codebook.md`. The labels file holds row keys (`SOURCE_FILE:ROWID`)
-and label fields only. The workflow is in `evals/categorizer/README.md`.
+and label fields only. LLM labels, used for training and to score the LLM as a categorizer, are in
+`evals/categorizer/llm_labels/` (keys, label fields, model, prompt and codebook version). The workflow is in
+`evals/categorizer/README.md`.
 
 ## Open questions
 
