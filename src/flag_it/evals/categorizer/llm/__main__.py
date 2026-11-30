@@ -184,9 +184,12 @@ def _store(ctx: Context, model: str, purpose: str, outcomes: dict[str, Outcome],
 
 def _texts_for_keys(ctx: Context, keys: list[str]) -> dict[str, str]:
     """Positional ids (batch custom ids allow no ':' or '/') -> rendered row text."""
-    by_key = ctx.rows.set_index("row_key", drop=False)
+    picked = ctx.rows[ctx.rows["row_key"].isin(set(keys))]
+    by_key = {
+        r.row_key: r for r in picked.itertuples()
+    }  # keyed rows are unique (prepare checks dev/test)
     history = history_for(ctx.rows, keys, ctx.config.history_size)
-    return {f"r{n:06d}": render_row(by_key.loc[k], history.get(k, [])) for n, k in enumerate(keys)}
+    return {f"r{n:06d}": render_row(by_key[k], history.get(k, [])) for n, k in enumerate(keys)}
 
 
 def cmd_worksheet(ctx: Context, args, client) -> None:
