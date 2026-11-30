@@ -209,6 +209,8 @@ def main(argv: list[str] | None = None) -> None:
 
     parser = argparse.ArgumentParser(prog="python -m flag_it.evals.categorizer.score")
     parser.add_argument("sets", nargs="+", help="sample sets to score together, such as pilot dev2")
+    parser.add_argument("--llm-model", help="score this model's LLM labels instead of the lookup")
+    parser.add_argument("--prompt-version", help="LLM prompt version (default: the current one)")
     args = parser.parse_args(argv)
     config, rules = load_config(), load_rules()
     lookup = load_lookup(rules)
@@ -216,7 +218,22 @@ def main(argv: list[str] | None = None) -> None:
     samples = pd.concat(
         pd.read_csv(Path("evals/categorizer/samples") / f"{s}.csv") for s in args.sets
     )
-    predictor = LookupPredictor(lookup.version)
+    if args.llm_model:
+        # imported here: trust.py imports this module
+        from flag_it.evals.categorizer.labels import codebook_version
+        from flag_it.evals.categorizer.llm.prompt import PROMPT_VERSION
+        from flag_it.evals.categorizer.llm.store import latest, read_llm_labels
+        from flag_it.evals.categorizer.llm.trust import LlmPredictor
+
+        prompt = args.prompt_version or PROMPT_VERSION
+        book = codebook_version()
+        predictor = LlmPredictor(
+            f"{args.llm_model}-{prompt}-{book}",
+            latest(read_llm_labels(), args.llm_model, prompt, book),
+            config.llm.confidence_scores,
+        )
+    else:
+        predictor = LookupPredictor(lookup.version)
     labels = read_labels()
     frame = scored_frame(
         labels, samples, rows, predictor.predict(rows[rows["row_key"].isin(samples["row_key"])])
