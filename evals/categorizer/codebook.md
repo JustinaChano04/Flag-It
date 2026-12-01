@@ -1,6 +1,6 @@
 # Categorizer codebook
 
-**Version:** v1.1. Every label records the version it was made or last checked under.
+**Version:** v1.2. Every label records the version it was made or last checked under.
 
 This page defines what a correct category label is. Labels in `evals/categorizer/` are made against it, and the categorizer is scored against those labels. The design behind it is in `docs/decisions.md` (2026-11-29).
 
@@ -176,7 +176,7 @@ Each ruling settles a case the definitions leave open. Add one whenever you hesi
 |---|---|---|---|
 | 1 | Restaurant or fast food with generic item text (`DOMINO S`, $168) | `meals_refreshments`, `sure` | The merchant settles it. |
 | 2 | Grocery store, supercenter or wholesale club with no item text (`SAMS CLUB`, `WM SUPERCENTER`) | `meals_refreshments`, `best_guess` | Most such charges are for meetings; meals runs more rules, so it is the safer default. |
-| 3 | Online retail order with no item text (`AMAZON MARK` `Order Summary item`, `WALMART.COM` `GENERAL PURCHASE`) | `office_general_supplies`, `cant_tell`; `best_guess` if the last 10 purchases point the same way | Nothing on the row says what was bought. |
+| 3 | Online retail order with no item text (`AMAZON MARK` `Order Summary item`, `WALMART.COM` `GENERAL PURCHASE`) | `office_general_supplies`, `cant_tell`; if the last 10 purchases clearly point to one category, that category with `best_guess` (`WALMART.COM` after a run of food orders → `meals_refreshments`) | Nothing on the row says what was bought. A mixed history or a generic retail MCC (`MISCELLANEOUS AND RETAIL STORES`) does not change the default; the store's name alone never makes it food. |
 | 4 | Lab vendor or lab MCC with generic item text (`GENSCRIPT USA`, `EUROFINS GENOMICS`) | `lab_research_medical_supplies`, `best_guess` | Evidence order: the merchant comes next after item text. |
 | 5 | Advertising (`FACEBK`, `Facebook Ads`) | `services_shipping_fees`, misfit ticked | No category describes it; it is a paid service. |
 | 6 | Travel agency charges | About $50 or less, or `SERVICE FEE` → `services_shipping_fees`; ticket-sized, or names an airline or route → `airfare_baggage`; names a hotel → `lodging` | Booking fees are about $25; tickets are not. |
@@ -194,10 +194,11 @@ Each ruling settles a case the definitions leave open. Add one whenever you hesi
 | 18 | Bottled water delivery (`EUREKA WATER COMPANY`) | `meals_refreshments` | Drinking water is a refreshment. |
 | 19 | Books, including textbooks (`Amazon.com`, book stores) | `office_general_supplies` | No books category; label the same way whatever the use. |
 | 20 | Parking fines and citations | `parking_tolls` | OSU-TRV-17 (parking) runs there. |
-| 21 | Cleaning and janitorial chemicals (`PHARMACAL RESEARCH`, `Acid Power 30 gallon`) | `lab_research_medical_supplies` | Settled from the worksheet row. Revisit if general janitorial supplies show up. |
+| 21 | Cleaning and janitorial chemicals (`PHARMACAL RESEARCH`, `Acid Power 30 gallon`) | `lab_research_medical_supplies`; general janitorial and paper supplies (`GRIMSLEYS`, `wholesale janitorial & p`) → `office_general_supplies`, `best_guess` | Chemicals settled from the worksheet row. Mops, trash bags and paper goods are everyday supplies, not equipment. |
 | 22 | Vehicle, turf and farm equipment dealers (`FENTON MOTORS`, `PROFESSIONAL TURF`) with no item text or a small generic charge | `equipment_tools`, `best_guess`; item text naming repair or service labor → `services_shipping_fees`; seed, sod or fertilizer → `utilities_facilities` | The dealer mostly sells machines and parts. Identical rows must get the same label. |
 | 23 | Sign shops | Signs and banners printed to order → `services_shipping_fees` (ruling 9); rented or decorative yard signs (`SIGN GYPSIES`) → `other_unclear` | A print job is a service; a yard-sign greeting is a decoration (OSU-PRH-05). |
 | 24 | Equipment-like items from a scientific vendor or under a lab MCC (`LAB EQUIPMENT`, labware plastics) | `lab_research_medical_supplies` | Evidence order puts the merchant before the MCC. Both categories run OSU-EQP-01, so little rides on this boundary. A general plastics or hardware vendor → by the item. |
+| 25 | `AGENT FEE` rows under an airline MCC (`AGENT FEE   8900900653057`, $5 to $10) | `services_shipping_fees`, `sure` | A booking fee, as in ruling 6; the airline MCC is the lookup's mistake. |
 
 ### Open questions to rule on during the pilot
 
@@ -231,3 +232,4 @@ These are errors in the MCC lookup, not category misfits. Fix them in the lookup
 | v0.2 | 2026-11-30 | All 16 cards drafted from the worksheet; rulings 1–17; misfit log and lookup gaps started. | none yet |
 | v1.0 | 2026-11-30 | Cards reviewed; rulings 18–21 (bottled water, books, parking fines, cleaning chemicals). Pilot labeling starts. | none yet |
 | v1.1 | 2026-11-30 | Restored the rulings table (rulings 1–21 were dropped from the v1.0 file by mistake). Rulings 22–24 (equipment dealers, sign shops, scientific vendors), from the LLM worksheet run. | none yet |
+| v1.2 | 2026-12-01 | Ruling 3: history can set the category (`best_guess`), mixed history keeps the default. Ruling 21: general janitorial and paper supplies go to office. Ruling 25: `AGENT FEE`. | pilot, in a consistency pass |
