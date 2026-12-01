@@ -8,6 +8,20 @@ How to add an entry:
 - Keep each entry to a few lines.
 - If a later decision changes an earlier one, say so in both entries.
 
+## 2026-12-01: DVC for the OSU data, tracked as two pointers on the laptop MinIO
+
+- **Decided:**
+  - **Scope:** DVC tracks `data/` only: `data/osu.dvc` (the consolidated CSV the evals read) and `data/raw.dvc` (the monthly source files). Labels, codebook, samples and code stay in git.
+  - **Remote:** the laptop MinIO, bucket `flag-it-dvc`. Credentials live in `.dvc/config.local` (gitignored).
+  - **Pinning:** the git commit is the pin. The `.dvc` files are committed beside `labels.csv`, so no new label or report fields.
+  - **Later:** pipelines, `dvc exp` and metrics are revisited at plan 33, when training and the learning curve give them a job. Model artifacts stay with the MinIO versioned artifacts and CI gate design; whether DVC also manages models is a plan 33 question.
+- **Why:** the samples and labels depend on exact row IDs in a 221 MB file that only exists on one machine, and nothing recorded which version was used. It also teaches DVC on real data, on infrastructure already in the stack.
+- **Rejected:**
+  - Tracking `labels.csv` and the samples in DVC: they are small and meant to be diffed in git.
+  - A cloud remote: an account and credentials for no gain at this size.
+  - Pipelines now: scoring takes seconds and sampling has a manual labeling step in the middle.
+  - A `data_version` column on labels, or a check that fails on mismatch: the commit already pins the data.
+
 ## 2026-11-30: LLM labeler: stored labels keyed by model, prompt and codebook version; three models compared on dev
 
 - **Decided:**

@@ -1,0 +1,6 @@
+outs:
+- md5: 8f9813bafdb358274ea5411eca753c48.dir
+  size: 44108131
+  nfiles: 1
+  hash: md5
+  path: osu

@@ -219,9 +219,6 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Project data (downloaded, not committed)
-data/
-
 # OS / tooling
 .DS_Store
 .omc/
