@@ -32,6 +32,7 @@ Don't use `cant_tell` to avoid a hard ruling. If the evidence points one way, it
 ## 3. Other fields
 
 - **Misfit:** tick it when the category is a forced fit (no category describes the purchase). The misfit log is reviewed after labeling.
+- **Used history:** tick it when the row alone did not settle the label and the cardholder's last 10 purchases did (evidence tier 4). The score report shows these rows as their own slice, because a categorizer without history can't be expected to get them.
 - **Note:** anything odd, and always when a web lookup decided the label.
 
 ## 4. Categories

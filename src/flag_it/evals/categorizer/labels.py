@@ -26,6 +26,7 @@ class Label(BaseModel):
     category: str
     confidence: Literal["sure", "best_guess", "cant_tell"]
     misfit: bool
+    used_history: bool = False  # the label needed the cardholder's history, not the row alone
     note: str
     labeler: str
     labeled_at: datetime

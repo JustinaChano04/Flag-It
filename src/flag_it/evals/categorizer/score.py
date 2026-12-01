@@ -38,6 +38,7 @@ def scored_frame(
     frame = samples[samples["row_key"].isin(firsts)].copy()
     frame["true"] = [firsts[k].category for k in frame["row_key"]]
     frame["confidence_label"] = [firsts[k].confidence for k in frame["row_key"]]
+    frame["used_history"] = [firsts[k].used_history for k in frame["row_key"]]
     frame["pred"] = predictions.loc[frame["row_key"], "category"].to_numpy()
     frame["pred_conf"] = predictions.loc[frame["row_key"], "confidence"].astype(float).to_numpy()
     frame["correct"] = frame["true"] == frame["pred"]
@@ -114,6 +115,7 @@ def coverage_curve(frame: pd.DataFrame, thresholds: list[float]) -> list[dict]:
 _SLICE_NAMES = {
     "seen": {True: "seen", False: "new"},
     "informative": {True: "text", False: "generic"},
+    "used_history": {True: "label needed history", False: "label from the row alone"},
 }
 
 
@@ -150,7 +152,7 @@ def render_markdown(model_version, set_names, frame, labels, rules, thresholds) 
         "| Slice | Accuracy | n |",
         "|---|---|---|",
     ]
-    for column in ("seen", "informative"):
+    for column in ("seen", "informative", "used_history"):
         for name, (a, k) in slice_accuracy(frame, column).items():
             lines.append(f"| {name} | {_pct(a)} | {k} |")
     if len(extras):
