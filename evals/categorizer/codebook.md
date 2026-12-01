@@ -1,6 +1,6 @@
 # Categorizer codebook
 
-**Version:** v1.0. Every label records the version it was made or last checked under.
+**Version:** v1.1. Every label records the version it was made or last checked under.
 
 This page defines what a correct category label is. Labels in `evals/categorizer/` are made against it, and the categorizer is scored against those labels. The design behind it is in `docs/decisions.md` (2026-11-29).
 
@@ -101,7 +101,7 @@ Every exclude names the category it goes to instead.
 - **Rules it adds (beyond the rules for all categories):** OSU-EQP-01 (Equipment of $5,000 or more must be reported); OSU-PRH-23 (Weapons and ammunition); OSU-RST-08 (Personal protective equipment).
 - **Most common MCCs the lookup sends here:** LAB/MEDICAL/DENTAL/OPHTHALMIC HOSPITAL E (2,267 rows, high); CHEMICALS AND ALLIED PRODUCTS NOT ESLEWH (479 rows, high); DRUGS DRUG PROPRIETARIES AND DRUGGIST S (181 rows, high); MEDICAL AND DENTAL LABORATORIES (172 rows, high).
 - **Definition:** Supplies, reagents, organisms and instruments for labs, research, and medical or veterinary care.
-- **Includes:** labware and consumables (vials, microplates, coverslips, weigh boats, autoclave tape, sterile containers); reagents, chemicals, antibodies, media, buffers and test kits (diagnostic tests, lactate strips, RIA kits); custom oligos and gene products; cultures and organisms (ATCC); compressed and specialty gases, including cylinder rental; lab instruments and small devices (microscopes, forceps, electrodes); medical and veterinary supplies (anesthesia masks); a lab vendor or lab MCC with generic item text (`best_guess`).
+- **Includes:** labware and consumables (vials, microplates, coverslips, weigh boats, autoclave tape, sterile containers); reagents, chemicals, antibodies, media, buffers and test kits (diagnostic tests, lactate strips, RIA kits); custom oligos and gene products; cultures and organisms (ATCC); compressed and specialty gases, including cylinder rental; lab instruments and small devices (microscopes, forceps, electrodes); medical and veterinary supplies (anesthesia masks); a lab vendor or lab MCC with generic item text (`best_guess`, ruling 4), including equipment-like items (ruling 24).
 - **Excludes:** sequencing, testing and instrument repair or service → `services_shipping_fees`; general tools and shop equipment (3D printers, valves, fittings) → `equipment_tools`; things people wear (lab coats, safety glasses) → `clothing_ppe`; animal feed and food used in a study → `instructional_research_food`.
 
 ### `equipment_tools`: Equipment & tools
@@ -109,8 +109,8 @@ Every exclude names the category it goes to instead.
 - **Rules it adds (beyond the rules for all categories):** OSU-EQP-01 (Equipment of $5,000 or more must be reported); OSU-PRH-16 (Multi-year commitments); OSU-PRH-22 (Trade-ins); OSU-PRH-23 (Weapons and ammunition); OSU-RST-01 (Apple products through the University Store); OSU-RST-07 (Gasoline and fuel); OSU-RST-08 (Personal protective equipment); OSU-RST-13 (Space heaters).
 - **Most common MCCs the lookup sends here:** HOME SUPPLY WAREHOUSE STORES (3,271 rows, low); INDUSTRIAL SUPPLIES NOT ESLEWHERE CLASSI (2,320 rows, medium); PLUMBING & HEATING EQUIPMENT AND SUPPLIE (1,680 rows, medium); AUTOMOTIVE PARTS  ACCESSORIES STORES (1,652 rows, medium).
 - **Definition:** Durable equipment, tools and devices, and the hardware and parts used to build, fix or run things.
-- **Includes:** hand and power tools; machines and appliances (3D printers, commercial blenders, fans); computers, peripherals, electronics and their accessories (chargers, adapters, Wi-Fi dongles, battery backups); hardware, fasteners, fittings, valves, tubing and plumbing parts; mechanical and electrical parts (bearings, truss plates, servo testers); vehicle and equipment parts, including small generic charges at auto dealers (`best_guess`); batteries for devices.
-- **Excludes:** lab instruments and consumables from lab vendors → `lab_research_medical_supplies`; paint, flooring, lumber and construction materials → `utilities_facilities`; storage bins and general supplies → `office_general_supplies`; things people wear → `clothing_ppe`; repair or maintenance labor → `services_shipping_fees`; software and device service plans → `software_subscriptions`.
+- **Includes:** hand and power tools; machines and appliances (3D printers, commercial blenders, fans); computers, peripherals, electronics and their accessories (chargers, adapters, Wi-Fi dongles, battery backups); hardware, fasteners, fittings, valves, tubing and plumbing parts; mechanical and electrical parts (bearings, truss plates, servo testers); vehicle and equipment parts, including small generic charges at auto, turf and farm equipment dealers (`best_guess`, ruling 22); batteries for devices.
+- **Excludes:** lab instruments, consumables and equipment from lab vendors → `lab_research_medical_supplies` (ruling 24); paint, flooring, lumber and construction materials → `utilities_facilities`; storage bins and general supplies → `office_general_supplies`; things people wear → `clothing_ppe`; repair or maintenance labor → `services_shipping_fees`; software and device service plans → `software_subscriptions`.
 
 ### `clothing_ppe`: Clothing & PPE
 
@@ -141,7 +141,7 @@ Every exclude names the category it goes to instead.
 - **Rules it adds (beyond the rules for all categories):** OSU-PRH-03 (Background checks (international)); OSU-PRH-11 (Household moving expenses); OSU-PRH-12 (Insurance); OSU-PRH-16 (Multi-year commitments); OSU-PRH-19 (Postage stamps); OSU-PRH-20 (Professional services (Title 18)); OSU-RST-02 (Certifications and licenses); OSU-RST-11 (Service providers (non-Title 18)); OSU-RST-12 (Outbound shipping); OSU-RST-16 (Vehicle tag renewals); OSU-RST-17 (Tips); OSU-TRV-18 (Passports).
 - **Most common MCCs the lookup sends here:** TRAVEL AGENCIES (2,822 rows, low); BUSINESS SERVICES NOT ELSEWHERE CLASSIFI (1,838 rows, medium); GOVERNMENT SERVICES NOT ELSEWHERE CLASSI (1,424 rows, medium); MISCELLANEOUS PUBLISHING & PRINTING (1,418 rows, medium).
 - **Definition:** Paying someone to do something, plus shipping and fees charged on their own.
-- **Includes:** print jobs (business cards, envelopes, posters, stickers, banners); shipping and courier charges (FedEx); advertising (Facebook Ads); vehicle repair, maintenance and detailing; personal and professional services (massage, barber, transcription, video production), which OSU-PRH-20 and OSU-RST-11 check here; installment payments for a service (OSU-PRH-16); sequencing, testing and instrument repair; government and processing fees; travel agency booking fees.
+- **Includes:** print jobs (business cards, envelopes, posters, stickers, signs and banners; rulings 9 and 23); shipping and courier charges (FedEx); advertising (Facebook Ads); vehicle repair, maintenance and detailing; personal and professional services (massage, barber, transcription, video production), which OSU-PRH-20 and OSU-RST-11 check here; installment payments for a service (OSU-PRH-16); sequencing, testing and instrument repair; government and processing fees; travel agency booking fees.
 - **Excludes:** goods bought from a service company → by what they are (embroidered caps → `clothing_ppe`, reagent kits → `lab_research_medical_supplies`); the ticket in a travel agency charge → `airfare_baggage`, or `lodging` for a hotel; streaming and online subscriptions → `software_subscriptions`; building repairs, contractors and landscaping → `utilities_facilities`; registrations → `registrations_memberships`.
 
 ### `utilities_facilities`: Utilities & facilities
@@ -150,7 +150,7 @@ Every exclude names the category it goes to instead.
 - **Most common MCCs the lookup sends here:** UTILITIES-ELEC/GAS/HEAT OIL/SANITARY/WTR (890 rows, medium); CABLE  SATELLITE & OTHER PAY TV/RADIO SE (468 rows, medium); CONSTRUCTION MATERIALS (384 rows, medium); GLASS  PAINT  WALLPAPER STORES (378 rows, medium).
 - **Definition:** Running and maintaining buildings and grounds: utility bills, repairs, and building materials.
 - **Includes:** electric, gas, water and trash bills; phone, internet and cable service; contractors and building repairs; paint, flooring and construction materials; landscaping and garden supplies; space heaters, because OSU-RST-13 checks them here.
-- **Excludes:** compressed gases (nitrogen, CO2) from gas suppliers billed under a utility MCC → `lab_research_medical_supplies`; tools → `equipment_tools`.
+- **Excludes:** compressed gases (nitrogen, CO2) from gas suppliers billed under a utility MCC → `lab_research_medical_supplies`; tools → `equipment_tools`; generic charges at turf and farm equipment dealers → `equipment_tools` (ruling 22).
 
 ### `restricted_items`: Restricted items
 
@@ -165,14 +165,43 @@ Every exclude names the category it goes to instead.
 - **Rules it adds (beyond the rules for all categories):** OSU-PRH-05 (Decorations); OSU-PRH-07 (Donations); OSU-PRH-11 (Household moving expenses); OSU-RST-14 (Sponsorships); OSU-RST-15 (Student awards); OSU-TRV-18 (Passports).
 - **Most common MCCs the lookup sends here:** ARTIST SUPPLY STORES  CRAFT SHOPS (67 rows, unmapped); LANDSCAPE AND HORTICULTURAL SERVICES (61 rows, unmapped); RECORD SHOPS (59 rows, unmapped); STENOGRAPHIC SERVICES (56 rows, unmapped).
 - **Definition:** Purchases you can identify that fit none of the other 15 categories. Not for rows you can't read: those get their most likely category with `cant_tell`.
-- **Includes:** trophies, plaques, awards, buckles and nameplates (OSU-RST-15); gifts, jewelry, souvenirs and mementos; decorations, display flowers and plants, yard signs, parade and party supplies, and costumes and stage makeup (OSU-PRH-05); admissions and entertainment (zoo, aquarium, bowling, spectator tickets); donations (OSU-PRH-07); passports and visas (OSU-TRV-18).
+- **Includes:** trophies, plaques, awards, buckles and nameplates (OSU-RST-15); gifts, jewelry, souvenirs and mementos; decorations, display flowers and plants, rented yard signs (ruling 23), parade and party supplies, and costumes and stage makeup (OSU-PRH-05); admissions and entertainment (zoo, aquarium, bowling, spectator tickets); donations (OSU-PRH-07); passports and visas (OSU-TRV-18).
 - **Excludes:** hotels with their own MCC (Swissotel, Bellagio, MainStay) → `lodging`; airlines with their own MCC → `airfare_baggage`; streaming and online subscriptions (YouTube TV) → `software_subscriptions`; paid services (barber, video production, transcription) → `services_shipping_fees`; landscaping and grounds work → `utilities_facilities`; equipment and parts → `equipment_tools`; registrations for events you take part in → `registrations_memberships`.
 
 ## 5. Boundary rulings
 
 Each ruling settles a case the definitions leave open. Add one whenever you hesitate on a row. A new or changed ruling bumps the version and is listed in the changelog. The re-review script then lists earlier labels it could affect.
 
-| # | Case | Example | The question |
+| # | Case | Ruling | Why |
+|---|---|---|---|
+| 1 | Restaurant or fast food with generic item text (`DOMINO S`, $168) | `meals_refreshments`, `sure` | The merchant settles it. |
+| 2 | Grocery store, supercenter or wholesale club with no item text (`SAMS CLUB`, `WM SUPERCENTER`) | `meals_refreshments`, `best_guess` | Most such charges are for meetings; meals runs more rules, so it is the safer default. |
+| 3 | Online retail order with no item text (`AMAZON MARK` `Order Summary item`, `WALMART.COM` `GENERAL PURCHASE`) | `office_general_supplies`, `cant_tell`; `best_guess` if the last 10 purchases point the same way | Nothing on the row says what was bought. |
+| 4 | Lab vendor or lab MCC with generic item text (`GENSCRIPT USA`, `EUROFINS GENOMICS`) | `lab_research_medical_supplies`, `best_guess` | Evidence order: the merchant comes next after item text. |
+| 5 | Advertising (`FACEBK`, `Facebook Ads`) | `services_shipping_fees`, misfit ticked | No category describes it; it is a paid service. |
+| 6 | Travel agency charges | About $50 or less, or `SERVICE FEE` → `services_shipping_fees`; ticket-sized, or names an airline or route → `airfare_baggage`; names a hotel → `lodging` | Booking fees are about $25; tickets are not. |
+| 7 | Charitable and social service organizations | Event registration or something received → `registrations_memberships`; nothing received → `other_unclear` | OSU-PRH-07 (donations) runs on both. |
+| 8 | Computer and electronics accessories (`Anker USB-C cable`, iPad charger, Wi-Fi adapter) | `equipment_tools` | Devices and their parts stay together, whatever the price. |
+| 9 | Custom print jobs (business cards, envelopes, posters, stickers) | `services_shipping_fees` | Paid as a job, whoever prints it. |
+| 10 | Compressed and specialty gases, including breathing air and cylinder rental | `lab_research_medical_supplies` | Keeps all gases in one place, even from a welding or hardware supplier. |
+| 11 | Storage containers (bins, bags, cabinets) | `office_general_supplies` | Label by the item, not the store. |
+| 12 | Sequencing, testing and instrument service from lab companies | `services_shipping_fees` | A service, not a supply. |
+| 13 | Supplements and sports nutrition | Capsules and powders → `instructional_research_food`, `best_guess`; drinks, including sports drinks → `meals_refreshments` | Drinks are consumed at events and practices; supplements in bulk point to a study. |
+| 14 | Gift cards | `other_unclear`, note who they were for | OSU-RST-06 runs on every category; OSU-PRH-07 runs here. |
+| 15 | Plants and flowers | For display or an event → `other_unclear`; for grounds → `utilities_facilities` | Decorations rule (OSU-PRH-05) runs on `other_unclear`. |
+| 16 | Admissions and entertainment (zoo, aquarium, bowling, spectator tickets) | `other_unclear` | Not a registration to take part in something. |
+| 17 | Liquor store purchases | `restricted_items` | Alcohol is prohibited; see the misfit log. |
+| 18 | Bottled water delivery (`EUREKA WATER COMPANY`) | `meals_refreshments` | Drinking water is a refreshment. |
+| 19 | Books, including textbooks (`Amazon.com`, book stores) | `office_general_supplies` | No books category; label the same way whatever the use. |
+| 20 | Parking fines and citations | `parking_tolls` | OSU-TRV-17 (parking) runs there. |
+| 21 | Cleaning and janitorial chemicals (`PHARMACAL RESEARCH`, `Acid Power 30 gallon`) | `lab_research_medical_supplies` | Settled from the worksheet row. Revisit if general janitorial supplies show up. |
+| 22 | Vehicle, turf and farm equipment dealers (`FENTON MOTORS`, `PROFESSIONAL TURF`) with no item text or a small generic charge | `equipment_tools`, `best_guess`; item text naming repair or service labor → `services_shipping_fees`; seed, sod or fertilizer → `utilities_facilities` | The dealer mostly sells machines and parts. Identical rows must get the same label. |
+| 23 | Sign shops | Signs and banners printed to order → `services_shipping_fees` (ruling 9); rented or decorative yard signs (`SIGN GYPSIES`) → `other_unclear` | A print job is a service; a yard-sign greeting is a decoration (OSU-PRH-05). |
+| 24 | Equipment-like items from a scientific vendor or under a lab MCC (`LAB EQUIPMENT`, labware plastics) | `lab_research_medical_supplies` | Evidence order puts the merchant before the MCC. Both categories run OSU-EQP-01, so little rides on this boundary. A general plastics or hardware vendor → by the item. |
+
+### Open questions to rule on during the pilot
+
+| Case | Example | The question |
 |---|---|---|
 | Body-care products | `VIWO DBA BUTTER`, `CHOCO SCRUB BUNDLE` | Clothing, office, or `other_unclear`? Check whether "scrub" means a garment. |
 
@@ -201,3 +230,4 @@ These are errors in the MCC lookup, not category misfits. Fix them in the lookup
 | v0.1 | 2026-11-29 | Skeleton: evidence order, confidence, category cards with rule lists, open questions. | none yet |
 | v0.2 | 2026-11-30 | All 16 cards drafted from the worksheet; rulings 1–17; misfit log and lookup gaps started. | none yet |
 | v1.0 | 2026-11-30 | Cards reviewed; rulings 18–21 (bottled water, books, parking fines, cleaning chemicals). Pilot labeling starts. | none yet |
+| v1.1 | 2026-11-30 | Restored the rulings table (rulings 1–21 were dropped from the v1.0 file by mistake). Rulings 22–24 (equipment dealers, sign shops, scientific vendors), from the LLM worksheet run. | none yet |
