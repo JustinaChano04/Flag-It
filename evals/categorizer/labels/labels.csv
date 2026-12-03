@@ -231,3 +231,20 @@ pcard_public_202502.csv:AAAJGhAANAANN7sAAY,pilot,relabel,equipment_tools,sure,Fa
 pcard_public_202502.csv:AAAJGhAANAANWzHAAk,pilot,relabel,equipment_tools,sure,False,False,,JC,2026-12-03T01:47:46.049893Z,9.524,v1.2
 pcard_public_202502.csv:AAAJGhAANAANN7jAAp,pilot,first,other_unclear,best_guess,False,True,"adjudicated after relabel, 2026-12-03",JC,2026-12-03T01:56:42.128152Z,,v1.2
 pcard_public_202501.csv:AAAJGhAANAAMeDwAAN,pilot,first,services_shipping_fees,best_guess,False,False,"adjudicated after relabel, 2026-12-03",JC,2026-12-03T01:56:42.128152Z,,v1.2
+pcard_public_202502.csv:AAAJGhAANAANWszAAo,dev2,first,instructional_research_food,best_guess,False,True,changed after LLM review 2026-12-03: all three models agreed,JC,2026-12-03T13:42:59.340298Z,,v1.2
+pcard_public_202503.csv:AAAJGhAANAAMdvqAAY,dev2,first,lab_research_medical_supplies,best_guess,False,False,changed after LLM review 2026-12-03: all three models agreed,JC,2026-12-03T13:42:59.340298Z,,v1.2
+pcard_public_202503.csv:AAAJGhAANAAMd84AAI,pilot,first,office_general_supplies,best_guess,False,False,changed after LLM review 2026-12-03: all three models agreed,JC,2026-12-03T13:42:59.340298Z,,v1.2
+pcard_public_202503.csv:AAAJGhAANAANqM5AAT,pilot,first,office_general_supplies,cant_tell,False,False,changed after LLM review 2026-12-03: all three models agreed,JC,2026-12-03T13:42:59.340298Z,,v1.2
+pcard_public_202502.csv:AAAJGhAANAANN5YAAi,dev2,first,restricted_items,best_guess,False,False,changed after LLM review 2026-12-03: all three models agreed,JC,2026-12-03T13:42:59.340298Z,,v1.2
+pcard_public_202502.csv:AAAJGhAANAANWzdAAl,dev2,first,software_subscriptions,best_guess,False,False,changed after LLM review 2026-12-03: all three models agreed,JC,2026-12-03T13:42:59.340298Z,,v1.2
+pcard_public_202501.csv:AAAJGhAANAAMeFUAAP,dev2,first,utilities_facilities,best_guess,False,False,changed after LLM review 2026-12-03: all three models agreed,JC,2026-12-03T13:42:59.340298Z,,v1.2
+pcard_public_202503.csv:AAAJGhAANAAMd50AAG,dev2,first,utilities_facilities,best_guess,False,False,changed after LLM review 2026-12-03: all three models agreed,JC,2026-12-03T13:42:59.340298Z,,v1.2
+pcard_public_202503.csv:AAAJGhAANAAMd9VAAi,dev2,first,office_general_supplies,cant_tell,False,False,changed after LLM review 2026-12-03: all three models agreed,JC,2026-12-03T13:42:59.340298Z,,v1.2
+pcard_public_202501.csv:AAAJGhAANAANAAPAAL,dev2,first,services_shipping_fees,sure,False,False,changed after LLM review 2026-12-03: all three models agreed,JC,2026-12-03T13:42:59.340298Z,,v1.2
+pcard_public_202502.csv:AAAJGhAANAANN7jAAp,pilot,first,office_general_supplies,cant_tell,False,False,changed after LLM review 2026-12-03: all three models agreed,JC,2026-12-03T13:42:59.340298Z,,v1.2
+pcard_public_202502.csv:AAAJGhAANAANWz9AAm,dev2,first,equipment_tools,best_guess,False,False,changed after LLM review 2026-12-03: all three models agreed,JC,2026-12-03T13:42:59.340298Z,,v1.2
+pcard_public_202503.csv:AAAJGhAANAANqMhAAh,pilot,first,equipment_tools,best_guess,False,False,changed after LLM review 2026-12-03: all three models agreed,JC,2026-12-03T13:42:59.340298Z,,v1.2
+pcard_public_202502.csv:AAAJGhAANAANN47AAO,dev2,first,lab_research_medical_supplies,best_guess,False,False,changed after LLM review 2026-12-03: all three models agreed,JC,2026-12-03T13:42:59.340298Z,,v1.2
+pcard_public_202501.csv:AAAJGhAANAAMd61AAQ,pilot,first,registrations_memberships,sure,False,False,changed after LLM review 2026-12-03: all three models agreed,JC,2026-12-03T13:42:59.340298Z,,v1.2
+pcard_public_202503.csv:AAAJGhAANAAMd84AAT,pilot,first,registrations_memberships,best_guess,False,False,changed after LLM review 2026-12-03: all three models agreed,JC,2026-12-03T13:42:59.340298Z,,v1.2
+pcard_public_202503.csv:AAAJGhAANAAMd7JAAT,dev2,first,services_shipping_fees,best_guess,False,False,ruling 26 (tax remittance),JC,2026-12-03T13:57:09.065426Z,,v1.3

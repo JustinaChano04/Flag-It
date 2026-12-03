@@ -1,6 +1,6 @@
 # Categorizer codebook
 
-**Version:** v1.2. Every label records the version it was made or last checked under.
+**Version:** v1.3. Every label records the version it was made or last checked under.
 
 This page defines what a correct category label is. Labels in `evals/categorizer/` are made against it, and the categorizer is scored against those labels. The design behind it is in `docs/decisions.md` (2026-11-29).
 
@@ -200,6 +200,7 @@ Each ruling settles a case the definitions leave open. Add one whenever you hesi
 | 23 | Sign shops | Signs and banners printed to order → `services_shipping_fees` (ruling 9); rented or decorative yard signs (`SIGN GYPSIES`) → `other_unclear` | A print job is a service; a yard-sign greeting is a decoration (OSU-PRH-05). |
 | 24 | Equipment-like items from a scientific vendor or under a lab MCC (`LAB EQUIPMENT`, labware plastics) | `lab_research_medical_supplies` | Evidence order puts the merchant before the MCC. Both categories run OSU-EQP-01, so little rides on this boundary. A general plastics or hardware vendor → by the item. |
 | 25 | `AGENT FEE` rows under an airline MCC (`AGENT FEE   8900900653057`, $5 to $10) | `services_shipping_fees`, `sure` | A booking fee, as in ruling 6; the airline MCC is the lookup's mistake. |
+| 26 | Tax remittances to a state or foreign revenue department (`SCDOR DORWAY` `SCDOR TAX PAYMENT`, `TN DEPT OF REVENUE`, MCC `TAX PAYMENTS`) | `services_shipping_fees`, `best_guess` | A government payment, filed with its processing fees. Oklahoma sales tax charged on a receipt is OSU-PRH-17, a rule check on any category, not a category. |
 
 ### Open questions to rule on during the pilot
 
@@ -234,3 +235,4 @@ These are errors in the MCC lookup, not category misfits. Fix them in the lookup
 | v1.0 | 2026-11-30 | Cards reviewed; rulings 18–21 (bottled water, books, parking fines, cleaning chemicals). Pilot labeling starts. | none yet |
 | v1.1 | 2026-11-30 | Restored the rulings table (rulings 1–21 were dropped from the v1.0 file by mistake). Rulings 22–24 (equipment dealers, sign shops, scientific vendors), from the LLM worksheet run. | none yet |
 | v1.2 | 2026-12-01 | Ruling 3: history can set the category (`best_guess`), mixed history keeps the default. Ruling 21: general janitorial and paper supplies go to office. Ruling 25: `AGENT FEE`. | pilot, in a consistency pass |
+| v1.3 | 2026-12-03 | Ruling 26: tax remittances to revenue departments go to `services_shipping_fees`. | the one dev2 tax row; `rereview` for the `TAX PAYMENTS` MCC |
