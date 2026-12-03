@@ -1,10 +1,13 @@
 """The agent's tool loop (contracts.md step 7).
 
 The model works with the tools and ends by calling submit_verdicts, whose arguments are forced into the
-AgentOutput schema. Tool calls are bounded by settings.max_tool_calls: once reached, the next request
-forces submit_verdicts, so the model answers with what it has (a check it can't settle is unsure, which
-sends the run to a person). An invalid answer (a schema error, or a missing or extra check) is sent back as
-an error and the model gets one retry; the second failure is InvalidOutput.
+AgentOutput schema. Tool calls are bounded by settings.max_tool_calls: once reached, the tool results carry
+an instruction to answer now and the next request asks the client to force submit_verdicts, so the model
+answers with what it has (a check it can't settle is unsure, which sends the run to a person). Some models
+can't be forced to call a tool (the Anthropic adapter never forces), so the instruction stays in the
+history and a reply without an answer still gets the one retry below. An invalid answer (a schema error,
+or a missing or extra check) is sent back as an error and the model gets one retry; the second failure is
+InvalidOutput.
 """
 
 from collections.abc import Sequence
@@ -16,6 +19,8 @@ from flag_it.contracts.decide import AgentOutput
 from flag_it.contracts.rules import AgentSettings
 from flag_it.decide.agent.llm import LlmClient, Message, ToolResult, ToolSpec, ToolUse
 from flag_it.decide.agent.prompt import SUBMIT, submit_spec
+
+LIMIT_REACHED = f"You have used all your tool calls. Answer now by calling {SUBMIT}."
 
 
 class InvalidOutput(Exception):
@@ -82,7 +87,11 @@ def run_agent(
                 else:
                     calls += 1
                     results.append(toolbox.call(use))
-            messages.append(Message("user", tool_results=tuple(results)))
+            # Appended once, with the results that reach the cap, and kept: the history stays append-only.
+            at_cap = calls >= settings.max_tool_calls
+            messages.append(
+                Message("user", LIMIT_REACHED if at_cap else "", tool_results=tuple(results))
+            )
             continue
         output, problem = _problems(dict(submitted.arguments), check_ids)
         if output is not None:

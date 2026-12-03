@@ -4,7 +4,7 @@ import pytest
 
 from flag_it.contracts.rules import AgentSettings
 from flag_it.decide.agent.llm import LlmUnavailable, ToolResult, ToolSpec
-from flag_it.decide.agent.loop import InvalidOutput, run_agent
+from flag_it.decide.agent.loop import LIMIT_REACHED, InvalidOutput, run_agent
 from tests.decide.agent.fakes import ScriptedClient, reply, submit, use, verdict
 
 SETTINGS = AgentSettings(min_confidence=0.5, max_tool_calls=2)
@@ -62,6 +62,21 @@ def test_at_the_call_cap_the_model_is_forced_to_answer():
     run(client, box)
     assert [c["force_tool"] for c in client.calls] == [None, None, "submit_verdicts"]
     assert box.called == ["t1", "t2"]
+    # A model that can't be forced still reads the instruction, with the results that reached the cap.
+    under_cap, at_cap = client.calls[2]["messages"][2], client.calls[2]["messages"][-1]
+    assert under_cap.text == "" and at_cap.text == LIMIT_REACHED and at_cap.tool_results
+
+
+def test_a_model_that_ignores_the_cap_instruction_gets_the_one_retry():
+    box = FakeToolBox()
+    client = ScriptedClient(
+        reply(use("t1", "cardholder_history")),
+        reply(use("t2", "cardholder_history")),
+        reply(text="I'd like more history."),
+        GOOD,
+    )
+    out = run(client, box)
+    assert {v.check_id for v in out.verdicts} == set(CHECKS) and box.called == ["t1", "t2"]
 
 
 def test_calls_past_the_cap_in_one_reply_are_refused_not_run():

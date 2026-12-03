@@ -68,8 +68,9 @@ class AnthropicClient:
                 {"name": t.name, "description": t.description, "input_schema": dict(t.parameters)}
                 for t in tools
             ]
-        if force_tool is not None:
-            request["tool_choice"] = {"type": "tool", "name": force_tool}
+        # force_tool is not sent: current Claude models (Sonnet 5.5, Opus 5.5, Fable 5.1+) reject a forced
+        # tool_choice with a 400. tool_choice stays "auto"; the loop names the tool in the conversation and
+        # retries once when the reply has no answer.
         try:
             response = self._client.messages.create(**request)
         except anthropic.APIError as error:

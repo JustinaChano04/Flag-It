@@ -85,12 +85,13 @@ def test_messages_carry_tool_calls_and_results_in_the_providers_shape():
     ]
 
 
-def test_forcing_a_tool_sets_tool_choice():
+def test_forcing_a_tool_never_sends_a_forced_tool_choice():
+    # Current Claude models answer a forced tool_choice with a 400; the loop steers in the conversation.
     sdk, seen = stub(SimpleNamespace(stop_reason="end_turn", content=[text("")]))
     AnthropicClient("m", client=sdk).complete(
         system="S", messages=[Message("user", "x")], tools=[SPEC], force_tool="cardholder_history"
     )
-    assert seen["tool_choice"] == {"type": "tool", "name": "cardholder_history"}
+    assert "tool_choice" not in seen
 
 
 def test_a_provider_error_becomes_llm_unavailable():
