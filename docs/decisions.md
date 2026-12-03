@@ -8,6 +8,19 @@ How to add an entry:
 - Keep each entry to a few lines.
 - If a later decision changes an earlier one, say so in both entries.
 
+## 2026-12-02: The judge sees the item description; the Anthropic adapter no longer forces a tool
+
+- **Decided:**
+  - `item_descr` is carried from the raw row into `NormalizedTransaction` (optional, only trimmed) and so into the snapshot and the agent's view, fenced like the other untrusted text. Contract 1.3.0, `NORMALIZER_VERSION` 2, migration 0005. Rows from normalizer version 1 have it empty; nothing re-normalizes them, so reload the data to fill it.
+  - The system prompt says item text comes from the merchant's payment processor and that a placeholder (`GENERAL PURCHASE`, `MISC`, a test value) or a repeat of the merchant or category means no description.
+  - The Anthropic adapter never sends a forced `tool_choice`: Claude Sonnet 5.5, Opus 5.5 and Fable 5.1+ reject it with a 400, which ended every run that reached `max_tool_calls` as a permanent error. At the cap, the loop now appends "answer now by calling `submit_verdicts`" to the tool results (kept in the history), and a reply without an answer still gets the loop's one retry. `force_tool` stays in `LlmClient` for providers that support it. Changes the 2026-11-19 entry.
+  - The 2026-11-16 known gap (results keyed without the normalizer version) does not affect this bump: the categorizer and the anomaly detector don't read `item_descr`, and no code re-normalizes a transaction. It still has to be fixed before a bump that changes a field they read.
+- **Why:** Without a receipt, the item text is the only description of what was bought, and several `llm` rubrics are written in terms of it; the judge was deciding from the merchant and amount alone. Keeping the text as received, and telling the model how to read it, costs one prompt line; a classifier for item text waits until the judge eval shows the model misreads placeholders.
+- **Rejected:**
+  - Cleaning or classifying the item text now (placeholder lists, splitting on `|`, merchant and category echo detection): no evidence yet that the judge needs it.
+  - Dropping placeholder text before the snapshot: the record should keep what was received, and the judge can tell a placeholder apart.
+  - `strict: true` on `submit_verdicts` to replace the forced call's schema guarantee: the loop already validates the answer and retries once, and strict mode limits which JSON Schema features the contract's schema may use.
+
 ## 2026-12-01: DVC for the OSU data, tracked as two pointers on the laptop MinIO
 
 - **Decided:**
@@ -119,7 +132,7 @@ How to add an entry:
 - **Decided:**
   - `src/flag_it/decide/agent/` runs the `investigate` job. The model sits behind an `LlmClient` interface (messages and tools in, a reply out). One adapter, for the Anthropic API, ships; the model comes from `FLAG_IT_JUDGE_MODEL` (default `claude-sonnet-5-5`). Tests use a scripted fake.
   - The answer is forced into the contract's schema by making it a tool: the model ends by calling `submit_verdicts`, whose arguments must validate as `AgentOutput`. An invalid answer gets one retry, then `invalid_output`.
-  - A new `agent:` section in the rules YAML holds `min_confidence` (0.5) and `max_tool_calls` (6). After the call cap the model is forced to answer, and what it can't settle is `unsure`, which goes to a person. The fixtures' low-confidence value is derived from `min_confidence` (plan 03's carried-over item).
+  - A new `agent:` section in the rules YAML holds `min_confidence` (0.5) and `max_tool_calls` (6). After the call cap the model is forced to answer, and what it can't settle is `unsure`, which goes to a person. (Changed 2026-12-02: the Anthropic adapter no longer forces the call, which current models reject; the loop tells the model to answer in the conversation.) The fixtures' low-confidence value is derived from `min_confidence` (plan 03's carried-over item).
   - The agent also judges a code check's `unclear` flag, with the receipt line cited. Its verdict counts toward the route but creates no flag, because flags are unique per run and check and that check already has one. The contract's "one verdict per llm check" now reads "per llm check, and per code check that was unclear".
   - The agent gets every applicable `llm` check; `screen.match` is ignored in v1 and shown as a hint.
   - The model sees a minimized view: no database IDs, a pseudonym in place of the cardholder ID (it contains the name), and merchant, purpose and receipt text fenced as untrusted, with a standing instruction and a test set of attack strings.
@@ -179,7 +192,7 @@ How to add an entry:
   - Lookup confidence labels map to `high` 0.9, `medium` 0.7, `low` 0.5, `unmapped` 0.0. An MCC not in the file is `other_unclear` with 0.0. The lookup version is `lookup-` plus the first 12 characters of the file's SHA-256 hash.
   - The anomaly baseline uses the cardholder's purchases (amount > 0) dated before the transaction date, taking each transaction's newest normalized row. `min_history` is 10 and the MAD floor is $1.00, in `src/flag_it/understand/anomaly.yaml`, versioned `robust-z-1`. The score threshold is not a setting here: the screener and the agent read the score.
   - `understand()` returns a result already saved for the same version instead of computing it again. If a concurrent run saves the same result first, that one is kept and returned. An MCC the lookup doesn't know is logged, so it gets added.
-  - Known gaps, from the 2026-11-16 plan review: results are keyed on `(txn_id, version)` without the normalizer version, so after a normalizer change `understand()` would return the old category and score; this must be fixed (fold the normalizer version into the result version, or a contract change) before the first `NORMALIZER_VERSION` bump. `anomaly.yaml`'s version is bumped by hand, unlike the lookup's hash. A score reflects the history known when it was computed (`history_length` shows how much).
+  - Known gaps, from the 2026-11-16 plan review: results are keyed on `(txn_id, version)` without the normalizer version, so after a normalizer change `understand()` would return the old category and score; this must be fixed (fold the normalizer version into the result version, or a contract change) before the first `NORMALIZER_VERSION` bump. (2026-12-02: version 2 only adds `item_descr`, which neither result reads, and nothing re-normalizes; the gap is still open for a bump that changes a field they read.) `anomaly.yaml`'s version is bumped by hand, unlike the lookup's hash. A score reflects the history known when it was computed (`history_length` shows how much).
 - **Why:** A model trained on the lookup's own labels would only learn the lookup's mistakes. A hash version can't drift from the file. Refunds would pull the median down and make normal purchases look unusual. Reusing saved results keeps the stage safe to retry with append-only tables.
 - **Rejected:**
   - Training LightGBM on high-confidence lookup rows as weak labels.

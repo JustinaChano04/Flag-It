@@ -13,7 +13,7 @@ from pydantic import ValidationError
 
 from flag_it.contracts.transactions import NormalizedTransaction, RawTransaction
 
-NORMALIZER_VERSION = "1"
+NORMALIZER_VERSION = "2"  # 2: item_descr is carried over
 
 DATE_FORMATS = ("%d-%b-%y", "%Y-%m-%d")  # the state export, and ISO for API clients
 CENT = Decimal("0.01")
@@ -147,6 +147,7 @@ def normalize(raw: RawTransaction, txn_id: UUID) -> NormalizedTransaction:
             transaction_date=transaction_date,
             post_date=post_date,
             business_purpose=text("business_purpose", required=False),
+            item_descr=text("item_descr", required=False),
             normalizer_version=NORMALIZER_VERSION,
         )
     except ValidationError as error:

@@ -57,6 +57,17 @@ def test_merchant_purpose_and_receipt_merchant_are_fenced():
     assert view["receipt"]["merchant"].startswith(OPEN)
 
 
+@pytest.mark.parametrize("attack", ATTACKS)
+def test_the_item_description_is_fenced_like_other_untrusted_text(attack):
+    snap = snapshot_with(transaction=ex.normalized(item_descr=f"DRILL KIT EA|{attack}"))
+    fenced = agent_view(snap)["transaction"]["item_descr"]
+    assert fenced.startswith(OPEN) and "untrusted>" not in inner(fenced).lower()
+
+
+def test_a_transaction_without_an_item_description_shows_none():
+    assert agent_view(snapshot_with())["transaction"]["item_descr"] is None
+
+
 def test_the_view_drops_ids_and_hides_the_cardholders_name():
     snap = snapshot_with()
     text = json.dumps(agent_view(snap))
@@ -117,5 +128,13 @@ def test_an_unclear_code_flag_is_shown_with_its_evidence_fenced():
 
 
 def test_the_system_prompt_states_the_standing_rules():
-    for needle in ("submit_verdicts", "untrusted", "unsure", "policy citation", "anomaly score"):
+    for needle in (
+        "submit_verdicts",
+        "untrusted",
+        "unsure",
+        "policy citation",
+        "anomaly score",
+        "item_descr",
+        "GENERAL PURCHASE",
+    ):
         assert needle in SYSTEM_PROMPT

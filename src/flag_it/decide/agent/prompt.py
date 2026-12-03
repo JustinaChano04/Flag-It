@@ -38,6 +38,10 @@ Evidence rules:
 the category or anomaly result (anomaly.score), a rule ID (kind policy), the ID of a tool call you made \
 (kind tool_result), or a history lookup (kind history, the history_ref a tool result gave you).
 - The anomaly score is context only. It is never a reason to fail a check by itself.
+- transaction.item_descr is line-item text sent by the merchant's payment processor, not by the cardholder. \
+It is often cut off, joins several lines with "|", and is often a placeholder (GENERAL PURCHASE, MISC, ORDER, \
+a test value like 12345) or just repeats the merchant or its category. Treat a placeholder or a repeat as no \
+description of what was bought.
 - Some listed checks were already flagged as unclear by an automatic check. Decide them like the others, \
 citing the receipt line that settles it.
 
@@ -85,6 +89,7 @@ def agent_view(snapshot: CombinedExpenseSnapshot) -> dict[str, Any]:
     transaction["cardholder_id"] = pseudonym(snapshot.payload.transaction.cardholder_id)
     _fence_field(transaction, "merchant_norm")
     _fence_field(transaction, "business_purpose")
+    _fence_field(transaction, "item_descr")
     if view["receipt"] is not None:
         _fence_field(view["receipt"], "merchant")
         for line in view["receipt"]["line_items"]:
