@@ -248,3 +248,333 @@ pcard_public_202502.csv:AAAJGhAANAANN47AAO,dev2,first,lab_research_medical_suppl
 pcard_public_202501.csv:AAAJGhAANAAMd61AAQ,pilot,first,registrations_memberships,sure,False,False,changed after LLM review 2026-12-03: all three models agreed,JC,2026-12-03T13:42:59.340298Z,,v1.2
 pcard_public_202503.csv:AAAJGhAANAAMd84AAT,pilot,first,registrations_memberships,best_guess,False,False,changed after LLM review 2026-12-03: all three models agreed,JC,2026-12-03T13:42:59.340298Z,,v1.2
 pcard_public_202503.csv:AAAJGhAANAAMd7JAAT,dev2,first,services_shipping_fees,best_guess,False,False,ruling 26 (tax remittance),JC,2026-12-03T13:57:09.065426Z,,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNzHAAa,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:08:57.018152Z,44.971,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNyaAAA,test,first,other_unclear,best_guess,False,False,,JC,2026-12-03T22:09:18.714740Z,21.207,v1.3
+pcard_public_202506.csv:AAAJGhAANAANAHPAAg,test,first,lab_research_medical_supplies,best_guess,False,True,,JC,2026-12-03T22:09:29.503097Z,10.361,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN1YAAg,test,first,lodging,sure,False,False,,JC,2026-12-03T22:09:35.476673Z,5.478,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWuvAAQ,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:09:47.190435Z,11.287,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN3kAAH,test,first,registrations_memberships,best_guess,False,False,,JC,2026-12-03T22:10:03.988295Z,16.273,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWujAAM,test,first,airfare_baggage,sure,False,False,,JC,2026-12-03T22:10:08.790776Z,4.461,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN1xAAo,test,first,services_shipping_fees,sure,False,False,,JC,2026-12-03T22:10:14.298766Z,5.101,v1.3
+pcard_public_202506.csv:AAAJGhAANAANN0HAAG,test,first,airfare_baggage,sure,False,False,,JC,2026-12-03T22:10:18.906619Z,4.258,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNzvAAd,test,first,services_shipping_fees,sure,False,False,,JC,2026-12-03T22:10:24.454269Z,5.195,v1.3
+pcard_public_202506.csv:AAAJGhAANAANAG/AAS,test,first,equipment_tools,best_guess,False,False,,JC,2026-12-03T22:10:37.426949Z,12.313,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWv8AAH,test,first,equipment_tools,best_guess,False,False,,JC,2026-12-03T22:10:44.810991Z,6.751,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWsqAAM,test,first,equipment_tools,best_guess,False,False,,JC,2026-12-03T22:10:52.931188Z,7.616,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW2KAAR,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:11:12.781354Z,19.343,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW5qAAc,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:11:20.408032Z,7.236,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWyWAAj,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:11:28.861944Z,8.065,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWuMAAT,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:11:36.761784Z,7.456,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWxXAAc,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:11:46.098572Z,8.867,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWskAAG,test,first,other_unclear,best_guess,False,False,,JC,2026-12-03T22:12:15.319951Z,28.795,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWzzAAH,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:12:22.747914Z,7.044,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN3SAAY,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:12:31.006605Z,7.952,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNzMAAH,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:12:38.567940Z,7.243,v1.3
+pcard_public_202506.csv:AAAJGhAANAANN0yAAF,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:12:47.751164Z,8.857,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNz/AAI,test,first,equipment_tools,best_guess,False,False,,JC,2026-12-03T22:13:06.184586Z,18.089,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNy/AAT,test,first,other_unclear,best_guess,False,False,,JC,2026-12-03T22:13:24.051983Z,17.423,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWsiAAF,test,first,other_unclear,best_guess,False,False,,JC,2026-12-03T22:13:41.127142Z,16.687,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWvEAAc,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:13:51.480672Z,9.93,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWt0AAb,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:14:12.202900Z,20.206,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNxAAAA,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:14:17.559416Z,4.995,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNz/AAJ,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:14:29.336429Z,11.246,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN2JAAC,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:14:36.784485Z,6.967,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN0xAAN,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:14:46.541261Z,9.382,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW4tAAC,test,first,office_general_supplies,best_guess,False,False,,JC,2026-12-03T22:14:53.617320Z,6.587,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNuKAAH,test,first,office_general_supplies,best_guess,False,False,,JC,2026-12-03T22:14:59.760479Z,5.668,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWwBAAm,test,first,office_general_supplies,best_guess,False,False,,JC,2026-12-03T22:15:05.953081Z,5.622,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN70AAd,test,first,office_general_supplies,best_guess,False,False,,JC,2026-12-03T22:15:13.534142Z,7.092,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWuWAAb,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:15:36.867442Z,22.2,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWugAAG,test,first,other_unclear,sure,False,False,,JC,2026-12-03T22:16:16.997347Z,39.625,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNw4AAP,test,first,lab_research_medical_supplies,sure,False,False,,JC,2026-12-03T22:16:44.969284Z,27.497,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWyPAAE,test,first,airfare_baggage,sure,False,False,,JC,2026-12-03T22:16:49.726907Z,4.365,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWttAAe,test,first,airfare_baggage,sure,False,False,,JC,2026-12-03T22:16:53.830326Z,3.656,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNx6AAJ,test,first,airfare_baggage,sure,False,False,,JC,2026-12-03T22:16:57.741189Z,3.584,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN0VAAl,test,first,airfare_baggage,sure,False,False,,JC,2026-12-03T22:17:01.704261Z,3.527,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNu2AAi,test,first,airfare_baggage,sure,False,False,,JC,2026-12-03T22:17:05.311649Z,3.227,v1.3
+pcard_public_202506.csv:AAAJGhAANAANAEQAAm,test,first,airfare_baggage,sure,False,False,,JC,2026-12-03T22:17:10.110942Z,4.498,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWzmAAF,test,first,registrations_memberships,best_guess,False,False,,JC,2026-12-03T22:17:34.968273Z,24.424,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN6TAAQ,test,first,registrations_memberships,best_guess,False,False,,JC,2026-12-03T22:17:43.053857Z,7.637,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWuIAAG,test,first,registrations_memberships,best_guess,False,False,,JC,2026-12-03T22:17:49.057891Z,5.511,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWtqAAG,test,first,registrations_memberships,sure,False,False,,JC,2026-12-03T22:18:23.608999Z,34.138,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANW0DAAi,test,first,registrations_memberships,sure,False,False,,JC,2026-12-03T22:18:34.113079Z,9.93,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW14AAc,test,first,registrations_memberships,sure,False,False,,JC,2026-12-03T22:18:40.485387Z,5.972,v1.3
+pcard_public_202506.csv:AAAJGhAANAANN4BAAT,test,first,registrations_memberships,sure,False,False,,JC,2026-12-03T22:18:50.310470Z,9.344,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNuEAAd,test,first,registrations_memberships,sure,False,False,,JC,2026-12-03T22:18:58.216836Z,7.406,v1.3
+pcard_public_202506.csv:AAAJGhAANAANAH/AAT,test,first,registrations_memberships,sure,False,False,,JC,2026-12-03T22:19:10.937769Z,12.048,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWxsAAe,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:19:23.938996Z,12.659,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWxvAAB,test,first,utilities_facilities,sure,False,False,,JC,2026-12-03T22:19:41.900602Z,17.196,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN4EAAK,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:19:51.556712Z,9.23,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW4XAAN,test,first,equipment_tools,best_guess,False,False,,JC,2026-12-03T22:20:04.644376Z,12.677,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN2CAAT,test,first,lodging,sure,False,False,,JC,2026-12-03T22:20:09.936432Z,4.797,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWzWAAF,test,first,software_subscriptions,sure,False,False,,JC,2026-12-03T22:20:25.801728Z,15.472,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWv5AAK,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:20:47.132659Z,20.938,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN34AAL,test,first,services_shipping_fees,sure,False,False,,JC,2026-12-03T22:21:53.263579Z,65.223,v1.3
+pcard_public_202506.csv:AAAJGhAANAANN3hAAX,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:22:05.533749Z,11.873,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWymAAR,test,first,other_unclear,best_guess,False,False,,JC,2026-12-03T22:22:17.379131Z,11.345,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWxXAAa,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:22:27.443696Z,9.533,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWs0AAK,test,first,meals_refreshments,sure,False,False,,JC,2026-12-03T22:22:34.226979Z,6.243,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNuEAAn,test,first,lodging,sure,False,False,,JC,2026-12-03T22:22:39.168634Z,4.483,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWyRAAC,test,first,services_shipping_fees,sure,False,False,,JC,2026-12-03T22:22:47.121198Z,7.553,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN8IAAK,test,first,services_shipping_fees,sure,False,False,,JC,2026-12-03T22:23:21.504609Z,33.777,v1.3
+pcard_public_202506.csv:AAAJGhAANAANAHXAAG,test,first,meals_refreshments,sure,False,False,,JC,2026-12-03T22:23:27.570477Z,5.742,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWvWAAj,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:23:34.362252Z,6.375,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW7pAAG,test,first,lodging,sure,False,False,,JC,2026-12-03T22:23:39.825130Z,4.975,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWttAAD,test,first,airfare_baggage,sure,False,False,,JC,2026-12-03T22:23:48.908265Z,8.602,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWvAAAY,test,first,airfare_baggage,sure,False,False,,JC,2026-12-03T22:23:54.220280Z,4.802,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWuEAAP,test,first,airfare_baggage,sure,False,False,,JC,2026-12-03T22:23:59.608597Z,4.945,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWwNAAK,test,first,airfare_baggage,sure,False,False,,JC,2026-12-03T22:24:03.835000Z,3.814,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN3CAAY,test,first,airfare_baggage,sure,False,False,,JC,2026-12-03T22:24:08.249066Z,4.014,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWvcAAi,test,first,airfare_baggage,sure,False,False,,JC,2026-12-03T22:24:12.937159Z,4.053,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW2NAAM,test,first,services_shipping_fees,sure,False,False,,JC,2026-12-03T22:24:19.219494Z,5.959,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWx2AAl,test,first,software_subscriptions,sure,False,False,,JC,2026-12-03T22:24:26.303475Z,6.769,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW5dAAL,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:24:31.807716Z,5.063,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW0eAAT,test,first,services_shipping_fees,sure,False,False,,JC,2026-12-03T22:25:20.552089Z,48.252,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWuAAAi,test,first,clothing_ppe,best_guess,False,False,,JC,2026-12-03T22:26:06.388952Z,45.327,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW5dAAb,test,first,clothing_ppe,sure,False,False,,JC,2026-12-03T22:26:13.539425Z,6.5,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWxfAAc,test,first,clothing_ppe,sure,False,False,,JC,2026-12-03T22:26:23.852697Z,9.96,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNznAAN,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:26:30.383127Z,6.046,v1.3
+pcard_public_202506.csv:AAAJGhAANAANAGeAAj,test,first,registrations_memberships,sure,False,False,,JC,2026-12-03T22:26:41.078102Z,10.117,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWsdAAA,test,first,software_subscriptions,best_guess,False,False,,JC,2026-12-03T22:27:01.560686Z,19.988,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN6TAAa,test,first,ground_transportation,sure,False,False,,JC,2026-12-03T22:27:06.210270Z,4.298,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN4CAAS,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:27:50.187737Z,43.613,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNuOAAX,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:27:59.463891Z,8.599,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWuTAAf,test,first,airfare_baggage,sure,False,False,,JC,2026-12-03T22:28:04.080313Z,4.193,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWt2AAK,test,first,other_unclear,best_guess,False,False,,JC,2026-12-03T22:28:10.039644Z,5.425,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW46AAf,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:28:15.134005Z,4.626,v1.3
+pcard_public_202506.csv:AAAJGhAANAANAFzAAB,test,first,services_shipping_fees,sure,False,False,,JC,2026-12-03T22:28:22.752616Z,7.07,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW5qAAF,test,first,services_shipping_fees,sure,False,False,,JC,2026-12-03T22:28:33.409671Z,10.101,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWuEAAB,test,first,services_shipping_fees,sure,False,False,,JC,2026-12-03T22:28:48.372493Z,14.514,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW5nAAK,test,first,registrations_memberships,best_guess,False,False,,JC,2026-12-03T22:28:55.961748Z,6.895,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWu0AAc,test,first,meals_refreshments,sure,False,False,,JC,2026-12-03T22:29:01.073880Z,4.631,v1.3
+pcard_public_202506.csv:AAAJGhAANAANAFbAAX,test,first,meals_refreshments,sure,False,False,,JC,2026-12-03T22:29:06.358057Z,4.88,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWvDAAZ,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:29:12.815274Z,6.017,v1.3
+pcard_public_202506.csv:AAAJGhAANAANAETAAT,test,first,registrations_memberships,best_guess,False,False,,JC,2026-12-03T22:29:21.376125Z,8.006,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWvYAAH,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:29:27.902129Z,6.016,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWwkAAX,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:29:34.122264Z,5.437,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWtTAAS,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:29:43.110371Z,8.355,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWvsAAm,test,first,lodging,sure,False,False,,JC,2026-12-03T22:29:49.718340Z,5.931,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW6aAAY,test,first,lodging,sure,False,False,,JC,2026-12-03T22:29:54.217434Z,4.092,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNwdAAF,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:30:00.359995Z,5.749,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWyMAAT,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:30:22.998045Z,22.066,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWwDAAq,test,first,lodging,sure,False,False,,JC,2026-12-03T22:30:27.420172Z,4.067,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNvKAAj,test,first,lodging,sure,False,False,,JC,2026-12-03T22:30:31.585839Z,3.652,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWvcAAo,test,first,lodging,sure,False,False,,JC,2026-12-03T22:30:35.539709Z,3.622,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN0TAAa,test,first,meals_refreshments,best_guess,False,False,,JC,2026-12-03T22:30:45.713365Z,9.873,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWw0AAa,test,first,services_shipping_fees,best_guess,False,True,,JC,2026-12-03T22:31:30.820581Z,6.273,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWvqAAH,test,first,services_shipping_fees,best_guess,False,True,,JC,2026-12-03T22:31:44.845494Z,17.044,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWw0AAj,test,first,services_shipping_fees,best_guess,False,True,,JC,2026-12-03T22:31:52.020864Z,6.732,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWxEAAE,test,first,services_shipping_fees,best_guess,False,True,,JC,2026-12-03T22:32:00.196532Z,7.588,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWuYAAD,test,first,software_subscriptions,best_guess,False,True,,JC,2026-12-03T22:32:05.187621Z,4.633,v1.3
+pcard_public_202506.csv:AAAJGhAANAANAHbAAU,test,first,lodging,sure,False,False,,JC,2026-12-03T22:32:10.499970Z,4.947,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW2KAAK,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:32:19.746604Z,8.723,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNvQAAK,test,first,registrations_memberships,sure,False,False,,JC,2026-12-03T22:32:34.787995Z,14.54,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN6LAAU,test,first,registrations_memberships,best_guess,False,False,,JC,2026-12-03T22:32:47.084250Z,11.902,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNwkAAR,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:32:54.495339Z,6.878,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW78AAD,test,first,services_shipping_fees,sure,False,False,,JC,2026-12-03T22:33:02.959354Z,7.973,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNwUAAl,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:33:14.123125Z,10.697,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWtzAAX,test,first,utilities_facilities,best_guess,False,False,,JC,2026-12-03T22:38:52.862265Z,338.212,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWtmAAI,test,first,office_general_supplies,sure,False,False,,JC,2026-12-03T22:39:02.653192Z,9.309,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN6zAAK,test,first,office_general_supplies,best_guess,False,False,,JC,2026-12-03T22:39:19.758904Z,16.59,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN5iAAP,test,first,software_subscriptions,sure,False,False,,JC,2026-12-03T22:39:31.173214Z,10.925,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN4SAAQ,test,first,software_subscriptions,sure,False,False,,JC,2026-12-03T22:39:36.530402Z,4.946,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW4KAAc,test,first,equipment_tools,best_guess,False,False,,JC,2026-12-03T22:39:51.615242Z,14.762,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWzzAAK,test,first,equipment_tools,best_guess,False,False,,JC,2026-12-03T22:39:56.439354Z,4.387,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN5gAAS,test,first,utilities_facilities,sure,False,False,,JC,2026-12-03T22:40:03.870720Z,6.995,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWuUAAY,test,first,services_shipping_fees,sure,False,False,,JC,2026-12-03T22:40:10.335937Z,6.044,v1.3
+pcard_public_202506.csv:AAAJGhAANAANAHpAAi,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:40:16.983636Z,6.309,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW6NAAE,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:40:22.389356Z,4.987,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNyUAAi,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:40:26.657999Z,3.884,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNuUAAR,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:40:31.450814Z,4.368,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWvDAAj,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:40:35.833646Z,4.007,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW2EAAo,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:40:40.335553Z,4.072,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN0lAAE,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:40:49.635490Z,8.854,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWshAAB,test,first,equipment_tools,best_guess,False,False,,JC,2026-12-03T22:41:11.658449Z,21.592,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN1JAAW,test,first,lodging,sure,False,False,,JC,2026-12-03T22:41:16.948632Z,4.858,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNw9AAG,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:41:22.150554Z,4.747,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNwtAAi,test,first,lab_research_medical_supplies,sure,False,False,,JC,2026-12-03T22:41:27.654670Z,5.076,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW2iAAL,test,first,ground_transportation,sure,False,False,,JC,2026-12-03T22:41:34.062031Z,6.002,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN5OAAo,test,first,equipment_tools,best_guess,False,False,,JC,2026-12-03T22:42:09.759413Z,35.303,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN1cAAK,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:42:15.397829Z,5.317,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWtdAAQ,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:42:21.365559Z,5.563,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN7bAAa,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:42:26.696641Z,4.994,v1.3
+pcard_public_202506.csv:AAAJGhAANAANAHHAAO,test,first,software_subscriptions,best_guess,False,False,,JC,2026-12-03T22:42:35.163807Z,8.099,v1.3
+pcard_public_202506.csv:AAAJGhAANAANN0xAAX,test,first,meals_refreshments,sure,False,False,,JC,2026-12-03T22:42:43.347696Z,7.523,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW6XAAb,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:42:49.914939Z,6.12,v1.3
+pcard_public_202506.csv:AAAJGhAANAANN1xAAh,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:42:58.345339Z,7.943,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWzGAAD,test,first,lab_research_medical_supplies,sure,False,False,,JC,2026-12-03T22:43:03.161586Z,4.331,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN4uAAk,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:43:09.909760Z,6.42,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNynAAY,test,first,equipment_tools,best_guess,False,False,,JC,2026-12-03T22:43:19.786322Z,9.395,v1.3
+pcard_public_202506.csv:AAAJGhAANAANAFTAAm,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:43:29.874653Z,9.444,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANW0DAAk,test,first,registrations_memberships,best_guess,False,False,,JC,2026-12-03T22:43:36.377725Z,6.068,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWumAAD,test,first,meals_refreshments,sure,False,False,,JC,2026-12-03T22:43:41.486137Z,4.769,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWuvAAK,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:44:03.243622Z,21.291,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN32AAh,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:44:07.599810Z,3.922,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNzPAAD,test,first,airfare_baggage,best_guess,False,True,,JC,2026-12-03T22:44:31.465721Z,23.457,v1.3
+pcard_public_202506.csv:AAAJGhAANAANN1BAAY,test,first,lodging,sure,False,False,,JC,2026-12-03T22:44:38.367568Z,6.54,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWtWAAG,test,first,meals_refreshments,sure,False,False,,JC,2026-12-03T22:44:49.746273Z,10.817,v1.3
+pcard_public_202506.csv:AAAJGhAANAANAFuAAB,test,first,meals_refreshments,sure,False,False,,JC,2026-12-03T22:44:54.918998Z,4.807,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN4lAAk,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:45:07.398935Z,11.983,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNyfAAZ,test,first,software_subscriptions,sure,False,False,,JC,2026-12-03T22:45:13.826570Z,5.907,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWvzAAV,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:45:19.941362Z,5.754,v1.3
+pcard_public_202506.csv:AAAJGhAANAANAFAAAS,test,first,airfare_baggage,best_guess,False,False,,JC,2026-12-03T22:45:42.965730Z,22.597,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWwqAAg,test,first,registrations_memberships,best_guess,False,False,,JC,2026-12-03T22:45:50.661057Z,7.305,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW3SAAH,test,first,other_unclear,best_guess,False,False,,JC,2026-12-03T22:46:01.675931Z,10.367,v1.3
+pcard_public_202506.csv:AAAJGhAANAANAGVAAL,test,first,lab_research_medical_supplies,sure,False,False,,JC,2026-12-03T22:46:07.821905Z,5.646,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWzZAAe,test,first,meals_refreshments,sure,False,False,,JC,2026-12-03T22:46:12.182215Z,4.044,v1.3
+pcard_public_202506.csv:AAAJGhAANAANAG5AAi,test,first,software_subscriptions,best_guess,False,False,,JC,2026-12-03T22:46:32.897808Z,20.372,v1.3
+pcard_public_202506.csv:AAAJGhAANAANAGOAAh,test,first,lodging,sure,False,False,,JC,2026-12-03T22:46:37.926512Z,4.56,v1.3
+pcard_public_202506.csv:AAAJGhAANAANN2vAAD,test,first,registrations_memberships,best_guess,False,False,,JC,2026-12-03T22:46:44.194374Z,5.684,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWx8AAN,test,first,lab_research_medical_supplies,sure,False,False,,JC,2026-12-03T22:46:53.190468Z,8.481,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWsRAAa,test,first,office_general_supplies,sure,False,False,,JC,2026-12-03T22:46:58.993752Z,5.17,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW0OAAJ,test,first,parking_tolls,sure,False,False,,JC,2026-12-03T22:47:14.497774Z,14.835,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNzUAAI,test,first,meals_refreshments,sure,False,False,,JC,2026-12-03T22:47:22.766944Z,7.769,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNzzAAS,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:47:28.784600Z,5.338,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWuvAAJ,test,first,meals_refreshments,sure,False,False,,JC,2026-12-03T22:47:36.281738Z,6.789,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNxPAAW,test,first,utilities_facilities,best_guess,False,False,,JC,2026-12-03T22:47:41.448099Z,4.779,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWvjAAU,test,first,clothing_ppe,sure,False,False,,JC,2026-12-03T22:47:47.989898Z,6.127,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW2jAAM,test,first,other_unclear,best_guess,False,False,,JC,2026-12-03T22:48:01.820409Z,13.339,v1.3
+pcard_public_202506.csv:AAAJGhAANAANN2PAAE,test,first,equipment_tools,best_guess,False,False,,JC,2026-12-03T22:48:27.167898Z,24.844,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN1IAAd,test,first,lodging,sure,False,False,,JC,2026-12-03T22:48:31.676359Z,4.036,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWvsAAH,test,first,registrations_memberships,best_guess,False,False,,JC,2026-12-03T22:48:39.284174Z,7.23,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN1BAAN,test,first,lodging,sure,False,False,,JC,2026-12-03T22:48:44.158455Z,4.464,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWw6AAI,test,first,airfare_baggage,sure,False,False,,JC,2026-12-03T22:48:48.125314Z,3.653,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN4eAAc,test,first,airfare_baggage,sure,False,False,,JC,2026-12-03T22:48:52.224095Z,3.794,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN2cAAW,test,first,airfare_baggage,sure,False,False,,JC,2026-12-03T22:48:55.631751Z,3.114,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWyfAAH,test,first,clothing_ppe,sure,False,False,,JC,2026-12-03T22:49:02.037172Z,5.974,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWyUAAa,test,first,clothing_ppe,sure,False,False,,JC,2026-12-03T22:49:06.698393Z,4.295,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW5qAAC,test,first,equipment_tools,best_guess,False,False,,JC,2026-12-03T22:49:16.791470Z,9.784,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWtoAAe,test,first,equipment_tools,best_guess,False,False,,JC,2026-12-03T22:49:27.869954Z,10.393,v1.3
+pcard_public_202506.csv:AAAJGhAANAANAGHAAg,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:49:39.704582Z,11.101,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW29AAl,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:49:55.204657Z,15.136,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN4ZAAe,test,first,clothing_ppe,sure,False,False,,JC,2026-12-03T22:50:01.686714Z,6.065,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWw/AAN,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:50:10.208681Z,8.008,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW0BAAe,test,first,lodging,sure,False,False,,JC,2026-12-03T22:50:16.579799Z,5.995,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN6oAAl,test,first,lodging,sure,False,False,,JC,2026-12-03T22:50:20.798972Z,3.795,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW5XAAf,test,first,other_unclear,best_guess,False,False,,JC,2026-12-03T22:50:29.019076Z,7.839,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWzmAAE,test,first,lab_research_medical_supplies,best_guess,False,False,,JC,2026-12-03T22:50:40.076377Z,10.559,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN6rAAf,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:50:47.584272Z,7.171,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW0bAAF,test,first,office_general_supplies,sure,False,False,,JC,2026-12-03T22:50:52.780785Z,4.881,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW1QAAn,test,first,utilities_facilities,sure,False,False,,JC,2026-12-03T22:50:57.935971Z,4.781,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN3SAAQ,test,first,utilities_facilities,sure,False,False,,JC,2026-12-03T22:51:03.027734Z,4.666,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNwtAAc,test,first,services_shipping_fees,sure,False,False,,JC,2026-12-03T22:51:10.868841Z,7.449,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWyUAAQ,test,first,meals_refreshments,sure,False,False,,JC,2026-12-03T22:51:18.178862Z,6.95,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWtdAAg,test,first,meals_refreshments,sure,False,False,,JC,2026-12-03T22:51:29.280871Z,10.655,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN4uAAi,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:51:38.816727Z,9.065,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNu0AAM,test,first,equipment_tools,sure,False,False,,JC,2026-12-03T22:51:44.387851Z,5.25,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN0cAAm,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:51:55.400210Z,10.677,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWx0AAF,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:52:05.795672Z,9.906,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWyMAAh,test,first,lodging,sure,False,False,,JC,2026-12-03T22:52:11.382387Z,5.174,v1.3
+pcard_public_202506.csv:AAAJGhAANAANN2fAAQ,test,first,meals_refreshments,sure,False,False,,JC,2026-12-03T22:52:26.538619Z,14.801,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWxsAAR,test,first,meals_refreshments,sure,False,False,,JC,2026-12-03T22:53:32.079840Z,65.015,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW2AAAQ,test,first,registrations_memberships,best_guess,False,False,,JC,2026-12-03T22:54:13.138871Z,40.588,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWw3AAD,test,first,airfare_baggage,sure,False,False,,JC,2026-12-03T22:54:17.801246Z,4.269,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWzRAAj,test,first,airfare_baggage,sure,False,False,,JC,2026-12-03T22:54:36.316615Z,17.082,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWzjAAm,test,first,other_unclear,best_guess,False,False,,JC,2026-12-03T22:55:03.437751Z,26.651,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW46AAG,test,first,other_unclear,best_guess,False,False,,JC,2026-12-03T22:55:17.281820Z,13.313,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWuDAAl,test,first,services_shipping_fees,sure,False,False,,JC,2026-12-03T22:55:37.956920Z,20.254,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWz2AAT,test,first,lodging,sure,False,False,,JC,2026-12-03T22:55:43.190538Z,4.759,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWt0AAX,test,first,software_subscriptions,sure,False,False,,JC,2026-12-03T22:55:51.158910Z,7.622,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW6XAAL,test,first,meals_refreshments,sure,False,False,,JC,2026-12-03T22:55:57.377203Z,5.862,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWvQAAG,test,first,meals_refreshments,sure,False,False,,JC,2026-12-03T22:56:05.930769Z,8.067,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWwBAAd,test,first,office_general_supplies,best_guess,False,False,,JC,2026-12-03T22:56:11.988266Z,5.568,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN4JAAm,test,first,other_unclear,best_guess,False,False,,JC,2026-12-03T22:57:59.042503Z,11.473,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNuOAAO,test,first,other_unclear,best_guess,False,False,,JC,2026-12-03T22:58:15.045489Z,9.086,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNyEAAc,test,first,lodging,sure,False,False,,JC,2026-12-03T22:58:22.161668Z,6.565,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWu2AAP,test,first,other_unclear,best_guess,False,False,,JC,2026-12-03T22:58:32.849123Z,10.079,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNzjAAH,test,first,other_unclear,best_guess,False,False,,JC,2026-12-03T22:58:37.487426Z,4.251,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNwdAAK,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:58:43.649268Z,5.704,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWwtAAD,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:58:48.515565Z,4.517,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW5KAAF,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:58:52.910492Z,3.952,v1.3
+pcard_public_202506.csv:AAAJGhAANAANN2hAAZ,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:58:56.957653Z,3.745,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWwBAAi,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:59:05.572321Z,8.308,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWtoAAZ,test,first,services_shipping_fees,sure,False,False,,JC,2026-12-03T22:59:13.156765Z,7.126,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWuGAAd,test,first,services_shipping_fees,best_guess,False,False,,JC,2026-12-03T22:59:18.202342Z,4.605,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNyaAAA,test,first,registrations_memberships,best_guess,False,False,changed in review 2026-12-03 (j: professional society),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWujAAM,test,first,services_shipping_fees,sure,False,False,changed in review 2026-12-03 (r25),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202506.csv:AAAJGhAANAANN0HAAG,test,first,services_shipping_fees,sure,False,False,changed in review 2026-12-03 (r25),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202506.csv:AAAJGhAANAANAG/AAS,test,first,office_general_supplies,cant_tell,False,False,changed in review 2026-12-03 (r3),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWv8AAH,test,first,office_general_supplies,cant_tell,False,False,changed in review 2026-12-03 (r3),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWsqAAM,test,first,office_general_supplies,cant_tell,False,False,changed in review 2026-12-03 (r3),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW2KAAR,test,first,office_general_supplies,sure,False,False,changed in review 2026-12-03 (codebook: craft materials),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW5qAAc,test,first,lab_research_medical_supplies,sure,False,False,changed in review 2026-12-03 (j: weigh boats are lab consumables),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWuMAAT,test,first,utilities_facilities,best_guess,False,False,changed in review 2026-12-03 (codebook: construction materials),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202506.csv:AAAJGhAANAANN0yAAF,test,first,office_general_supplies,best_guess,False,False,changed in review 2026-12-03 (j: cleaning solution and dot stickers),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNz/AAI,test,first,office_general_supplies,best_guess,False,False,changed in review 2026-12-03 (r19 book),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNy/AAT,test,first,office_general_supplies,best_guess,False,False,changed in review 2026-12-03 (r19 book),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWsiAAF,test,first,office_general_supplies,sure,False,False,changed in review 2026-12-03 (r19 book),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN2JAAC,test,first,lab_research_medical_supplies,best_guess,False,False,changed in review 2026-12-03 (j: medical supply),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN0xAAN,test,first,office_general_supplies,sure,False,False,changed in review 2026-12-03 (codebook: craft materials),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW4tAAC,test,first,office_general_supplies,cant_tell,False,False,changed in review 2026-12-03 (r3),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNuKAAH,test,first,office_general_supplies,cant_tell,False,False,changed in review 2026-12-03 (r3),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWwBAAm,test,first,office_general_supplies,cant_tell,False,False,changed in review 2026-12-03 (r3),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN70AAd,test,first,office_general_supplies,cant_tell,False,False,changed in review 2026-12-03 (r3),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNw4AAP,test,first,lab_research_medical_supplies,best_guess,False,False,changed in review 2026-12-03 (r4),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWxsAAe,test,first,clothing_ppe,best_guess,False,False,changed in review 2026-12-03 (j: uniforms MCC),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWxvAAB,test,first,registrations_memberships,best_guess,False,False,changed in review 2026-12-03 (j: professional society),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN4EAAK,test,first,office_general_supplies,best_guess,False,False,changed in review 2026-12-03 (r11 bags),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN34AAL,test,first,software_subscriptions,sure,False,False,changed in review 2026-12-03 (j: Canva is software),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202506.csv:AAAJGhAANAANN3hAAX,test,first,ground_transportation,best_guess,False,False,changed in review 2026-12-03 (codebook: fuel),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWymAAR,test,first,registrations_memberships,best_guess,False,False,changed in review 2026-12-03 (j: college payment),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWxXAAa,test,first,utilities_facilities,sure,False,False,changed in review 2026-12-03 (codebook: phone service),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202506.csv:AAAJGhAANAANAHXAAG,test,first,meals_refreshments,best_guess,False,False,changed in review 2026-12-03 (r2),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWvWAAj,test,first,utilities_facilities,best_guess,False,False,changed in review 2026-12-03 (j: propane for heating),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW2NAAM,test,first,software_subscriptions,sure,False,False,changed in review 2026-12-03 (codebook: newspaper subscription),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW0eAAT,test,first,services_shipping_fees,best_guess,False,False,changed in review 2026-12-03 (r26),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWsdAAA,test,first,registrations_memberships,best_guess,False,False,changed in review 2026-12-03 (j: college payment),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN4CAAS,test,first,registrations_memberships,best_guess,False,False,changed in review 2026-12-03 (j: professional society),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWtTAAS,test,first,utilities_facilities,sure,False,False,changed in review 2026-12-03 (codebook: flooring),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNwdAAF,test,first,office_general_supplies,best_guess,False,False,changed in review 2026-12-03 (codebook: craft store),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWyMAAT,test,first,office_general_supplies,best_guess,False,False,changed in review 2026-12-03 (codebook: craft store),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWw0AAa,test,first,ground_transportation,best_guess,False,True,changed in review 2026-12-03 (j: ATVO is a Venice bus company),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWvqAAH,test,first,ground_transportation,best_guess,False,True,changed in review 2026-12-03 (j: ATVO bus),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWw0AAj,test,first,ground_transportation,best_guess,False,True,changed in review 2026-12-03 (j: ATVO bus),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWxEAAE,test,first,ground_transportation,best_guess,False,True,changed in review 2026-12-03 (j: ATVO bus),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWuYAAD,test,first,ground_transportation,best_guess,False,True,changed in review 2026-12-03 (j: ATVO bus),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW2KAAK,test,first,office_general_supplies,best_guess,False,False,changed in review 2026-12-03 (codebook: labels),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNwUAAl,test,first,utilities_facilities,sure,False,False,changed in review 2026-12-03 (codebook: contractors),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWtzAAX,test,first,registrations_memberships,best_guess,False,False,changed in review 2026-12-03 (j: National Forage Testing Association),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWtmAAI,test,first,services_shipping_fees,sure,False,False,changed in review 2026-12-03 (r23 printed signs),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN6zAAK,test,first,services_shipping_fees,best_guess,False,False,changed in review 2026-12-03 (j: shredding service),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW4KAAc,test,first,office_general_supplies,best_guess,False,False,changed in review 2026-12-03 (codebook: craft/fabric),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWzzAAK,test,first,office_general_supplies,best_guess,False,False,changed in review 2026-12-03 (codebook: craft/fabric),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNwtAAi,test,first,lab_research_medical_supplies,best_guess,False,False,changed in review 2026-12-03 (r4),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWzGAAD,test,first,lab_research_medical_supplies,best_guess,False,False,changed in review 2026-12-03 (r4),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN4uAAk,test,first,other_unclear,best_guess,False,False,changed in review 2026-12-03 (r16 admission),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202506.csv:AAAJGhAANAANAFTAAm,test,first,registrations_memberships,best_guess,False,False,changed in review 2026-12-03 (j: professional society),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWumAAD,test,first,meals_refreshments,best_guess,False,False,changed in review 2026-12-03 (r2),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWuvAAK,test,first,registrations_memberships,best_guess,False,False,changed in review 2026-12-03 (j: certification fee),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNzPAAD,test,first,registrations_memberships,best_guess,False,True,changed in review 2026-12-03 (j: travel industry association),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN4lAAk,test,first,registrations_memberships,best_guess,False,False,changed in review 2026-12-03 (j: ASCE),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNyfAAZ,test,first,other_unclear,best_guess,False,False,changed in review 2026-12-03 (codebook: costumes),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWwqAAg,test,first,services_shipping_fees,best_guess,False,False,changed in review 2026-12-03 (j: job posting),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202506.csv:AAAJGhAANAANAGVAAL,test,first,lab_research_medical_supplies,best_guess,False,False,changed in review 2026-12-03 (r4 generic),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWvjAAU,test,first,other_unclear,best_guess,False,False,changed in review 2026-12-03 (codebook: awards),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW2jAAM,test,first,software_subscriptions,best_guess,False,False,changed in review 2026-12-03 (j: SciQuest procurement software),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202506.csv:AAAJGhAANAANN2PAAE,test,first,services_shipping_fees,best_guess,False,False,changed in review 2026-12-03 (j: alarm monitoring),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW5qAAC,test,first,office_general_supplies,best_guess,False,False,changed in review 2026-12-03 (codebook: craft/bookbinding),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWw/AAN,test,first,utilities_facilities,best_guess,False,False,changed in review 2026-12-03 (codebook: paint),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW5XAAf,test,first,registrations_memberships,best_guess,False,False,changed in review 2026-12-03 (j: awards entry fee),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWzmAAE,test,first,registrations_memberships,best_guess,False,False,changed in review 2026-12-03 (j: association),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN3SAAQ,test,first,meals_refreshments,best_guess,False,False,changed in review 2026-12-03 (r18 bottled water),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNwtAAc,test,first,other_unclear,best_guess,False,False,changed in review 2026-12-03 (r16 spectator tickets),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN0cAAm,test,first,other_unclear,best_guess,False,False,changed in review 2026-12-03 (r16 performance tickets),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWx0AAF,test,first,registrations_memberships,best_guess,False,False,changed in review 2026-12-03 (codebook: training),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW2AAAQ,test,first,other_unclear,best_guess,False,False,changed in review 2026-12-03 (r16 spectator tickets),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWzRAAj,test,first,utilities_facilities,best_guess,False,False,"changed in review 2026-12-03 (j: HVAC supplier, not an airline)",JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWzjAAm,test,first,registrations_memberships,best_guess,False,False,changed in review 2026-12-03 (j: certificate application fee),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW46AAG,test,first,registrations_memberships,best_guess,False,False,changed in review 2026-12-03 (j: college payment),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW6XAAL,test,first,meals_refreshments,best_guess,False,False,changed in review 2026-12-03 (r2),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWvQAAG,test,first,meals_refreshments,best_guess,False,False,changed in review 2026-12-03 (r2),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWwBAAd,test,first,meals_refreshments,best_guess,False,False,changed in review 2026-12-03 (r2),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANN4JAAm,test,first,meals_refreshments,best_guess,False,False,changed in review 2026-12-03 (r2),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNuOAAO,test,first,meals_refreshments,best_guess,False,False,changed in review 2026-12-03 (r2),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNyEAAc,test,first,meals_refreshments,sure,False,False,changed in review 2026-12-03 (j: item says catering),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWu2AAP,test,first,office_general_supplies,cant_tell,False,False,changed in review 2026-12-03 (r3),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNzjAAH,test,first,office_general_supplies,cant_tell,False,False,changed in review 2026-12-03 (r3),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202506.csv:AAAJGhAANAANNwdAAK,test,first,office_general_supplies,cant_tell,False,False,changed in review 2026-12-03 (r3),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWwtAAD,test,first,lab_research_medical_supplies,best_guess,False,False,changed in review 2026-12-03 (j: veterinary pharmacy),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANW5KAAF,test,first,meals_refreshments,best_guess,False,False,changed in review 2026-12-03 (r2),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202506.csv:AAAJGhAANAANN2hAAZ,test,first,meals_refreshments,best_guess,False,False,changed in review 2026-12-03 (r2),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_20250612180600.csv:AAAJGhAANAANWwBAAi,test,first,registrations_memberships,sure,False,False,changed in review 2026-12-03 (j: item says annual meeting),JC,2026-12-03T23:02:10.504363Z,,v1.3
+pcard_public_202505.csv:AAAJGhAANAANWtoAAZ,test,first,registrations_memberships,best_guess,False,False,changed in review 2026-12-03 (codebook: training),JC,2026-12-03T23:02:10.504363Z,,v1.3
