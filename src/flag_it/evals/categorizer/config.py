@@ -33,6 +33,23 @@ class Relabel(_Frozen):
     seed: int
 
 
+class ModelPrices(_Frozen):
+    input: float
+    output: float
+    cache_read: float
+    cache_write: float
+
+
+class LlmSettings(_Frozen):
+    default_model: str
+    models: dict[str, ModelPrices]
+    effort: Literal["low", "medium", "high", "xhigh", "max"]
+    max_tokens: int
+    est_output_tokens: int
+    train_seed: int
+    confidence_scores: dict[Literal["sure", "best_guess", "cant_tell"], float]
+
+
 class EvalConfig(_Frozen):
     data_path: Path
     first_date: date
@@ -45,6 +62,7 @@ class EvalConfig(_Frozen):
     sets: dict[str, SetPlan]
     relabel: Relabel
     coverage_thresholds: list[float]
+    llm: LlmSettings
 
 
 def load_config(path: Path = CONFIG_PATH) -> EvalConfig:

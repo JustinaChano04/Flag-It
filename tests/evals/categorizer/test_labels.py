@@ -21,10 +21,11 @@ def test_parse_takes_the_newest_annotation_and_skips_cancelled():
     parsed = parse_export(EXPORT)
     assert len(parsed) == 1
     p = parsed[0]
-    assert (p.row_key, p.category, p.confidence, p.misfit, p.note, p.seconds) == (
+    assert (p.row_key, p.category, p.confidence, p.misfit, p.used_history, p.note, p.seconds) == (
         "f.csv:A",
         "services_shipping_fees",
         "best_guess",
+        True,
         True,
         "advertising",
         12.0,

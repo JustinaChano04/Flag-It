@@ -11,7 +11,8 @@ The design is in `docs/decisions.md` (2026-11-29). What counts as a correct labe
 | `labelstudio.xml` | The labeling layout. Generated: `python -m flag_it.evals.categorizer.sample --layout`. |
 | `samples/<set>.csv` | The rows drawn for each set: keys, sampling group, seen/new. Never redrawn. |
 | `labels/labels.csv` | Every label, append-only. Keys and label fields only: no row content. |
-| `reports/` | Score reports. |
+| `reports/` | Score reports and trust-bar reports. |
+| `llm_labels/llm_labels.csv` | LLM labels, append-only: keys, label fields, model, prompt and codebook version, tokens. |
 
 Row content (merchant, item, history) is rebuilt from the OSU file in `data/`, which is not committed.
 Label Studio task and export files go to `exports/`, which is not committed either.
@@ -32,6 +33,28 @@ then `dev2` (100 more dev rows), then `test` (400 rows plus 40 targeted extras).
 > through its API (an annotation posted by script, then exported). How the layout renders was not checked:
 > that the row text keeps its line breaks and the history table shows as a table. If it doesn't, add
 > `inline="true"` to the `HyperText` tag in `labelstudio.py` and regenerate the layout.
+
+## The LLM labeler
+
+Code in `src/flag_it/evals/categorizer/llm/`; design in `docs/decisions.md` (2026-11-30). Every command
+prints the request count and a rough cost and sends nothing unless you add `--yes`. Models: `--model`
+`claude-opus-5-5` (default), `claude-sonnet-5-5` or `claude-haiku-5-5`. Needs `ANTHROPIC_API_KEY`.
+
+1. **Test the codebook:** `python -m flag_it.evals.categorizer.llm worksheet` labels the codebook worksheet
+   rows (`exports/codebook-worksheet-marked.md`) and writes `exports/llm/worksheet-<model>.md`: agreement
+   with your marks, by card, and each disagreement with the LLM's reason. Answers are cached, so a rerun
+   only re-renders the report. `--batch` halves the price but can take up to an hour.
+2. **Label dev to compare models:** `python -m flag_it.evals.categorizer.llm predict pilot dev2 --model <m>`
+   (a Message Batch). Then `... llm trust pilot dev2 --model <m>` writes the trust-bar report to `reports/`,
+   and `python -m flag_it.evals.categorizer.score pilot dev2 --llm-model <m>` the usual score report.
+   `predict` refuses test sets without `--test`.
+3. **Label training rows** (only with a model that passed): `python -m flag_it.evals.categorizer.llm train
+   --n 5000`, then `--n 10000` and `--n 20000`: each run labels only rows not yet labeled under this model,
+   prompt and codebook version. If a run stops while waiting for its batch, rerun with
+   `--resume-batch <id>` (printed when the batch is created) to collect it without paying again.
+
+The LLM's reasons can quote row text, so they go to `exports/llm/reasons.jsonl`, which is not committed.
+Changing the instructions or the row rendering means bumping `PROMPT_VERSION` in `llm/prompt.py`.
 
 ## When a codebook ruling changes
 

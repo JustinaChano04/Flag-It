@@ -38,6 +38,7 @@ def scored_frame(
     frame = samples[samples["row_key"].isin(firsts)].copy()
     frame["true"] = [firsts[k].category for k in frame["row_key"]]
     frame["confidence_label"] = [firsts[k].confidence for k in frame["row_key"]]
+    frame["used_history"] = [firsts[k].used_history for k in frame["row_key"]]
     frame["pred"] = predictions.loc[frame["row_key"], "category"].to_numpy()
     frame["pred_conf"] = predictions.loc[frame["row_key"], "confidence"].astype(float).to_numpy()
     frame["correct"] = frame["true"] == frame["pred"]
@@ -114,6 +115,7 @@ def coverage_curve(frame: pd.DataFrame, thresholds: list[float]) -> list[dict]:
 _SLICE_NAMES = {
     "seen": {True: "seen", False: "new"},
     "informative": {True: "text", False: "generic"},
+    "used_history": {True: "label needed history", False: "label from the row alone"},
 }
 
 
@@ -150,7 +152,7 @@ def render_markdown(model_version, set_names, frame, labels, rules, thresholds) 
         "| Slice | Accuracy | n |",
         "|---|---|---|",
     ]
-    for column in ("seen", "informative"):
+    for column in ("seen", "informative", "used_history"):
         for name, (a, k) in slice_accuracy(frame, column).items():
             lines.append(f"| {name} | {_pct(a)} | {k} |")
     if len(extras):
@@ -209,6 +211,8 @@ def main(argv: list[str] | None = None) -> None:
 
     parser = argparse.ArgumentParser(prog="python -m flag_it.evals.categorizer.score")
     parser.add_argument("sets", nargs="+", help="sample sets to score together, such as pilot dev2")
+    parser.add_argument("--llm-model", help="score this model's LLM labels instead of the lookup")
+    parser.add_argument("--prompt-version", help="LLM prompt version (default: the current one)")
     args = parser.parse_args(argv)
     config, rules = load_config(), load_rules()
     lookup = load_lookup(rules)
@@ -216,7 +220,22 @@ def main(argv: list[str] | None = None) -> None:
     samples = pd.concat(
         pd.read_csv(Path("evals/categorizer/samples") / f"{s}.csv") for s in args.sets
     )
-    predictor = LookupPredictor(lookup.version)
+    if args.llm_model:
+        # imported here: trust.py imports this module
+        from flag_it.evals.categorizer.labels import codebook_version
+        from flag_it.evals.categorizer.llm.prompt import PROMPT_VERSION
+        from flag_it.evals.categorizer.llm.store import latest, read_llm_labels
+        from flag_it.evals.categorizer.llm.trust import LlmPredictor
+
+        prompt = args.prompt_version or PROMPT_VERSION
+        book = codebook_version()
+        predictor = LlmPredictor(
+            f"{args.llm_model}-{prompt}-{book}",
+            latest(read_llm_labels(), args.llm_model, prompt, book),
+            config.llm.confidence_scores,
+        )
+    else:
+        predictor = LookupPredictor(lookup.version)
     labels = read_labels()
     frame = scored_frame(
         labels, samples, rows, predictor.predict(rows[rows["row_key"].isin(samples["row_key"])])

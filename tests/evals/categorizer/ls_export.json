@@ -16,6 +16,7 @@
           {"from_name": "category", "to_name": "row", "type": "choices", "value": {"choices": ["services_shipping_fees: Services, shipping & fees"]}},
           {"from_name": "confidence", "to_name": "row", "type": "choices", "value": {"choices": ["best_guess"]}},
           {"from_name": "misfit", "to_name": "row", "type": "choices", "value": {"choices": ["misfit"]}},
+          {"from_name": "used_history", "to_name": "row", "type": "choices", "value": {"choices": ["used_history"]}},
           {"from_name": "note", "to_name": "row", "type": "textarea", "value": {"text": ["advertising"]}}
         ]
       }

@@ -133,3 +133,12 @@ def test_report_has_the_headline_sections(rules):
     ):
         assert heading in text
     assert "lookup-abc" in text
+
+
+def test_slices_split_labels_that_needed_history():
+    frame = _frame()
+    assert not frame["used_history"].any()  # the default: labeled from the row alone
+    frame.loc[frame["row_key"] == "r901", "used_history"] = True
+    got = slice_accuracy(frame, "used_history")
+    assert set(got) == {"label needed history", "label from the row alone"}
+    assert got["label needed history"] == (0.0, 1)

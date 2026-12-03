@@ -86,7 +86,17 @@ These are not the test sets in the [Synthetic data plan](#synthetic-data-plan). 
 
 Human labels for the spend category live in `evals/categorizer/`: a sample of dev and test rows, labeled blind
 in Label Studio against `evals/categorizer/codebook.md`. The labels file holds row keys (`SOURCE_FILE:ROWID`)
-and label fields only. The workflow is in `evals/categorizer/README.md`.
+and label fields only. LLM labels, used for training and to score the LLM as a categorizer, are in
+`evals/categorizer/llm_labels/` (keys, label fields, model, prompt and codebook version). The workflow is in
+`evals/categorizer/README.md`.
+
+## Versioning the data
+
+`data/` is versioned with DVC, not committed. Two pointer files are in git: `data/osu.dvc` (the consolidated CSV the evals read) and `data/raw.dvc` (the monthly source files). Each commit therefore pins the exact data its samples and labels were drawn from. The copy lives in the laptop MinIO, bucket `flag-it-dvc`; its credentials are in `.dvc/config.local`, which is not committed.
+
+- Get the data on a new machine: start MinIO, create `.dvc/config.local` with the access key and secret, then `dvc pull`.
+- After the data changes: `dvc add data/osu data/raw`, `dvc push`, commit the `.dvc` files.
+- Run `dvc status` before `dvc pull` or `dvc checkout`: they overwrite local edits to tracked files.
 
 ## Open questions
 

@@ -36,12 +36,15 @@ def label_config(rules: RuleSet) -> str:
   <Choices name="misfit" toName="row" choice="multiple">
     <Choice value="misfit"/>
   </Choices>
+  <Choices name="used_history" toName="row" choice="multiple">
+    <Choice value="used_history"/>
+  </Choices>
   <TextArea name="note" toName="row" rows="2" maxSubmissions="1"/>
 </View>
 """
 
 
-def _row_text(row) -> str:
+def row_text(row) -> str:
     return (
         f"Merchant: {row.MERCHANT}\nMCC: {row.MCC_DESCRIPTION}\nItem: {row.ITEM_DESCR}\n"
         f"Amount: ${float(row.AMOUNT):,.2f}\nDate: {row.transaction_date.isoformat()}"
@@ -73,7 +76,7 @@ def to_tasks(
                 "row_key": row.row_key,
                 "set_name": set_name,
                 "label_pass": label_pass,
-                "row_text": _row_text(row),
+                "row_text": row_text(row),
                 "history_html": _history_html(history.get(row.row_key, [])),
             }
         }
@@ -89,6 +92,7 @@ class ParsedAnnotation:
     category: str
     confidence: str
     misfit: bool
+    used_history: bool
     note: str
     labeled_at: datetime
     seconds: float | None
@@ -111,6 +115,7 @@ def parse_export(tasks: list[dict]) -> list[ParsedAnnotation]:
                 category=fields["category"]["choices"][0].split(":", 1)[0].strip(),
                 confidence=fields["confidence"]["choices"][0],
                 misfit="misfit" in fields.get("misfit", {}).get("choices", []),
+                used_history="used_history" in fields.get("used_history", {}).get("choices", []),
                 note=" ".join(fields.get("note", {}).get("text", [])).strip(),
                 labeled_at=datetime.fromisoformat(
                     (newest.get("updated_at") or newest["created_at"]).replace("Z", "+00:00")

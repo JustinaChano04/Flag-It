@@ -8,6 +8,39 @@ How to add an entry:
 - Keep each entry to a few lines.
 - If a later decision changes an earlier one, say so in both entries.
 
+## 2026-12-01: DVC for the OSU data, tracked as two pointers on the laptop MinIO
+
+- **Decided:**
+  - **Scope:** DVC tracks `data/` only: `data/osu.dvc` (the consolidated CSV the evals read) and `data/raw.dvc` (the monthly source files). Labels, codebook, samples and code stay in git.
+  - **Remote:** the laptop MinIO, bucket `flag-it-dvc`. Credentials live in `.dvc/config.local` (gitignored).
+  - **Pinning:** the git commit is the pin. The `.dvc` files are committed beside `labels.csv`, so no new label or report fields.
+  - **Later:** pipelines, `dvc exp` and metrics are revisited at plan 33, when training and the learning curve give them a job. Model artifacts stay with the MinIO versioned artifacts and CI gate design; whether DVC also manages models is a plan 33 question.
+- **Why:** the samples and labels depend on exact row IDs in a 221 MB file that only exists on one machine, and nothing recorded which version was used. It also teaches DVC on real data, on infrastructure already in the stack.
+- **Rejected:**
+  - Tracking `labels.csv` and the samples in DVC: they are small and meant to be diffed in git.
+  - A cloud remote: an account and credentials for no gain at this size.
+  - Pipelines now: scoring takes seconds and sampling has a manual labeling step in the middle.
+  - A `data_version` column on labels, or a check that fails on mismatch: the commit already pins the data.
+
+## 2026-11-30: LLM labeler: stored labels keyed by model, prompt and codebook version; three models compared on dev
+
+- **Decided:**
+  - **Code** is in `src/flag_it/evals/categorizer/llm/`, run as `python -m flag_it.evals.categorizer.llm`. Nothing calls the API without `--yes`; without it each command prints the request count and a rough cost.
+  - **Requests:** the system prompt is short instructions plus the whole codebook, cached (1-hour TTL). The row is rendered exactly as Label Studio shows it, history as a Markdown table. Answers use structured outputs: category (enum of the 16 ids), confidence, misfit, one-sentence reason. Effort `low`. Training and dev runs use the Message Batches API (half price); the worksheet check runs one request at a time by default.
+  - **Models:** `claude-opus-5-5` (default), `claude-sonnet-5-5` and `claude-haiku-5-5` are configured with prices in `config.yaml`. All three are scored on dev against the trust bar, and the cheapest one that passes labels the training rows.
+  - **Storage:** `evals/categorizer/llm_labels/llm_labels.csv`, committed and append-only, keyed by row key + model + prompt version + codebook version, with token counts. A run skips rows already labeled under the same key; a new prompt or codebook version labels them again. The LLM's reason can quote row text, so it goes to `exports/llm/reasons.jsonl`, which is not committed.
+  - **Worksheet check (job 1):** worksheet rows are keyed by card and number, because 22 of the 200 have no `ROWID`. Answers and the report stay in `exports/llm/`.
+  - **Training rows:** every keyed training row in one fixed random order (`train_seed`), so the first 5,000 sit inside the first 10,000. Rows without a `ROWID` are not labeled.
+  - **Trust bar:** agreement on the human labels that are not `cant_tell`, against self-agreement minus 0.05, plus the LLM not claiming `sure` on at least half of the human `cant_tell` rows.
+  - **No refusal fallbacks:** a fallback model would label under a different model than the key records, and the Batches API rejects them. A refused row stays unlabeled and is reported.
+  - **Confidence as a number** for scoring: sure 0.9, best_guess 0.6, cant_tell 0.3 (`config.yaml`).
+  - The merchant-memory baseline moves from plan 32 to plan 33.
+- **Why:** The label key makes every training label traceable to the prompt and codebook that produced it, so a codebook ruling shows exactly which labels went stale. Comparing models on dev turns the model choice into a measurement. The spend gate keeps an accidental run from costing money.
+- **Rejected:**
+  - Free-text answers parsed with regexes: structured outputs guarantee a valid category.
+  - Storing the reason in the committed file: it can carry row text, which stays out of the repo.
+  - One label file per model: one file with a model column is simpler to compare.
+
 ## 2026-11-29: Categorizer evaluation: a human-labeled test set, LLM labels for training, LightGBM first
 
 - **Decided:**
@@ -16,7 +49,7 @@ How to add an entry:
   - **Output:** the categorizer always gives one category and a confidence (`CategoryResult` already has both). How routing should use a low confidence is **open**: nothing reads the category's confidence today, so a wrong low-confidence category still decides which rules run. Settle it with the coverage-accuracy curve this work produces.
   - **Split by date:** train 2023-07-01 to 2024-12-31, dev 2025-01-01 to 2025-03-31, test 2025-04-01 to 2025-06-30, by transaction date. Rows dated before July 2023 are dropped. Features use only data dated before the row, and the merchant memory is built from the training period only. April to June 2024 is a later second test window.
   - **Seen merchant:** a test row is `seen` if intake's `merchant_norm` appears in training (91% of test rows), otherwise `new`. The flag is computed once and stored with the sample.
-  - **Labels:** one category, a confidence (`sure`, `best_guess`, `cant_tell`), a misfit flag, and a note. The pipeline adds the labeler, time, seconds spent and the codebook version. `cant_tell` rows are not scored for accuracy; the check there is that the model's confidence was low.
+  - **Labels:** one category, a confidence (`sure`, `best_guess`, `cant_tell`), a misfit flag, a used-history flag (2026-12-01: the label needed the cardholder's last 10 purchases; scored as before, reported as its own slice so the lookup isn't judged on information it never had; rejected: marking those rows `cant_tell`, which would drop them from scoring and hide what history features are worth in plan 33), and a note. The pipeline adds the labeler, time, seconds spent and the codebook version. `cant_tell` rows are not scored for accuracy; the check there is that the model's confidence was low.
   - **Labeling is blind:** the labeler sees the raw row and the cardholder's last 10 purchases, and may look a merchant up online (noted when it decided the label). The labeler never sees the lookup's category or any model's guess.
   - **Codebook:** `evals/categorizer/codebook.md`, versioned. A ruling change bumps the version, and a script lists earlier labels it could affect (same `merchant_norm` or MCC) for re-review.
   - **Sizes:** a 100-row pilot from dev, with 30 re-labeled blind a week later to measure self-agreement. Then dev grows to 200 and test is 400.

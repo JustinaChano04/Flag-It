@@ -27,5 +27,8 @@
   <Choices name="misfit" toName="row" choice="multiple">
     <Choice value="misfit"/>
   </Choices>
+  <Choices name="used_history" toName="row" choice="multiple">
+    <Choice value="used_history"/>
+  </Choices>
   <TextArea name="note" toName="row" rows="2" maxSubmissions="1"/>
 </View>

@@ -19,7 +19,7 @@ def test_layout_lists_every_category_by_id(rules):
     xml = label_config(rules)
     for category_id, name in rules.categories.items():
         assert f'value="{category_id}: {html.escape(name)}"' in xml
-    for value in ("sure", "best_guess", "cant_tell", "misfit"):
+    for value in ("sure", "best_guess", "cant_tell", "misfit", "used_history"):
         assert f'value="{value}"' in xml
 
 
