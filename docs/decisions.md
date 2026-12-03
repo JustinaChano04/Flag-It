@@ -361,3 +361,14 @@ How to add an entry:
 - **Rejected:**
   - Adding test cases to the real dataset itself: mixes test data with the baseline.
   - Waiting until after the architecture to build synthetic data: then there's no way to tell engine bugs from rule bugs.
+
+## 2026-12-03: The agent judges every llm check, and intent checks pass unless there is a sign
+
+- **Decided:**
+  - The agent judges every `llm` check that applies to the transaction's category, as `contracts.md` step 7 already says. A check's `screen` stays a hint shown to the agent, not a filter that drops the check.
+  - Checks about intent (who a purchase was for, or why) report `unclear` only when the item text, merchant, receipt or purpose gives a sign of the problem and nothing explains it. "Not stated" alone is not a sign. Reworded: OSU-GEN-06a, OSU-PRH-10b, OSU-PRH-18a, OSU-PRH-20b, OSU-RST-10b, OSU-RST-11a, OSU-TRV-12b.
+- **Why:** Intent can't be seen in a transaction, and the public data has no business purpose or receipt. Worded as "unclear when the recipient or purpose is not stated", these checks matched almost every transaction and would have sent most of them to review. The agent runs once per transaction whatever the number of checks, so dropping checks saves tokens but not calls, and a keyword list misses wording the agent understands (abbreviations, truncated text).
+- **Rejected:**
+  - Keyword screens that drop a check before the agent sees it: silent misses, and lists to maintain. Revisit if a labeled sample shows the agent losing accuracy with many checks per call, or cost at full volume is too high.
+  - Requiring a business purpose or receipt for these checks, so they don't run on public data: once they pass by default they no longer flood review, and they still catch signs in the item text, such as `GIFT BASKET`.
+- **Not changed yet:** OSU-PRH-08a, OSU-RST-03b (clothing kept by employees is common, so `unclear` on any clothing may be right), OSU-PRH-15c (memberships), OSU-PRH-23b (dangerous chemicals; stays cautious until Policy 1-1301 is ingested). A rule that intent checks never return `violation` without explicit evidence needs a field in the rules schema and a guardrail in the agent, so it is a separate change.

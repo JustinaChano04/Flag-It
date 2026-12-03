@@ -408,7 +408,9 @@ rules:
           violation: Receipt or business purpose shows the purchase was for a student organization's activities
             or members.
           allowed: Purchase serves the department's own business purpose.
-          unclear: No business purpose or recipient is stated.
+          unclear: The merchant, item text, receipt or purpose points to a student organization (a club, society or
+            chapter name, a member event) and nothing shows it is the department's own business. Pass when nothing
+            points to a student organization.
 
   - id: OSU-GEN-07
     title: No ledger-9 purchases on department cards
@@ -725,7 +727,8 @@ rules:
             stoles, cords and gifted memberships.'
           allowed: Non-monetary student awards (OSU-RST-15), or items for university use rather than for a recipient
             to keep.
-          unclear: The recipient or purpose of the item is not stated.
+          unclear: The item is the kind usually given as a gift (gift basket, jewelry, stoles, engraved item, gift-shop
+            merchant) and nothing states a university use or an allowed award. Pass when nothing suggests a gift.
 
   - id: OSU-PRH-11
     title: Household moving expenses
@@ -919,7 +922,8 @@ rules:
           violation: Item for personal use (reading glasses, braces, personal electronics for home use, personal
             travel).
           allowed: Item used for university business that remains university property.
-          unclear: Consumer item with no stated business use.
+          unclear: The item is the kind usually for personal use (reading glasses, braces, home electronics, personal
+            care) and nothing states a business use. Pass when nothing suggests personal use.
 
   - id: OSU-PRH-19
     title: Postage stamps
@@ -975,7 +979,8 @@ rules:
           violation: Service is performed by a licensed profession (CPA, attorney, physical therapist, speech
             pathologist, architect, engineer, land surveyor or similar).
           allowed: Non-licensed service such as training, speaking or horseshoeing (OSU-RST-11).
-          unclear: The provider's license status cannot be determined.
+          unclear: The merchant or item text suggests a licensed profession (law, accounting, engineering, architecture,
+            medical) and nothing shows the service is unlicensed. Pass when nothing suggests a licensed professional.
 
   - id: OSU-PRH-21
     title: Salary, wages and benefits
@@ -1288,7 +1293,8 @@ rules:
         decision:
           violation: Items are bought for resale (the department holds no sales tax permit, per OSU-RST-10a).
           allowed: Items are for the department's own use.
-          unclear: Intended use of the items is not stated.
+          unclear: Quantity, merchant or items suggest resale (retail goods in bulk, concessions, bookstore stock) and the
+            intended use is not stated. Pass when nothing suggests resale.
 
   - id: OSU-RST-11
     title: Service providers (non-Title 18)
@@ -1314,7 +1320,9 @@ rules:
             a plaque or certificate for a provider who was paid.
           allowed: Fee for a non-licensed service; provider travel included on the provider's invoice; a plaque
             for an unpaid provider.
-          unclear: Service payment where it is unclear whether the provider is licensed (then check OSU-PRH-20).
+          unclear: The charge looks like a payment to a service provider (an individual, speaker or performer) and it is
+            unclear whether it covers provider travel, a plaque or a token. Pass on ordinary shipping, fees and
+            business services.
 
   - id: OSU-RST-12
     title: Outbound shipping
@@ -1699,7 +1707,8 @@ rules:
         decision:
           violation: The ride was personal (not between airport, hotel, event or business sites).
           allowed: Ride between business locations during an approved trip, or local business travel.
-          unclear: Ride purpose or trip context is not stated.
+          unclear: Something suggests a personal ride (a residence, bar or entertainment venue at either end, or a time
+            outside any trip) and no trip context explains it. Pass on rides with no such sign.
 
   - id: OSU-TRV-13
     title: Car rental restrictions
