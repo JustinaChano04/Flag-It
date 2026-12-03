@@ -1,0 +1,29 @@
+[
+  {
+    "id": 1,
+    "data": {"row_key": "f.csv:A", "set_name": "pilot", "label_pass": "first", "row_text": "x", "history_html": "x"},
+    "annotations": [
+      {
+        "id": 10, "was_cancelled": false, "created_at": "2026-12-01T10:00:00.000000Z", "lead_time": 41.5,
+        "result": [
+          {"from_name": "category", "to_name": "row", "type": "choices", "value": {"choices": ["lodging: Lodging"]}},
+          {"from_name": "confidence", "to_name": "row", "type": "choices", "value": {"choices": ["sure"]}}
+        ]
+      },
+      {
+        "id": 11, "was_cancelled": false, "created_at": "2026-12-02T10:00:00.000000Z", "lead_time": 12.0,
+        "result": [
+          {"from_name": "category", "to_name": "row", "type": "choices", "value": {"choices": ["services_shipping_fees: Services, shipping & fees"]}},
+          {"from_name": "confidence", "to_name": "row", "type": "choices", "value": {"choices": ["best_guess"]}},
+          {"from_name": "misfit", "to_name": "row", "type": "choices", "value": {"choices": ["misfit"]}},
+          {"from_name": "note", "to_name": "row", "type": "textarea", "value": {"text": ["advertising"]}}
+        ]
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "data": {"row_key": "f.csv:B", "set_name": "pilot", "label_pass": "first", "row_text": "x", "history_html": "x"},
+    "annotations": [{"id": 12, "was_cancelled": true, "created_at": "2026-12-01T11:00:00Z", "lead_time": 3, "result": []}]
+  }
+]

@@ -37,6 +37,7 @@ These are the parts of the system that are not components in the logical view.
 | Feature layer | Where does each cardholder's spending history come from, for anomaly and split-purchase checks? | History totals are SQL queries in Postgres that take an "as of" time. Per-row changes are Python (pandas). Training and the pipeline share one `compute_features` function. There is no feature store. | set |
 | Model serving | Where do models run, and which need a GPU? | Small models are scored directly inside the pipeline. The receipt reader runs on the GPU machine as a queue worker. Receipt files are in MinIO so both machines can read them. | lean |
 | Training | Where are trained models built? | scikit-learn + LightGBM in plain scripts. Each model file is versioned and listed in a metadata table. No experiment-tracking platform. | set |
+| Labeling | Where are evaluation labels made? | Label Studio, run locally. Sampling, import and scoring are scripts in `src/flag_it/evals/`; labels are committed as keys plus label fields in `evals/`. | set |
 | Evals and CI gate | What stops a change from being merged? | GitHub Actions. A merge is blocked by failing unit tests or rule fixtures, model benchmark thresholds, the LLM judge eval set, or lint, type, and rules YAML checks. Until the benchmark and judge sets exist, those two only report. | set |
 | Monitoring and drift | How do we notice that incoming data has changed? | Evidently, run on a schedule over the logged features and predictions. It covers data and prediction drift, and performance drift once review outcomes exist. Pandera checks inputs to the feature layer. LLM judge tracing with Langfuse or Phoenix may be added later. Build this once logging has data. | lean |
 | Hosting | Where does each part run? | A laptop for the pipeline, database, queue, and UI. A separate GPU machine for the receipt reader. | set |
@@ -58,11 +59,15 @@ What to measure:
 
 ## Categorizer comparison
 
-Train LightGBM and CatBoost on the same data split and compare:
+Every candidate is scored on the same human-labeled test set (April to June 2025; design in `decisions.md`, 2026-11-29). Candidates: the MCC lookup, "this merchant's most common category in training", an LLM, and LightGBM. CatBoost is tried later, on the same split.
 
-- Macro-F1 (accuracy averaged evenly across categories)
-- Recall on rare categories
-- p95 latency for scoring one row
+What to measure:
+
+- **Accuracy**, re-weighted to the real mix, on rows the labeler was sure of or made a best guess on.
+- **Slices:** seen and new merchants, and the targeted extras (rare and high-amount rows).
+- **Costly errors:** mistakes where the true category routes a rule the predicted one doesn't.
+- **Coverage and accuracy by confidence threshold**, and how many `cant_tell` rows fall below the threshold.
+- **p95 latency** for scoring one row.
 
 Switch to CatBoost only if it is clearly more accurate. The likeliest reason it would be is its built-in handling of merchant names, which have many distinct values.
 

@@ -8,6 +8,37 @@ How to add an entry:
 - Keep each entry to a few lines.
 - If a later decision changes an earlier one, say so in both entries.
 
+## 2026-11-29: Categorizer evaluation: a human-labeled test set, LLM labels for training, LightGBM first
+
+- **Decided:**
+  - **Success:** plain accuracy is the main number. Next to it, a costly-error report counts the mistakes that skip rules: the true category routes a rule (by `applies_to` in the rules YAML) that the predicted category doesn't. The report is computed from the YAML, so it follows rule changes.
+  - **Categories:** the 16 in the rules YAML stay fixed for this round. A purchase that fits none of them well gets a codebook ruling and a misfit flag, and the misfit log is reviewed once after labeling. `instructional_research_food` is a valid label even though the MCC lookup never outputs it.
+  - **Output:** the categorizer always gives one category and a confidence (`CategoryResult` already has both). How routing should use a low confidence is **open**: nothing reads the category's confidence today, so a wrong low-confidence category still decides which rules run. Settle it with the coverage-accuracy curve this work produces.
+  - **Split by date:** train 2023-07-01 to 2024-12-31, dev 2025-01-01 to 2025-03-31, test 2025-04-01 to 2025-06-30, by transaction date. Rows dated before July 2023 are dropped. Features use only data dated before the row, and the merchant memory is built from the training period only. April to June 2024 is a later second test window.
+  - **Seen merchant:** a test row is `seen` if intake's `merchant_norm` appears in training (91% of test rows), otherwise `new`. The flag is computed once and stored with the sample.
+  - **Labels:** one category, a confidence (`sure`, `best_guess`, `cant_tell`), a misfit flag, and a note. The pipeline adds the labeler, time, seconds spent and the codebook version. `cant_tell` rows are not scored for accuracy; the check there is that the model's confidence was low.
+  - **Labeling is blind:** the labeler sees the raw row and the cardholder's last 10 purchases, and may look a merchant up online (noted when it decided the label). The labeler never sees the lookup's category or any model's guess.
+  - **Codebook:** `evals/categorizer/codebook.md`, versioned. A ruling change bumps the version, and a script lists earlier labels it could affect (same `merchant_norm` or MCC) for re-review.
+  - **Sizes:** a 100-row pilot from dev, with 30 re-labeled blind a week later to measure self-agreement. Then dev grows to 200 and test is 400.
+  - **Sampling:** groups of seen/new merchant × lookup confidence × informative item text, with new merchants raised to about 25% of the sample, re-weighted to the real mix for the overall number. About 40 targeted extras (lookup says Restricted or Clothing, $5,000 or more, donation-like MCCs) are reported as their own slice. Rows are never chosen by a model's output.
+  - **Tool and files:** labeling in Label Studio. The committed labels in `evals/categorizer/` hold only the row key (`SOURCE_FILE` + `ROWID`, unique where `ROWID` alone is not), the label fields and the sampling group (weights are computed at scoring from each group's size in the split, because adding a set such as `dev2` changes them). Rows are rebuilt from the local raw data. Code is in `src/flag_it/evals/categorizer/`.
+  - **The LLM** tests the codebook during the pilot, labels training data, and competes as a categorizer. It never labels test rows. Its training labels are used only if it agrees with the human dev labels within about 5 points of the labeler's self-agreement and marks most `cant_tell` rows as unsure. Rows it is unsure about stay out of training.
+  - **Training labels** come from weak-label rules (item text that names the product, high-confidence MCCs) and from the LLM, with a `source` column. The LLM sees the history and labels in steps of 5k, 10k and 20k rows, stopping when dev accuracy stops improving.
+  - **Confidence** is judged with a coverage-accuracy curve.
+  - **Models:** the first trained model is LightGBM. Baselines are the MCC lookup and "this merchant's most common category in training"; the LLM is a third contender.
+  - This is the "own plan once labeled categories exist" named in the 2026-11-12 entry. It replaces macro-F1 as the main categorizer metric in `tech-stack.md`.
+- **Why:** The category decides which rules run, so the eval must show the mistakes that skip rules, not only a total. The public export has no labels and its item text is often generic, so the truth must come from a person, and a model graded against LLM labels would be graded against itself. A date split matches production, where a row is scored with only earlier history. The rows nobody can categorize are a finding, not noise to force a label onto.
+- **Rejected:**
+  - Macro-F1 or a cost-weighted score as the main number: the costs would be guesses, and the costly-error report shows the same mistakes directly.
+  - Changing categories while labeling: it invalidates labels already made.
+  - A random split or a merchant split: a random one leaks repeat purchases into test, and a merchant one hides the merchant memory production has.
+  - A stricter eval-only merchant key: its slices would describe a situation the deployed model never sees.
+  - LLM labels on test rows: the eval would measure agreement with the LLM.
+  - A spreadsheet or a custom page for labeling: no history panel or timing, or tooling to maintain.
+  - Committing row copies: they put cardholder names in the repo and drift from the raw data.
+  - Labeling each distinct (merchant, MCC, item) once without history: cheaper, but blind on the generic rows the lookup already gets wrong.
+  - Changing routing for low-confidence categories in this work: a rule engine and contract change better made with the curve in hand.
+
 ## 2026-11-20: Orchestrator: chained jobs, handlers that return jobs, and sweeps in the worker
 
 - **Decided:**
@@ -110,7 +141,7 @@ How to add an entry:
 ## 2026-11-12: Categorizer is the MCC lookup for now; anomaly baseline settings
 
 - **Decided:**
-  - Plan 12 builds only the lookup categorizer. The trained categorizer gets its own plan once labeled categories exist.
+  - Plan 12 builds only the lookup categorizer. The trained categorizer gets its own plan once labeled categories exist (designed 2026-11-29).
   - The lookup key ignores case, spacing, and punctuation, so "EATING PLACES, RESTAURANTS" and the export's "EATING PLACES  RESTAURANTS" match. It matched every OSU row of the January 2025 export.
   - Lookup confidence labels map to `high` 0.9, `medium` 0.7, `low` 0.5, `unmapped` 0.0. An MCC not in the file is `other_unclear` with 0.0. The lookup version is `lookup-` plus the first 12 characters of the file's SHA-256 hash.
   - The anomaly baseline uses the cardholder's purchases (amount > 0) dated before the transaction date, taking each transaction's newest normalized row. `min_history` is 10 and the MAD floor is $1.00, in `src/flag_it/understand/anomaly.yaml`, versioned `robust-z-1`. The score threshold is not a setting here: the screener and the agent read the score.
@@ -379,3 +410,15 @@ How to add an entry:
 - **Rejected:**
   - Adding test cases to the real dataset itself: mixes test data with the baseline.
   - Waiting until after the architecture to build synthetic data: then there's no way to tell engine bugs from rule bugs.
+
+## 2026-11-27: Format Python with black, line length 100
+
+- **Decided:**
+  - Black is the only formatter, configured in `pyproject.toml` (`line-length = 100`) and added to the `dev` extras.
+  - CI runs `black --check src tests` and fails on unformatted code.
+  - The existing code was reformatted once in a single change.
+- **Why:** The code was hand-wrapped inconsistently, with lines up to 129 characters. A fixed formatter removes style choices from review and makes diffs show only real changes.
+- **Rejected:**
+  - Black's default of 88: reformats about 100 of 151 files for little gain.
+  - 120: closest to the existing style, but long lines are harder to read side by side.
+  - Ruff format: not used elsewhere in the project, and black is what was asked for.
