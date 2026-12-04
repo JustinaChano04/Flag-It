@@ -13,12 +13,11 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 from flag_it.contracts.rules import RuleSet, load_rules
 from flag_it.evals.categorizer.config import EvalConfig, load_config
-from flag_it.evals.categorizer.data import prepare, read_raw
+from flag_it.evals.categorizer.data import prepare, read_raw, train_order
 from flag_it.evals.categorizer.history import history_for
 from flag_it.evals.categorizer.labels import CODEBOOK_PATH, codebook_version, read_labels
 from flag_it.evals.categorizer.llm.cost import estimate
@@ -243,12 +242,6 @@ def cmd_worksheet(ctx: Context, args, client) -> None:
     out = ctx.paths.exports / f"worksheet-{args.model}.md"
     out.write_text(report)
     print(f"wrote {out}")
-
-
-def train_order(rows: pd.DataFrame, seed: int) -> list[str]:
-    """Every keyed training row in one fixed random order: the first 5,000 sit inside the first 10,000."""
-    keys = sorted(rows.loc[(rows["split"] == "train") & rows["row_key"].notna(), "row_key"])
-    return [keys[i] for i in np.random.RandomState(seed).permutation(len(keys))]
 
 
 def cmd_train(ctx: Context, args, client) -> None:

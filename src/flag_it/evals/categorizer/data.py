@@ -4,6 +4,7 @@ import re
 from datetime import date
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from flag_it.evals.categorizer.config import EvalConfig
@@ -86,3 +87,9 @@ def prepare(raw: pd.DataFrame, lookup: MccLookup, config: EvalConfig) -> pd.Data
         group_of(s, c, i) for s, c, i in zip(df["seen"], df["lookup_conf_label"], df["informative"])
     ]
     return df.reset_index(drop=True)
+
+
+def train_order(rows: pd.DataFrame, seed: int) -> list[str]:
+    """Every keyed training row in one fixed random order: the first 5,000 sit inside the first 10,000."""
+    keys = sorted(rows.loc[(rows["split"] == "train") & rows["row_key"].notna(), "row_key"])
+    return [keys[i] for i in np.random.RandomState(seed).permutation(len(keys))]

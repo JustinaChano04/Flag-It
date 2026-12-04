@@ -50,6 +50,24 @@ class LlmSettings(_Frozen):
     confidence_scores: dict[Literal["sure", "best_guess", "cant_tell"], float]
 
 
+class LgbmParams(_Frozen):
+    n_estimators: int
+    learning_rate: float
+    num_leaves: int
+    min_child_samples: int
+    seed: int
+
+
+class TrainSettings(_Frozen):
+    model: str  # whose labels to train on
+    prompt_version: str
+    codebook_version: str
+    weights: dict[Literal["sure", "best_guess"], float]  # cant_tell rows are dropped
+    min_merchant_count: int  # rarer merchant_norm values share one bucket
+    curve_sizes: list[int]
+    lgbm: LgbmParams
+
+
 class EvalConfig(_Frozen):
     data_path: Path
     first_date: date
@@ -63,6 +81,7 @@ class EvalConfig(_Frozen):
     relabel: Relabel
     coverage_thresholds: list[float]
     llm: LlmSettings
+    train: TrainSettings
 
 
 def load_config(path: Path = CONFIG_PATH) -> EvalConfig:

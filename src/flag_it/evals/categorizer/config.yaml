@@ -38,3 +38,14 @@ llm:
   est_output_tokens: 400        # per row, thinking included; used only for the cost estimate
   train_seed: 21
   confidence_scores: {sure: 0.9, best_guess: 0.6, cant_tell: 0.3}
+
+# The trained categorizer (plan 33, decisions.md 2026-12-03). Training labels are the LLM's
+# purpose=train labels under this model, prompt and codebook; cant_tell rows are dropped.
+train:
+  model: claude-haiku-5-5
+  prompt_version: p2
+  codebook_version: v1.3
+  weights: {sure: 1.0, best_guess: 0.6}
+  min_merchant_count: 5
+  curve_sizes: [1000, 2500, 5000]
+  lgbm: {n_estimators: 300, learning_rate: 0.05, num_leaves: 31, min_child_samples: 10, seed: 33}
