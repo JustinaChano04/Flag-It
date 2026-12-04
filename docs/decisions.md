@@ -28,6 +28,26 @@ How to add an entry:
   - Requiring a business purpose or receipt for these checks, so they don't run on public data: once they pass by default they no longer flood review, and they still catch signs in the item text, such as `GIFT BASKET`.
 - **Not changed yet:** OSU-PRH-08a, OSU-RST-03b (clothing kept by employees is common, so `unclear` on any clothing may be right), OSU-PRH-15c (memberships), OSU-PRH-23b (dangerous chemicals; stays cautious until Policy 1-1301 is ingested). A rule that intent checks never return `violation` without explicit evidence needs a field in the rules schema and a guardrail in the agent, so it is a separate change.
 
+## 2026-12-03: Trained categorizer: Haiku training labels, dev for decisions, LightGBM on the original columns first
+
+- **Decided:**
+  - **Training labels:** 5,000 Haiku labels (`claude-haiku-5-5`, prompt p2, codebook v1.3) from one run. `cant_tell` rows (449) are dropped; `sure` has weight 1.0 and `best_guess` 0.6, leaving 4,551 rows.
+  - **Merchant key:** intake's `merchant_norm`, unchanged, so training, the `seen` slice and production group merchants the same way. Plan 33 measures how often its two-word truncation merges merchants with different usual categories.
+  - **Validation:** every model choice is made on the human dev labels (pilot+dev2, about 200 rows). Test part 1 is scored once per final candidate.
+  - **Comparison ladder:** the MCC lookup, then the merchant's most common training category falling back to the lookup, then LightGBM. Each must beat the one before it on dev.
+  - **LightGBM v0** uses the original columns only: MCC description, `merchant_norm` (rare values bucketed), amount, and TF-IDF words of the item text fit on train. The lookup's category and confidence, a merchant label prior and cardholder history are added later, one at a time, each kept only if dev improves.
+  - **Rare categories:** all 16 kept without weighting; reports add per-category recall. `restricted_items` has 2 training labels and `instructional_research_food` 24.
+  - **Circularity:** about 35 test labels were changed on Claude's judgment during review (`j:` in the note). Test reports give accuracy with and without them; the headline includes them.
+  - **Split of work:** the user writes the baseline, the features and the model; Claude builds the label frame, artifacts, CLI and scoring changes.
+  - This changes the 2026-11-29 entry: weak-label rules and the 10k/20k label steps wait for the 5k learning curve.
+- **Why:** Dropping `cant_tell` follows the 2026-11-29 rule that rows the LLM is unsure about stay out of training. Dev labels are human and later in time than train, like production. Starting from the original columns gives a reference that each added feature must beat, so the lookup earns its place by a measured gain, not by argument.
+- **Rejected:**
+  - Sonnet or repeated Haiku runs for training labels: more cost for gains mostly on systematic errors a re-run repeats.
+  - A held-out slice of Haiku labels for tuning: it measures agreement with Haiku, not with the human labels.
+  - The lookup's columns in v0: they are a function of the MCC, and their value (about 13% of labeled dev and test rows have an MCC with fewer than 5 training labels) should be measured.
+  - Class weights or merging rare categories: 2 examples can't be learned, and merging hides categories that run rules.
+  - Excluding the `j:` rows outright: drops about 15% of test part 1.
+
 ## 2026-12-02: The judge sees the item description; the Anthropic adapter no longer forces a tool
 
 - **Decided:**
@@ -54,6 +74,7 @@ How to add an entry:
   - A cloud remote: an account and credentials for no gain at this size.
   - Pipelines now: scoring takes seconds and sampling has a manual labeling step in the middle.
   - A `data_version` column on labels, or a check that fails on mismatch: the commit already pins the data.
+
 
 ## 2026-11-30: LLM labeler: stored labels keyed by model, prompt and codebook version; three models compared on dev
 
