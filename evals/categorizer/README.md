@@ -24,7 +24,7 @@ Label Studio task and export files go to `exports/`, which is not committed eith
 2. **Label:** start Label Studio (`docker run --rm -p 8080:8080 -v "$PWD/exports/labelstudio-data:/label-studio/data" heartexlabs/label-studio:1.23.2`),
    make a project with `labelstudio.xml` as its interface, import the tasks, label, export as JSON.
 3. **Ingest:** `python -m flag_it.evals.categorizer.labels exports/<export>.json --labeler <initials>`.
-4. **Score:** `python -m flag_it.evals.categorizer.score pilot` writes a report to `reports/`.
+4. **Score:** `python -m flag_it.evals.categorizer.score pilot` writes a report to `reports/`. The report includes per-category recall and precision. When the scored labels include ones changed on Claude's judgment during review (`j:` in the note), it gives accuracy with and without them; `--exclude-judgment` leaves them out of every table and writes `...-no-j.md`.
 
 Order of sets: `pilot` (100 dev rows), then a week later `--relabel` (30 pilot rows, blind) for self-agreement,
 then `dev2` (100 more dev rows), then `test` (400 rows plus 40 targeted extras). Look at test results rarely.

@@ -2,6 +2,10 @@
 
 Overall accuracy is re-weighted to the real mix: a sampled row stands for population / sampled rows of its
 group. `cant_tell` rows and the targeted extras are left out of it and reported on their own.
+
+Labels changed on Claude's judgment during review carry `j:` in their note. A model trained on LLM
+labels could agree with them because both are LLMs reading the same codebook, so the report gives
+accuracy with and without them, and `exclude_judgment` leaves them out of every table.
 """
 
 from collections import Counter
@@ -31,26 +35,42 @@ class LookupPredictor:
         return out.set_index("row_key")
 
 
+JUDGMENT_TAG = "j:"
+
+
 def scored_frame(
-    labels: list[Label], samples: pd.DataFrame, rows: pd.DataFrame, predictions: pd.DataFrame
+    labels: list[Label],
+    samples: pd.DataFrame,
+    rows: pd.DataFrame,
+    predictions: pd.DataFrame,
+    exclude_judgment: bool = False,
 ) -> pd.DataFrame:
     firsts = {k: l for (k, p), l in current(labels).items() if p == "first"}
     frame = samples[samples["row_key"].isin(firsts)].copy()
     frame["true"] = [firsts[k].category for k in frame["row_key"]]
     frame["confidence_label"] = [firsts[k].confidence for k in frame["row_key"]]
     frame["used_history"] = [firsts[k].used_history for k in frame["row_key"]]
+    frame["judgment"] = [JUDGMENT_TAG in firsts[k].note for k in frame["row_key"]]
     frame["pred"] = predictions.loc[frame["row_key"], "category"].to_numpy()
     frame["pred_conf"] = predictions.loc[frame["row_key"], "confidence"].astype(float).to_numpy()
     frame["correct"] = frame["true"] == frame["pred"]
     pops = rows.groupby(["split", "group"]).size()
     frame["population"] = [pops.get((s, g), 0) for s, g in zip(frame["split"], frame["group"])]
+    return reweigh(frame.reset_index(drop=True), exclude_judgment)
+
+
+def reweigh(frame: pd.DataFrame, exclude_judgment: bool) -> pd.DataFrame:
+    """Sets `weight`: population / scored rows of the group, 0 for rows left out of accuracy."""
+    frame = frame.copy()
     scorable = ~frame["is_extra"] & (frame["confidence_label"] != "cant_tell")
+    if exclude_judgment:
+        scorable &= ~frame["judgment"]
     per_group = frame[scorable].groupby(["split", "group"]).size()
     frame["weight"] = [
         pop / per_group[(s, g)] if ok else 0.0
         for pop, s, g, ok in zip(frame["population"], frame["split"], frame["group"], scorable)
     ]
-    return frame.reset_index(drop=True)
+    return frame
 
 
 def weighted_accuracy(frame: pd.DataFrame) -> tuple[float, float, int]:
@@ -80,6 +100,28 @@ def self_agreement(labels: list[Label]) -> tuple[float, int]:
 
 def rules_added(rules: RuleSet, category: str) -> set[str]:
     return {r.id for r in rules.rules if r.status == "active" and category in r.applies_to}
+
+
+def per_category(frame: pd.DataFrame, exclude_judgment: bool = False) -> pd.DataFrame:
+    """Recall and precision per category on every labeled row that is not `cant_tell`, extras
+    included and unweighted: the extras are where the rare categories are."""
+    rows = frame[frame["confidence_label"] != "cant_tell"]
+    if exclude_judgment:
+        rows = rows[~rows["judgment"]]
+    cats = sorted(set(rows["true"]) | set(rows["pred"]))
+    out = []
+    for c in cats:
+        true_c, pred_c = rows["true"] == c, rows["pred"] == c
+        hit = (true_c & pred_c).sum()
+        out.append(
+            {
+                "category": c,
+                "support": int(true_c.sum()),
+                "recall": hit / true_c.sum() if true_c.any() else float("nan"),
+                "precision": hit / pred_c.sum() if pred_c.any() else float("nan"),
+            }
+        )
+    return pd.DataFrame(out)
 
 
 def costly_errors(frame: pd.DataFrame, rules: RuleSet) -> list[dict]:
@@ -135,16 +177,30 @@ def _pct(x: float) -> str:
     return "n/a" if x != x else f"{100 * x:.1f}%"
 
 
-def render_markdown(model_version, set_names, frame, labels, rules, thresholds) -> str:
+def render_markdown(
+    model_version, set_names, frame, labels, rules, thresholds, exclude_judgment=False
+) -> str:
     acc, margin, n = weighted_accuracy(frame)
     agree, pairs = self_agreement(labels)
     extras = frame[frame["is_extra"] & (frame["confidence_label"] != "cant_tell")]
+    if exclude_judgment:
+        extras = extras[~extras["judgment"]]
+    n_judgment = int(frame["judgment"].sum())
     lines = [
         f"# Categorizer report: {model_version} on {', '.join(set_names)}",
         "",
         "## Accuracy",
         "",
-        f"- Overall, re-weighted to the real mix: **{_pct(acc)} ± {_pct(margin)}** (n = {n})",
+        f"- Overall, re-weighted to the real mix: **{_pct(acc)} ± {_pct(margin)}** (n = {n})"
+        + (f", without the {n_judgment} `j:` labels" if exclude_judgment and n_judgment else ""),
+    ]
+    if n_judgment and not exclude_judgment:
+        j_acc, j_margin, j_n = weighted_accuracy(reweigh(frame, exclude_judgment=True))
+        lines.append(
+            f"- Without the {n_judgment} labels changed on Claude's judgment (`j:`): "
+            f"{_pct(j_acc)} ± {_pct(j_margin)} (n = {j_n})"
+        )
+    lines += [
         f"- Labeler self-agreement (ceiling): {_pct(agree)} (n = {pairs})",
         "",
         "## Slices",
@@ -161,12 +217,23 @@ def render_markdown(model_version, set_names, frame, labels, rules, thresholds) 
         )
     lines += [
         "",
+        "## Per category",
+        "",
+        "Every labeled row except `cant_tell`, extras included, unweighted.",
+        "",
+        "| Category | Support | Recall | Precision |",
+        "|---|---|---|---|",
+    ]
+    for r in per_category(frame, exclude_judgment).itertuples():
+        lines.append(f"| {r.category} | {r.support} | {_pct(r.recall)} | {_pct(r.precision)} |")
+    lines += [
+        "",
         "## Costly errors",
         "",
         "Mistakes where the true category runs rules the predicted one doesn't.",
         "",
     ]
-    errors = costly_errors(frame, rules)
+    errors = costly_errors(frame[~frame["judgment"]] if exclude_judgment else frame, rules)
     lines += (
         ["| True | Predicted | Rows | Rules skipped |", "|---|---|---|---|"]
         + [
@@ -213,6 +280,11 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("sets", nargs="+", help="sample sets to score together, such as pilot dev2")
     parser.add_argument("--llm-model", help="score this model's LLM labels instead of the lookup")
     parser.add_argument("--prompt-version", help="LLM prompt version (default: the current one)")
+    parser.add_argument(
+        "--exclude-judgment",
+        action="store_true",
+        help="leave out the labels changed on Claude's judgment (`j:` in the note)",
+    )
     args = parser.parse_args(argv)
     config, rules = load_config(), load_rules()
     lookup = load_lookup(rules)
@@ -238,13 +310,26 @@ def main(argv: list[str] | None = None) -> None:
         predictor = LookupPredictor(lookup.version)
     labels = read_labels()
     frame = scored_frame(
-        labels, samples, rows, predictor.predict(rows[rows["row_key"].isin(samples["row_key"])])
+        labels,
+        samples,
+        rows,
+        predictor.predict(rows[rows["row_key"].isin(samples["row_key"])]),
+        exclude_judgment=args.exclude_judgment,
     )
-    out = Path("evals/categorizer/reports") / f"{'+'.join(args.sets)}-{predictor.version}.md"
+    suffix = "-no-j" if args.exclude_judgment else ""
+    out = (
+        Path("evals/categorizer/reports") / f"{'+'.join(args.sets)}-{predictor.version}{suffix}.md"
+    )
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(
         render_markdown(
-            predictor.version, args.sets, frame, labels, rules, config.coverage_thresholds
+            predictor.version,
+            args.sets,
+            frame,
+            labels,
+            rules,
+            config.coverage_thresholds,
+            args.exclude_judgment,
         )
     )
     print(f"wrote {out}")

@@ -7,6 +7,7 @@ from flag_it.evals.categorizer.labels import Label
 from flag_it.evals.categorizer.score import (
     costly_errors,
     coverage_curve,
+    per_category,
     render_markdown,
     rules_added,
     scored_frame,
@@ -16,7 +17,7 @@ from flag_it.evals.categorizer.score import (
 )
 
 
-def _label(key, category, confidence="sure", label_pass="first"):
+def _label(key, category, confidence="sure", label_pass="first", note=""):
     return Label(
         row_key=key,
         set_name="s",
@@ -24,7 +25,7 @@ def _label(key, category, confidence="sure", label_pass="first"):
         category=category,
         confidence=confidence,
         misfit=False,
-        note="",
+        note=note,
         labeler="JC",
         labeled_at=datetime(2026, 12, 1, tzinfo=timezone.utc),
         seconds=None,
@@ -32,7 +33,7 @@ def _label(key, category, confidence="sure", label_pass="first"):
     )
 
 
-def _frame():
+def _frame(judgment_on=(), exclude_judgment=False):
     # Group A: 900 rows in the split, 2 sampled, both right. Group B: 100 rows, 2 sampled, 1 right.
     rows = pd.DataFrame(
         {
@@ -58,6 +59,14 @@ def _frame():
         _label("r901", "lodging"),
         _label("r902", "lodging", "cant_tell"),
     ]
+    labels = [
+        (
+            _label(l.row_key, l.category, l.confidence, note="changed in review (j: x)")
+            if l.row_key in judgment_on
+            else l
+        )
+        for l in labels
+    ]
     preds = pd.DataFrame(
         {
             "category": ["lodging", "lodging", "lodging", "airfare_baggage", "lodging"],
@@ -65,7 +74,7 @@ def _frame():
         },
         index=pd.Index(["r0", "r1", "r900", "r901", "r902"], name="row_key"),
     )
-    return scored_frame(labels, samples, rows, preds)
+    return scored_frame(labels, samples, rows, preds, exclude_judgment=exclude_judgment)
 
 
 def test_accuracy_is_weighted_to_the_real_mix():
@@ -142,3 +151,34 @@ def test_slices_split_labels_that_needed_history():
     got = slice_accuracy(frame, "used_history")
     assert set(got) == {"label needed history", "label from the row alone"}
     assert got["label needed history"] == (0.0, 1)
+
+
+def test_judgment_labels_are_flagged_and_can_be_left_out():
+    frame = _frame(judgment_on={"r901"})
+    assert frame.loc[frame["row_key"] == "r901", "judgment"].item()
+    assert weighted_accuracy(frame)[2] == 4
+    excluded = _frame(judgment_on={"r901"}, exclude_judgment=True)
+    acc, _, n = weighted_accuracy(excluded)
+    assert n == 3  # r901, the only wrong row, is out; group B is now r900 alone, weight 100
+    assert acc == pytest.approx(1.0)
+
+
+def test_report_gives_accuracy_without_judgment_labels(rules):
+    text = render_markdown("m", ["test"], _frame(judgment_on={"r901"}), [], rules, [0.0])
+    assert "Without the 1 labels changed on Claude's judgment" in text
+    plain = render_markdown("m", ["test"], _frame(), [], rules, [0.0])
+    assert "judgment" not in plain
+
+
+def test_per_category_recall_and_precision():
+    got = per_category(_frame()).set_index("category")
+    # true lodging x4 (cant_tell r902 left out); r901 predicted airfare
+    assert got.loc["lodging", "support"] == 4
+    assert got.loc["lodging", "recall"] == pytest.approx(0.75)
+    assert got.loc["lodging", "precision"] == pytest.approx(1.0)
+    assert got.loc["airfare_baggage", "support"] == 0
+    assert got.loc["airfare_baggage", "precision"] == pytest.approx(0.0)
+
+
+def test_report_has_a_per_category_table(rules):
+    assert "## Per category" in render_markdown("m", ["s"], _frame(), [], rules, [0.0])

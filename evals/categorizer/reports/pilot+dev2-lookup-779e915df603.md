@@ -16,6 +16,27 @@
 | label from the row alone | 72.1% | 183 |
 | label needed history | 54.6% | 7 |
 
+## Per category
+
+Every labeled row except `cant_tell`, extras included, unweighted.
+
+| Category | Support | Recall | Precision |
+|---|---|---|---|
+| airfare_baggage | 20 | 90.0% | 75.0% |
+| equipment_tools | 54 | 61.1% | 86.8% |
+| ground_transportation | 5 | 80.0% | 100.0% |
+| instructional_research_food | 1 | 0.0% | n/a |
+| lab_research_medical_supplies | 13 | 30.8% | 100.0% |
+| lodging | 12 | 91.7% | 100.0% |
+| meals_refreshments | 27 | 96.3% | 100.0% |
+| office_general_supplies | 13 | 76.9% | 30.3% |
+| other_unclear | 3 | 0.0% | 0.0% |
+| registrations_memberships | 12 | 91.7% | 78.6% |
+| restricted_items | 1 | 0.0% | n/a |
+| services_shipping_fees | 20 | 60.0% | 50.0% |
+| software_subscriptions | 2 | 100.0% | 100.0% |
+| utilities_facilities | 7 | 71.4% | 62.5% |
+
 ## Costly errors
 
 Mistakes where the true category runs rules the predicted one doesn't.
