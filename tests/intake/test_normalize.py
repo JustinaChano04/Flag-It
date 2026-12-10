@@ -11,6 +11,7 @@ from flag_it.intake.normalize import (
     NormalizationError,
     merchant_norm,
     normalize,
+    split_processor,
     parse_amount,
     parse_date,
 )
@@ -67,13 +68,39 @@ def test_other_date_forms_are_refused():
         ("SQ *JOES CAFE", "EATING PLACES, RESTAURANTS", "JOES CAFE"),
         ("AMERICAN AI 0010616917604", "AMERICAN AIRLINES", "AMERICAN AIR"),
         ("AMZN Mktp US*2K4AB1C23", "BOOK STORES", "AMAZON"),
-        ("JOURNYHSE   RIGBY", "TRAVEL AGENCIES", "JOURNYHSE RIGBY"),
+        ("JOURNYHSE   RIGBY", "TRAVEL AGENCIES", "JOURNYHSE"),
+        ("SQ  JOES CAFE", "EATING PLACES, RESTAURANTS", "JOES CAFE"),
+        ("TST JOES CAFE", "EATING PLACES, RESTAURANTS", "JOES CAFE"),
+        ("IN  DEAN PRINTING &", "PRINTING SERVICES", "DEAN PRINTING"),
+        ("IN N OUT BURGER 314", "FAST FOOD RESTAURANTS", "IN N"),
+        ("GOOGLE ADS5311504605", "ADVERTISING SERVICES", "GOOGLE"),
+        ("GOOGLE *YOUTUBE", "DIGITAL GOODS", "YOUTUBE"),
+        ("WWW.EXAMPLE.COM", "BUSINESS SERVICES", "EXAMPLE"),
+        ("WWW.AMAZON  111-016041", "BOOK STORES", "AMAZON"),
+        ("DOMINO S 6460", "FAST FOOD RESTAURANTS", "DOMINOS"),
+        ("SQ  ", "EATING PLACES, RESTAURANTS", "SQ"),
         ("HAMPTON INN STILLWATER", "HOTELS, MOTELS, AND RESORTS", "HAMPTON INN"),
         ("0010616917604", "AIRLINES", "0010616917604"),
     ],
 )
 def test_merchant_names_are_cleaned_for_grouping(merchant, mcc, expected):
     assert merchant_norm(merchant, mcc) == expected
+
+
+@pytest.mark.parametrize(
+    ("merchant", "expected"),
+    [
+        ("SQ *JOES CAFE", ("SQ", "JOES CAFE")),
+        ("PAYPAL  WIDGETCO", ("PAYPAL", "WIDGETCO")),
+        ("IN  DEAN PRINTING", ("IN", "DEAN PRINTING")),
+        ("IN N OUT BURGER", (None, "IN N OUT BURGER")),
+        ("GOOGLE ADS", (None, "GOOGLE ADS")),
+        ("WWW.EXAMPLE.COM", (None, "EXAMPLE.COM")),
+        ("PAYPAL  ", (None, "PAYPAL")),
+    ],
+)
+def test_the_processor_descriptor_is_split_from_the_name(merchant, expected):
+    assert split_processor(merchant) == expected
 
 
 def test_the_cardholder_key_keeps_letters_only():

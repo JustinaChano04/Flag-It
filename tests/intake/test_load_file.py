@@ -34,7 +34,7 @@ def test_rows_load_and_bad_rows_stay_raw(conn):
     assert [
         (r["source_line_no"], r["agencynbr"], r["merchant_norm"], r["amount"]) for r in rows
     ] == [
-        (2, " 01000", "JOURNYHSE RIGBY", Decimal("75.00")),
+        (2, " 01000", "JOURNYHSE", Decimal("75.00")),
         (3, " 01000", None, None),
     ]
     assert rows[1]["raw_amount"] == "not-a-number"  # the raw row keeps the text exactly

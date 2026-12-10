@@ -8,6 +8,15 @@ How to add an entry:
 - Keep each entry to a few lines.
 - If a later decision changes an earlier one, say so in both entries.
 
+## 2026-12-18: Normalizer version 3: card-processor prefixes without "*"
+
+- **Decided:**
+  - `NORMALIZER_VERSION` 3 strips a card processor's descriptor when the OSU export has dropped the `*` after it (`SQ *CAFE` arrives as `SQ  CAFE`): `SQ TST PP PAYPAL SP FSP WPY CKE SPO PAR EB` followed by `*` or spaces, `IN` and `PY` only before `*` or two spaces (`IN N OUT BURGER` is a name), `GOOGLE` only before `*` (`GOOGLE ADS` is Google), and a leading `WWW.`. It also collapses `JOURNYHSE` plus the traveler's surname to one agency, joins a lost possessive (`DOMINO S` → `DOMINOS`), and drops `COM`/`ORG`/`NET` words. `split_processor` is public, for features that read the name without the descriptor.
+  - Written on the plan 33 branch as version 2 (its 2026-12-10 entry has the numbers: `merchant_norm` values 16,552 → 15,776, rows still starting with a processor token 14,955 → 48). Renumbered to 3 because version 2 is the 2026-12-02 `item_descr` change.
+  - The 2026-11-16 known gap (results keyed without the normalizer version) does not bite this bump: the stored category reads only the MCC, and the anomaly score only the cardholder's amounts. The agent's merchant-history tool and receipt matching read `merchant_norm` live, so reload a development database that holds older rows.
+- **Why:** v1's prefix rule, ported from the Oklahoma notebook, never fired on the OSU export, so 6.7% of rows had a `merchant_norm` of processor plus one word and unrelated merchants collided (`SQ THE`: 36 names, 18 MCCs). That corrupts merchant history for the agent and the categorizer's merchant features.
+- **Rejected:** Keeping both changes under version 2: two normalizers would write rows under the same key.
+
 ## 2026-12-03: The agent judges every llm check, and intent checks pass unless there is a sign
 
 - **Decided:**
