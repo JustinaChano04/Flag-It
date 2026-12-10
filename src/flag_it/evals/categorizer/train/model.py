@@ -1,4 +1,4 @@
-"""LightGBM categorizer on the v0 features."""
+"""LightGBM categorizer. Its version names the feature blocks it uses: lgbm-v0, lgbm-v0+merchant_text."""
 
 from dataclasses import dataclass, field
 
@@ -13,8 +13,11 @@ from flag_it.evals.categorizer.train.features import Features
 class LgbmCategorizer:
     params: LgbmParams
     features: Features
-    version: str = "lgbm-v0"
+    version: str = ""
     model: lgb.LGBMClassifier | None = field(default=None, repr=False)
+
+    def __post_init__(self) -> None:
+        self.version = self.version or "+".join(["lgbm-v0", *self.features.blocks])
 
     def fit(self, train: pd.DataFrame) -> "LgbmCategorizer":
         self.features.fit(train)
@@ -24,6 +27,7 @@ class LgbmCategorizer:
             learning_rate=self.params.learning_rate,
             num_leaves=self.params.num_leaves,
             min_child_samples=self.params.min_child_samples,
+            reg_lambda=self.params.reg_lambda,
             random_state=self.params.seed,
             deterministic=True,
             n_jobs=1,
@@ -31,10 +35,14 @@ class LgbmCategorizer:
         ).fit(self.features.transform(train), train["category"], sample_weight=train["weight"])
         return self
 
-    def predict(self, rows: pd.DataFrame) -> pd.DataFrame:
-        proba = self.model.predict_proba(self.features.transform(rows))
-        best = proba.argmax(axis=1)
+    def predict_proba(self, rows: pd.DataFrame) -> pd.DataFrame:
+        """One column per category seen in training, indexed by `row_key`."""
         return pd.DataFrame(
-            {"category": self.model.classes_[best], "confidence": proba.max(axis=1)},
+            self.model.predict_proba(self.features.transform(rows)),
+            columns=self.model.classes_,
             index=pd.Index(rows["row_key"], name="row_key"),
         )
+
+    def predict(self, rows: pd.DataFrame) -> pd.DataFrame:
+        proba = self.predict_proba(rows)
+        return pd.DataFrame({"category": proba.idxmax(axis=1), "confidence": proba.max(axis=1)})

@@ -55,7 +55,17 @@ class LgbmParams(_Frozen):
     learning_rate: float
     num_leaves: int
     min_child_samples: int
+    reg_lambda: float  # L2 on leaf values; 0 lets multiclass fits diverge
     seed: int
+
+
+class CvSettings(_Frozen):
+    temporal_folds: int  # validation quarters, each fit on every earlier quarter
+    folds: int  # grouped scheme
+    repeats: int  # each repeat reshuffles the folds
+    seed: int
+    small_merchant_rows: int  # report slice: merchants with fewer labeled rows than this
+    n_jobs: int  # folds fit in parallel processes
 
 
 class TrainSettings(_Frozen):
@@ -64,8 +74,12 @@ class TrainSettings(_Frozen):
     codebook_version: str
     weights: dict[Literal["sure", "best_guess"], float]  # cant_tell rows are dropped
     min_merchant_count: int  # rarer merchant_norm values share one bucket
+    merchant_char_terms: int  # merchant_text block size
+    merchant_word_terms: int  # merchant_words block size
+    item_char_terms: int  # item_text block size
     curve_sizes: list[int]
     lgbm: LgbmParams
+    cv: CvSettings
 
 
 class EvalConfig(_Frozen):

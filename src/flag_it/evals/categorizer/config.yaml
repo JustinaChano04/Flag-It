@@ -47,5 +47,12 @@ train:
   codebook_version: v1.3
   weights: {sure: 1.0, best_guess: 0.6}
   min_merchant_count: 5
+  merchant_char_terms: 500  # merchant_text block: most frequent char 2-4-grams kept
+  merchant_word_terms: 300  # merchant_words block: most frequent words of the full name kept
+  item_char_terms: 1000  # item_text block: most frequent char 2-4-grams of the item text kept
   curve_sizes: [1000, 2500, 5000]
-  lgbm: {n_estimators: 300, learning_rate: 0.05, num_leaves: 31, min_child_samples: 10, seed: 33}
+  lgbm: {n_estimators: 300, learning_rate: 0.05, num_leaves: 31, min_child_samples: 10, reg_lambda: 1.0, seed: 33}
+  # reg_lambda: L2 on leaf values. Without it, softmax leaves with tiny hessians blow up and
+  # some fits diverge to one class (6 of 15 v0 CV folds, 2026-12-09).
+  # cv: temporal_folds = validation quarters (expanding window); folds/repeats = grouped scheme
+  cv: {temporal_folds: 3, folds: 5, repeats: 3, seed: 33, small_merchant_rows: 20, n_jobs: 4}

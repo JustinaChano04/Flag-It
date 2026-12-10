@@ -56,6 +56,32 @@ prints the request count and a rough cost and sends nothing unless you add `--ye
 The LLM's reasons can quote row text, so they go to `exports/llm/reasons.jsonl`, which is not committed.
 Changing the instructions or the row rendering means bumping `PROMPT_VERSION` in `llm/prompt.py`.
 
+## Trained categorizer (plan 33)
+
+Install `.[train]`. Models train on the Haiku labels of train rows; `--blocks` turns on optional
+feature blocks (`features.BLOCKS`, e.g. `merchant_text`), and the model's version names them
+(`lgbm-v0+merchant_text`).
+
+1. **Rank feature variants on cross-validation:** `python -m flag_it.evals.categorizer.train cv lgbm v0 merchant_text`
+   runs each variant through two fold schemes. `temporal` is the main number: each of 3 folds trains
+   on every quarter before one quarter and validates on that quarter, so no model sees later rows.
+   `grouped` splits folds by merchant, so every held-out row is at a new merchant. It writes
+   `reports/cv-<variants>.md`: accuracy and log-loss against the Haiku labels, and each variant's
+   difference from the first with a 95% interval from resampling merchants. Per-row predictions go to
+   `exports/cv/`. Settings are `train.cv` in `config.yaml`.
+2. **Check a winner on dev:** `python -m flag_it.evals.categorizer.train pair lgbm pilot dev2 --blocks merchant_text`
+   prints an exact McNemar test against v0 on the human dev labels, overall and for seen and new
+   merchants. 190 rows only resolve large differences; cross-validation does the ranking.
+3. **See where it fails and what it uses:** `python -m flag_it.evals.categorizer.train explain lgbm v0`
+   (or one variant, e.g. `merchant_text`) runs the temporal folds and writes `reports/explain-<version>.md`:
+   accuracy and share of errors by slice, per-category recall and precision, common confusions,
+   SHAP by feature group (overall, seen/new, right/wrong, text/generic), the features that pushed
+   wrong rows wrong, and which feature pairs the trees already combine. Per-row output goes to
+   `exports/explain/`. SHAP shows what the model uses; `cv` measures whether a feature helps.
+4. **Fit, save and report:** `python -m flag_it.evals.categorizer.train run lgbm pilot dev2 [--blocks ...]`
+   writes `reports/pilot+dev2-<version>.md` and the model to `exports/models/`. `curve` refits on the
+   first 1k, 2.5k and 5k labels. Test needs `--test`.
+
 ## When a codebook ruling changes
 
 Bump the version in `codebook.md`, add a changelog line, then list the labels it could affect:
