@@ -17,6 +17,17 @@ How to add an entry:
 - **Why:** v1's prefix rule, ported from the Oklahoma notebook, never fired on the OSU export, so 6.7% of rows had a `merchant_norm` of processor plus one word and unrelated merchants collided (`SQ THE`: 36 names, 18 MCCs). That corrupts merchant history for the agent and the categorizer's merchant features.
 - **Rejected:** Keeping both changes under version 2: two normalizers would write rows under the same key.
 
+## 2026-12-14: Categorizer parked at `lgbm-v0+merchant_text+item_text+item_embed+cardholder_mcc`
+
+- **Decided:**
+  - **Current version:** `lgbm-v0+merchant_text+item_text+item_embed+cardholder_mcc`, 87.8% agreement with Haiku on the temporal folds (v0: 81.7%).
+  - **Dev check (human labels, pilot + dev2, 190 rows, population-weighted):** v0 83.4% ± 5.5, + n-grams 86.9%, + `item_embed` 85.1%, + `cardholder_mcc` 86.5% ± 5.1. Same rows: Haiku 84.2%, Sonnet 87.9%, Opus 88.2%. Exact McNemar per step: n-grams 6 rows only the reference right vs 11 only the variant (p = 0.33); `item_embed` 8 vs 5 (p = 0.58); `cardholder_mcc` 2 vs 5 (p = 0.45); v0 to the current version 6 vs 11 (p = 0.33). v0 was 82.3% before normalizer v2.
+  - **Reading:** the model matches or beats its teacher on human labels, but 190 rows resolve none of the steps. `item_embed` points the wrong way on dev, and on AMAZON in particular (6 of its 13 changed rows: 2 fixed, 4 broken), against 65 vs 31 on the temporal folds. Too few rows to overturn the cv result; consistent with the embedding learning Haiku's AMAZON habits where the codebook defaults unclear orders to office supplies. Recheck once more AMAZON and office / equipment / lab rows are hand-labeled.
+  - **Why park:** gains per feature block are shrinking (+3.3, +1.4, +1.4), the model already agrees with Haiku more than Haiku agrees with people, and dev cannot see a 2-point change. The next gains need labels: a codebook ruling on the office / equipment / lab boundary, more human dev labels, then possibly a Sonnet relabel of training rows.
+  - **Left open in plan 33:** the one-time test score waits for the test set to be labeled; the learning curve has not been rerun with the kept blocks; `cardholder_items` (earlier item descriptions) and LightGBM tuning wait for the label work.
+- **Rejected:** more feature blocks now. Their gains would be measured against Haiku, and the history blocks in particular may learn how Haiku used the cardholder's charges rather than the true category.
+
+
 ## 2026-12-11: `cardholder_mcc` block: what the cardholder usually buys
 
 - **Decided:**
