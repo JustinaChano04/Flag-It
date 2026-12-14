@@ -245,3 +245,8 @@ tools/
 .agents/
 anaconda_projects/
 receipts/
+
+# DVC: local-only files (config.local holds the MinIO keys)
+.dvc/config.local
+.dvc/tmp/
+.dvc/cache/
