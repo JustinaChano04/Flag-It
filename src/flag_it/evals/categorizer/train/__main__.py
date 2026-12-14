@@ -29,7 +29,14 @@ from flag_it.evals.categorizer.llm.store import read_llm_labels
 from flag_it.evals.categorizer.score import render_markdown, scored_frame, weighted_accuracy
 from flag_it.evals.categorizer.train import cv, explain
 from flag_it.evals.categorizer.train.baseline import MerchantMajority
-from flag_it.evals.categorizer.train.features import BLOCKS, Features
+from flag_it.evals.categorizer.train.features import (
+    BLOCKS,
+    Features,
+    cardholder_history,
+    embed_texts,
+    item_text,
+    merchant_history,
+)
 from flag_it.evals.categorizer.train.labels import training_frame
 from flag_it.evals.categorizer.train.model import LgbmCategorizer
 from flag_it.understand.categorize import load_lookup
@@ -50,7 +57,17 @@ def parse_blocks(text: str) -> list[str]:
     return names
 
 
-def build(kind: str, config: EvalConfig, blocks: list[str] = ()):
+def build(
+    kind: str,
+    config: EvalConfig,
+    blocks: list[str] = (),
+    history=None,
+    embeddings=None,
+    cardholder=None,
+):
+    """`history` (features.merchant_history) is needed only by the merchant_profile block,
+    `embeddings` (features.embed_texts) only by item_embed, `cardholder`
+    (features.cardholder_history) only by cardholder_mcc."""
     if kind == "baseline":
         return MerchantMajority()
     if kind == "lgbm":
@@ -60,13 +77,27 @@ def build(kind: str, config: EvalConfig, blocks: list[str] = ()):
             merchant_word_terms=config.train.merchant_word_terms,
             item_char_terms=config.train.item_char_terms,
             item_stop=(*config.generic_items, *config.unit_words),
+            history=history if "merchant_profile" in blocks else None,
+            embeddings=embeddings if "item_embed" in blocks else None,
+            embed_folds=config.train.embed_folds,
+            embed_c=config.train.embed_c,
+            seed=config.train.lgbm.seed,
+            cardholder=cardholder if "cardholder_mcc" in blocks else None,
             **{b: True for b in blocks},
         )
         return LgbmCategorizer(config.train.lgbm, features)
     raise ValueError(kind)
 
 
-def run_cv(kind: str, variants: list[str], train: pd.DataFrame, config: EvalConfig) -> Path:
+def run_cv(
+    kind: str,
+    variants: list[str],
+    train: pd.DataFrame,
+    config: EvalConfig,
+    history=None,
+    embeddings=None,
+    cardholder=None,
+) -> Path:
     s = config.train.cv
     # temporal folds are fixed, so one repeat; grouped folds reshuffle per repeat
     plans = {"temporal": (s.temporal_folds, 1), "grouped": (s.folds, s.repeats)}
@@ -84,7 +115,7 @@ def run_cv(kind: str, variants: list[str], train: pd.DataFrame, config: EvalConf
         for variant in variants:
             blocks = parse_blocks(variant)
             oof = cv.oof_predictions(
-                lambda: build(kind, config, blocks),
+                lambda: build(kind, config, blocks, history, embeddings, cardholder),
                 train,
                 scheme,
                 folds,
@@ -101,12 +132,22 @@ def run_cv(kind: str, variants: list[str], train: pd.DataFrame, config: EvalConf
     return out
 
 
-def run_explain(variant: str, train: pd.DataFrame, config: EvalConfig) -> Path:
+def run_explain(
+    variant: str,
+    train: pd.DataFrame,
+    config: EvalConfig,
+    history=None,
+    embeddings=None,
+    cardholder=None,
+) -> Path:
     s = config.train.cv
     blocks = parse_blocks(variant)
     version = build("lgbm", config, blocks).version
     oof, used, misled, pairs = explain.explain_folds(
-        lambda: build("lgbm", config, blocks), train, s.temporal_folds, n_jobs=s.n_jobs
+        lambda: build("lgbm", config, blocks, history, embeddings, cardholder),
+        train,
+        s.temporal_folds,
+        n_jobs=s.n_jobs,
     )
     # per-row output can name merchants, so it stays in exports/
     EXPLAIN_ROWS.mkdir(parents=True, exist_ok=True)
@@ -189,11 +230,27 @@ def main(argv: list[str] | None = None) -> None:
     lookup = load_lookup(rules)
     rows = prepare(read_raw(config.data_path), lookup, config)
     train = training_frame(rows, read_llm_labels(), config.train, config.llm.train_seed)
+    history = None
+    if "merchant_profile" in args.blocks or any("merchant_profile" in v for v in args.sets):
+        history = merchant_history(rows, (*config.generic_items, *config.unit_words))
+    embeddings = None
+    if "item_embed" in args.blocks or any("item_embed" in v for v in args.sets):
+        # training rows and every dev or test row, so any scored set finds its texts
+        stop = (*config.generic_items, *config.unit_words)
+        texts = pd.concat([train["ITEM_DESCR"], rows.loc[rows["split"] != "train", "ITEM_DESCR"]])
+        embeddings = embed_texts(
+            [item_text(i, stop) for i in texts.fillna("")], config.train.embed_model
+        )
+    cardholder = None
+    if "cardholder_mcc" in args.blocks or any("cardholder_mcc" in v for v in args.sets):
+        # the same window of earlier charges the LLM labeler saw
+        cardholder = cardholder_history(rows, config.history_size)
+    extras = (history, embeddings, cardholder)
     if args.command == "cv":
-        print(f"wrote {run_cv(args.model, args.sets, train, config)}")
+        print(f"wrote {run_cv(args.model, args.sets, train, config, *extras)}")
         return
     if args.command == "explain":
-        print(f"wrote {run_explain(args.sets[0], train, config)}")
+        print(f"wrote {run_explain(args.sets[0], train, config, *extras)}")
         return
     samples = pd.concat(pd.read_csv(SAMPLES / f"{s}.csv") for s in args.sets)
     targets = rows[rows["row_key"].isin(samples["row_key"])]
@@ -205,7 +262,9 @@ def main(argv: list[str] | None = None) -> None:
         )
 
     if args.command == "pair":
-        ref, variant = build(args.model, config).fit(train), build(args.model, config, blocks)
+        ref, variant = build(args.model, config).fit(train), build(
+            args.model, config, blocks, history, embeddings, cardholder
+        )
         variant.fit(train)
         print(f"{ref.version} (reference) vs {variant.version} on {'+'.join(args.sets)}")
         print(paired_dev(score(ref), score(variant)))
@@ -213,14 +272,16 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.command == "curve":
         for n in config.train.curve_sizes:
-            model = build(args.model, config, blocks).fit(train.head(n))
+            model = build(args.model, config, blocks, history, embeddings, cardholder).fit(
+                train.head(n)
+            )
             acc, margin, k = weighted_accuracy(score(model))
             print(
                 f"{args.model} on first {min(n, len(train))} labels: {100*acc:.1f}% ± {100*margin:.1f} (n={k})"
             )
         return
 
-    model = build(args.model, config, blocks).fit(train)
+    model = build(args.model, config, blocks, history, embeddings, cardholder).fit(train)
     path = save(model, train, config, lookup.version)
     suffix = "-no-j" if args.exclude_judgment else ""
     out = REPORTS / f"{'+'.join(args.sets)}-{model.version}{suffix}.md"

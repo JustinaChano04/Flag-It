@@ -231,6 +231,66 @@ def _variant_table(by_variant: dict[str, pd.DataFrame], with_sd: bool) -> list[s
     return lines
 
 
+def _added(ref: str, other: str) -> str:
+    """`other`'s name relative to the reference: the blocks it adds, or its full name."""
+    extra = [b for b in other.split("+") if b not in ref.split("+")]
+    gone = [b for b in ref.split("+") if b not in other.split("+")]
+    return f"`{other}`" if gone or not extra else "+ " + " + ".join(f"`{b}`" for b in extra)
+
+
+def _verdict(name: str, ref: pd.DataFrame, other: pd.DataFrame) -> str:
+    """One sentence: the accuracy and log-loss differences and whether their intervals exclude 0."""
+    d = paired_diff(ref, other)
+    point, low, high = (100 * x for x in d["accuracy"])
+    if low > 0:
+        acc = f"accuracy {point:+.1f} points [{low:+.1f}, {high:+.1f}], a gain beyond chance"
+    elif high < 0:
+        acc = f"accuracy {point:+.1f} points [{low:+.1f}, {high:+.1f}], a loss beyond chance"
+    else:
+        acc = f"accuracy {point:+.1f} points [{low:+.1f}, {high:+.1f}], not clearly different"
+    if "log_loss" not in d:
+        return f"{name}: {acc}."
+    point, low, high = d["log_loss"]
+    if high < 0:
+        ll = "more confident in the right answer (log-loss beyond chance)"
+    elif low > 0:
+        ll = "less confident in the right answer (log-loss beyond chance)"
+    else:
+        ll = "log-loss not clearly different"
+    return f"{name}: {acc}; {ll} ({point:+.3f})."
+
+
+def _verdicts(by_variant: dict[str, pd.DataFrame]) -> list[str]:
+    names = list(by_variant)
+    ref = by_variant[names[0]]
+    if len(names) < 2:
+        return []
+    out = ["", "**This run:**", ""]
+    for v in names[1:]:
+        out.append("- " + _verdict(_added(names[0], v), ref, by_variant[v]))
+    return out
+
+
+SCHEME_NOTES = {
+    "temporal": [
+        "## Temporal folds: predicting the next quarter",
+        "",
+        "Why: this is how the model runs in production, trained on the past and predicting the "
+        "next quarter. It is the main number. Each fold trains on every quarter before one quarter "
+        "and predicts that quarter, so no model sees a row dated after the rows it predicts.",
+    ],
+    "grouped": [
+        "## Grouped folds: merchants the model never saw",
+        "",
+        "Why: to test merchants the model has no rows for. Each fold holds out whole merchants. "
+        "The folds mix dates, so a feature that reads a merchant's history sees rows from around "
+        "the predicted ones and looks better here than it is; judge such features on the temporal "
+        "folds. The folds are reshuffled for each repeat; **± sd over repeats** is how much the "
+        "accuracy moves between reshuffles.",
+    ],
+}
+
+
 def render_markdown(
     model_kind: str,
     oofs: dict[str, dict[str, pd.DataFrame]],
@@ -239,38 +299,101 @@ def render_markdown(
 ) -> str:
     """`oofs[scheme][variant]`; the first variant is the reference the others are compared to.
     `designs[scheme]` is a short description of the scheme's folds, shown above its results."""
+    first = next(iter(oofs.values()))
+    names = list(first)
     lines = [
         f"# Cross-validation: {model_kind}",
         "",
-        "Scored on the Haiku training labels, weighted by label confidence: agreement with Haiku, "
-        "not human accuracy, so use it to rank variants. Δ is against the first variant, paired on "
-        "the same rows, with a 95% interval from resampling merchants; lower log-loss is better.",
+        "This report decides whether a feature is worth keeping: each variant is the same model "
+        "with different feature blocks, trained and tested on the same folds, and compared with "
+        f"the first variant, `{names[0]}` (the reference). The `explain` report shows where a "
+        "model fails and what it relies on; this one measures whether a change helps.",
+        "",
+        "## How to read it",
+        "",
+        "Rows are scored against the categories Claude Haiku assigned, not human labels, so the "
+        'numbers measure agreement with Haiku: use them to rank variants. A "best guess" label '
+        'counts less than a "sure" one.',
+        "",
+        "| Column | What it means |",
+        "|---|---|",
+        "| Accuracy | Share of rows where the predicted category matches the label. |",
+        "| Δ accuracy | The variant's accuracy minus the reference's, in percentage points, on the "
+        "same rows. |",
+        "| [low, high] | The range the true difference plausibly lies in (95% interval). If it "
+        "excludes 0, the difference is unlikely to be chance; if it includes 0, the data cannot "
+        "tell the variant from the reference. It comes from resampling whole merchants, because "
+        "rows at one merchant succeed or fail together: one merchant that improves can move many "
+        "rows at once. |",
+        "| Log-loss | How sure the model was of the labeled category: the average of −ln(probability "
+        "it gave that category); 0.693 is 50%, 0.105 is 90%. Lower is better. It also improves "
+        "when a right answer becomes more confident, which accuracy ignores. |",
+        "| Δ log-loss | The variant's log-loss minus the reference's; negative is better. |",
+        "",
+        "Each fold scheme has the same tables: all rows first, then slices of the rows, so a gain "
+        "can be traced to where it happens.",
+        "",
+        "## Summary",
+        "",
+        "| Variant | " + " | ".join(f"{s} Δ accuracy" for s in oofs) + " |",
+        "|---|" + "---|" * len(oofs),
     ]
+    for v in names[1:]:
+        cells = [_delta(oofs[s][names[0]], oofs[s][v])[0] for s in oofs]
+        lines.append(f"| {_added(names[0], v)} | " + " | ".join(cells) + " |")
+    if len(names) == 1:
+        lines.append(f"| `{names[0]}` | " + " | ".join("reference" for _ in oofs) + " |")
     for scheme, by_variant in oofs.items():
         ref = next(iter(by_variant.values()))
         with_sd = ref["repeat"].nunique() > 1
         lines += [
             "",
-            f"## {scheme}",
+            *SCHEME_NOTES.get(scheme, [f"## {scheme}"]),
             "",
             *designs[scheme],
             "",
+            "### All rows",
+            "",
             *_variant_table(by_variant, with_sd),
+            *_verdicts(by_variant),
         ]
         slices = {
-            "Merchant seen by the fold's model": lambda o: o[o["merchant_seen"]],
-            "Merchant new to the fold's model": lambda o: o[~o["merchant_seen"]],
-            f"Merchants with fewer than {small_merchant_rows} labeled rows": lambda o: small_merchants(
-                o, small_merchant_rows
+            "Merchants seen by the fold's model": (
+                lambda o: o[o["merchant_seen"]],
+                "Most production rows: the model trained on rows from the same merchant.",
+            ),
+            "Merchants new to the fold's model": (
+                lambda o: o[~o["merchant_seen"]],
+                "The model has only the merchant's name, MCC, amount and item text to go on.",
+            ),
+            f"Merchants with fewer than {small_merchant_rows} labeled rows": (
+                lambda o: small_merchants(o, small_merchant_rows),
+                "Small merchants, where little is known about the merchant. In the grouped "
+                "folds this is the realistic new-merchant number: a held-out AMAZON is never "
+                "new in production.",
             ),
         }
-        for title, pick in slices.items():
+        for title, (pick, why) in slices.items():
             part = pick(ref)
             if part.empty or len(part) == len(ref):
                 continue
-            lines += ["", f"{title} ({part['row_key'].nunique()} rows):", ""]
-            lines += _variant_table({v: pick(o) for v, o in by_variant.items()}, with_sd=False)
-        lines += ["", "| Variant | Text rows | Generic rows |", "|---|---|---|"]
+            sliced = {v: pick(o) for v, o in by_variant.items()}
+            lines += ["", f"### {title} ({part['row_key'].nunique()} rows)", "", why, ""]
+            lines += _variant_table(sliced, with_sd=False)
+            lines += _verdicts(sliced)
+        text_rows = ref.loc[ref["informative"], "row_key"].nunique()
+        generic_rows = ref.loc[~ref["informative"], "row_key"].nunique()
+        lines += [
+            "",
+            "### Item text that names something, against generic text",
+            "",
+            "Accuracy only. Generic item text is blank, a format phrase such as GENERAL PURCHASE, "
+            "or the merchant's own name; a feature that reads the item text can only help the "
+            "first column.",
+            "",
+            f"| Variant | Text rows ({text_rows}) | Generic rows ({generic_rows}) |",
+            "|---|---|---|",
+        ]
         for v, oof in by_variant.items():
             text, generic = oof[oof["informative"]], oof[~oof["informative"]]
             lines.append(

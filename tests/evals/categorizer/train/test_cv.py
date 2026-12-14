@@ -6,6 +6,7 @@ from flag_it.evals.categorizer.train.cv import (
     fold_indices,
     oof_predictions,
     paired_diff,
+    render_markdown,
     small_merchants,
     summarize,
 )
@@ -158,3 +159,35 @@ def test_paired_diff_sees_a_uniform_gain():
     d = paired_diff(a, b, n_boot=200, seed=0)
     assert d["accuracy"] == pytest.approx((1.0, 1.0, 1.0))
     assert d["log_loss"][2] < 0  # lower log-loss is better
+
+
+def _scored(correct, merchants=40):
+    n = len(correct)
+    return pd.DataFrame(
+        {
+            "repeat": 0,
+            "fold": 0,
+            "row_key": [f"k{i}" for i in range(n)],
+            "merchant_norm": [f"M{i % merchants}" for i in range(n)],
+            "merchant_seen": [i % 2 == 0 for i in range(n)],
+            "merchant_rows": 30,
+            "informative": [i % 3 == 0 for i in range(n)],
+            "true": "lodging",
+            "weight": 1.0,
+            "pred": ["lodging" if c else "meals_refreshments" for c in correct],
+            "p_true": [0.9 if c else 0.2 for c in correct],
+        }
+    )
+
+
+def test_report_names_added_blocks_and_says_whether_a_gain_is_beyond_chance():
+    ref = _scored([i % 2 == 0 for i in range(400)])  # 50% right
+    better = _scored([True] * 400)
+    oofs = {"temporal": {"lgbm-v0": ref, "lgbm-v0+item_text": better}}
+    text = render_markdown("lgbm", oofs, {"temporal": ["design"]}, 20)
+    assert "## Summary" in text and "| + `item_text` | +50.0" in text
+    assert "a gain beyond chance" in text and "more confident in the right answer" in text
+    same = render_markdown(
+        "lgbm", {"temporal": {"lgbm-v0": ref, "lgbm-v0+x": ref}}, {"temporal": []}, 20
+    )
+    assert "not clearly different" in same

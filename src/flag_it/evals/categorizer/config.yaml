@@ -50,6 +50,11 @@ train:
   merchant_char_terms: 500  # merchant_text block: most frequent char 2-4-grams kept
   merchant_word_terms: 300  # merchant_words block: most frequent words of the full name kept
   item_char_terms: 1000  # item_text block: most frequent char 2-4-grams of the item text kept
+  # item_embed block: sentence vectors of the item text -> logistic regression -> one probability
+  # per category; training rows get out-of-fold probabilities from embed_folds inner folds
+  embed_model: sentence-transformers/all-MiniLM-L6-v2
+  embed_folds: 5
+  embed_c: 10.0  # best of 1, 10, 100 by 5-fold accuracy of the logistic regression alone (2026-12-11)
   curve_sizes: [1000, 2500, 5000]
   lgbm: {n_estimators: 300, learning_rate: 0.05, num_leaves: 31, min_child_samples: 10, reg_lambda: 1.0, seed: 33}
   # reg_lambda: L2 on leaf values. Without it, softmax leaves with tiny hessians blow up and

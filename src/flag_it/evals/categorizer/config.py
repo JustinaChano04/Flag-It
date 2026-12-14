@@ -77,6 +77,9 @@ class TrainSettings(_Frozen):
     merchant_char_terms: int  # merchant_text block size
     merchant_word_terms: int  # merchant_words block size
     item_char_terms: int  # item_text block size
+    embed_model: str  # item_embed block: sentence model for the item text
+    embed_folds: int  # item_embed block: inner folds for the out-of-fold probabilities
+    embed_c: float  # item_embed block: inverse L2 strength of its logistic regression
     curve_sizes: list[int]
     lgbm: LgbmParams
     cv: CvSettings

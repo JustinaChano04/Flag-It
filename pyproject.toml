@@ -32,10 +32,14 @@ explore = [
     "matplotlib>=3.9",
     "jupyter>=1.0",
     "ipykernel>=6.29",
+    "scikit-learn>=1.5",
+    "umap-learn>=0.5",
+    "sentence-transformers>=3.0",
 ]
 eval = ["pandas>=2.1", "numpy>=1.26"]
 data = ["dvc[s3]>=3.50"]
 train = ["pandas>=2.1", "numpy>=1.26", "scikit-learn>=1.5", "lightgbm>=4.5"]
+embed = ["sentence-transformers>=3.0"]  # the categorizer's item_embed block
 
 [tool.setuptools.packages.find]
 where = ["src"]

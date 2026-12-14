@@ -4,6 +4,7 @@ import pytest
 
 from flag_it.evals.categorizer.train.explain import (
     by_group,
+    describe,
     explain_folds,
     group_of,
     interaction_gain,
@@ -34,6 +35,26 @@ def test_features_map_to_their_groups():
     ]
     with pytest.raises(ValueError):
         group_of("something_else")
+
+
+def test_features_are_described_with_how_their_text_is_cut():
+    assert describe("ichr__AIR") == (
+        'Item text: a word starting with "AIR"',
+        "4-character chunk `␣AIR`",
+    )
+    assert describe("ichr_AIR") == (
+        'Item text: "AIR" anywhere in a word',
+        "3-character chunk `AIR`",
+    )
+    assert describe("mchr_S_") == ('Merchant name: a word ending in "S"', "2-character chunk `S␣`")
+    assert describe("mchr__AB_")[0] == 'Merchant name: the whole word "AB"'
+    assert describe("item_room") == ('Item text: the word "ROOM"', "whole word")
+    assert describe("mcc") == ("Merchant category code", "one value per code")
+    assert describe("chist_lodging")[0] == "Cardholder's last 10 charges: share in lodging"
+    assert describe("iemb_lodging") == (
+        "Item text embedding: looks like lodging",
+        "category probability",
+    )
 
 
 def test_interaction_gain_credits_each_split_to_the_features_above_it():
