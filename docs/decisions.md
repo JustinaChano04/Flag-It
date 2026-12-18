@@ -117,6 +117,21 @@ How to add an entry:
   - 120: closest to the existing style, but long lines are harder to read side by side.
   - Ruff format: not used elsewhere in the project, and black is what was asked for.
 
+## 2026-11-24: A developer trace page, kept outside the pipeline code
+
+- **Decided:**
+  - A live page (`#/dev` in `web/`) that shows one transaction moving through every stage: the rows each stage saved, each job's queue, start, retry, failure and finish, and the agent's conversation. It is for developers, read-only, and exists only when `FLAG_IT_DEV_TOOLS=1`; otherwise the `/dev/*` routes are not mounted.
+  - Stage results are read from Postgres. Job and agent events go to a Redis stream per transaction (`flag_it:trace:<txn_id>`), deleted 24 hours after its last event, capped in length, with each event cut at 64 KB. Invalid intake items, which have no transaction, go to a short list of their own. Writing an event never raises.
+  - Everything lives in `src/flag_it/devtrace/` and `web/src/dev/`. The pipeline code is unchanged: the API wraps the two queue dependencies and reads intake responses in a middleware; a separate worker class, `flag_it.devtrace.worker.DevWorkerSettings`, wraps each job, the queue and the model client. `api.py`, `App.tsx` and `route.ts` gain one hook each.
+  - The page polls once a second while the transaction is moving and every 5 seconds once it has a route. A sweep appears on a trace only when it acts on that transaction.
+- **Why:** The database shows a run's route but not how it got there. In the plan 21 smoke test, five failed agent calls and their error were visible only in the worker log, and Arq keeps a job's result for 60 seconds. A per-transaction view of jobs and data makes the pipeline debuggable without reading logs.
+- **Rejected:**
+  - Events in a Postgres table: needs a migration and a contract record for data that only matters while debugging. Revisit if the history must survive a Redis restart.
+  - OpenTelemetry and Jaeger: good for timing, poor at showing the data each stage saw. A later monitoring plan can still add them.
+  - Hooks inside the intake, receipt, worker and agent code: spreads dev-only code through the pipeline.
+  - Server-sent events: polling a local database once a second is enough.
+
+
 ## 2026-11-20: Orchestrator: chained jobs, handlers that return jobs, and sweeps in the worker
 
 - **Decided:**

@@ -1,0 +1,59 @@
+/* Developer trace page. Uses the app's colour tokens from styles.css. */
+main:has(.trace-page) { max-width: none; }
+.trace-page { display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: start; }
+@media (max-width: 800px) { .trace-page { grid-template-columns: 1fr; } }
+
+.recent { position: sticky; top: 12px; max-height: calc(100vh - 80px); overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.recent ul { list-style: none; margin: 0 0 14px; padding: 0; }
+.recent li a { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 6px 8px; border-radius: 6px; color: var(--fg); text-decoration: none; }
+.recent li a:hover { background: var(--bg); }
+.recent li.sel a { background: var(--bg); outline: 1px solid var(--accent); }
+.recent .m { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.recent .a { text-align: right; font-variant-numeric: tabular-nums; }
+.recent .meta { color: var(--muted); font-size: 0.8em; }
+.recent .stage { justify-self: end; }
+.rejected li { font-size: 0.85em; padding: 4px 0; color: var(--bad); }
+
+.stage { display: inline-block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; border-radius: 999px; padding: 1px 8px; background: var(--line); color: var(--fg); }
+.stage-understand, .stage-decide, .stage-investigate { background: var(--accent); color: var(--card); }
+.stage-auto_approve, .stage-agent_approve { background: var(--good-bg); color: var(--good); }
+.stage-flag, .stage-agent_flag { background: var(--bad-bg); color: var(--bad); }
+.stage-human_review { background: var(--warn-bg); color: var(--warn); }
+
+.trace-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.trace-head code { color: var(--muted); font-size: 0.8em; }
+.live { margin: 0 0 6px; }
+
+.run { border-top: 1px dashed var(--line); margin-top: 14px; padding-top: 10px; }
+.run.older { opacity: 0.7; }
+
+ol.steps { list-style: none; margin: 10px 0; padding: 0; }
+.step { display: grid; grid-template-columns: 18px 1fr; gap: 10px; position: relative; padding-bottom: 10px; }
+.step:not(:last-child)::before { content: ""; position: absolute; left: 8px; top: 18px; bottom: 0; width: 2px; background: var(--line); }
+.step .dot { width: 14px; height: 14px; border-radius: 50%; margin-top: 4px; border: 2px solid var(--line); background: var(--card); box-sizing: border-box; }
+.step .body { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; min-width: 0; }
+.step .head .status { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-left: 6px; }
+.step .summary { margin-top: 2px; }
+.st-done .dot { background: var(--good); border-color: var(--good); }
+.st-running .dot { background: var(--accent); border-color: var(--accent); animation: pulse 1s ease-in-out infinite; }
+.st-retrying .dot { background: var(--warn); border-color: var(--warn); animation: pulse 1s ease-in-out infinite; }
+.st-retrying .body { border-color: var(--warn); }
+.st-failed .dot { background: var(--bad); border-color: var(--bad); }
+.st-failed .body { border-color: var(--bad); }
+.st-skipped { opacity: 0.55; }
+.st-running .status, .st-retrying .status { color: var(--warn); font-weight: 700; }
+@keyframes pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .step .dot { animation: none !important; } }
+
+ul.events { list-style: none; margin: 6px 0 0; padding: 0; font-size: 0.85em; }
+.ev { padding: 1px 0; }
+.ev .t { color: var(--muted); font-variant-numeric: tabular-nums; }
+.ev-job-retry b, .ev-job-failed b { color: var(--bad); }
+.err { color: var(--bad); font-family: ui-monospace, monospace; font-size: 0.85em; white-space: pre-wrap; word-break: break-word; }
+details { margin-top: 4px; }
+details > summary { cursor: pointer; color: var(--muted); font-size: 0.85em; }
+pre.json { margin: 4px 0; padding: 8px; max-height: 360px; overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; font-size: 0.78rem; white-space: pre-wrap; word-break: break-word; }
+.convo .turn { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; margin: 6px 0; }
+.convo .agent-reply { border-color: var(--accent); }
+.convo .agent-error { border-color: var(--bad); }
+.log { margin-top: 18px; }
