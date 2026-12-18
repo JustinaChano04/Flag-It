@@ -21,7 +21,7 @@ from flag_it.workers import settings as worker
 from flag_it.workers.settings import WorkerSettings
 from tests.conftest import reset_schema
 from tests.decide.agent.fakes import ScriptedClient, submit, verdict
-from tests.pipeline.helpers import RULES, RecordingQueue, context
+from tests.pipeline.helpers import RULES, RecordingQueue, context, judgeable
 from tests.understand.test_stage import CONFIG
 from flag_it.contracts.rules import load_rules
 from flag_it.understand.categorize import load_lookup
@@ -136,7 +136,7 @@ def test_a_failure_on_the_last_try_ends_the_run_in_human_review(conn):
 def test_one_transaction_is_driven_from_understand_to_a_route(conn):
     save_example_transaction(conn)
     queue = RecordingQueue()
-    llm_ids = [c.id for _, c in RULES.checks_for("meals_refreshments", CheckMethod.LLM)]
+    llm_ids = judgeable()
     ctx = base_ctx(
         conn,
         queue=queue,

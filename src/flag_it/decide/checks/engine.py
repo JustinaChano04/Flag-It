@@ -11,6 +11,9 @@
 - A check with `timing` reports a finding as pending until its deadline passes, then as fail.
 - A checker that raises reports not_evaluated and is logged; the other checks still run.
 - Gates (role: gate) only decide whether the checks that name them in `when` run. Never flags.
+- The llm checks the agent judges follow the same two rules (llm_checks_to_judge): one that needs
+  an input this deployment doesn't have is left out, and so is one whose gate found nothing or was
+  skipped.
 - Flags from code score 1.0, take severity from the rule, and get an ID derived from the run and
   the check, so running the same snapshot for the same run twice gives the same flags.
 """
@@ -75,7 +78,7 @@ def _missing_receipt() -> Citation:
     return field("receipt", None, "missing input: receipt")
 
 
-def _gate_allows(
+def gate_allows(
     check: Check, gates: Mapping[str, bool | None], skipped: set[str]
 ) -> bool | None | str:
     """Whether a dependent check runs: True, False (not applicable), None (can't tell), or 'skipped'."""
@@ -93,6 +96,24 @@ def _gate_allows(
     if any(value is None for value in found):
         return None
     return False
+
+
+def llm_checks_to_judge(
+    rules: RuleSet, category: str, deployment: Deployment, outcome: RuleCheckOutcome
+) -> list[str]:
+    """The llm checks for the agent, in rules-file order: those that apply to the category, minus
+    any that needs an input this deployment doesn't have, or whose gate found nothing or was itself
+    skipped. A gate that couldn't tell leaves its check in, so the agent decides it."""
+    skipped = set(outcome.skipped)
+    ids = []
+    for _, check in rules.checks_for(category, CheckMethod.LLM):
+        if deployment.missing(check):
+            continue
+        allowed = gate_allows(check, outcome.gates, skipped)
+        if allowed == "skipped" or allowed is False:
+            continue
+        ids.append(check.id)
+    return ids
 
 
 def _evaluate(
@@ -206,7 +227,7 @@ def run_rule_checks(
         if deployment.missing(check):
             skipped.append(check.id)
             continue
-        allowed = _gate_allows(check, gates, set(skipped))
+        allowed = gate_allows(check, gates, set(skipped))
         if allowed == "skipped":
             skipped.append(check.id)
             continue
