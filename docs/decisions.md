@@ -8,6 +8,14 @@ How to add an entry:
 - Keep each entry to a few lines.
 - If a later decision changes an earlier one, say so in both entries.
 
+## 2026-12-18: A stand-in judge for running the pipeline without a model
+
+`FLAG_IT_JUDGE_MODEL=stand-in` makes the worker use `StandInClient` (`src/flag_it/decide/agent/stand_in.py`), which calls no model. It makes two tool calls, then answers every check with citations that resolve. Each transaction gets all pass, one fail or one unsure, picked from a hash of the request, so a batch reaches every agent route and a rerun gives the same answer.
+
+Why: checking that the pipeline runs end to end on real data should not cost API money each time. Its verdicts mean nothing; whether the judge is right is a question for a judge eval set with a real model.
+
+Rejected: answering unsure everywhere (every run would go to human review, so agent_approve and agent_flag would never run); a local open model for this purpose (slower and needs a server, for answers that are not used).
+
 ## 2026-12-18: The agent is given only the llm checks this deployment can run
 
 - **Decided:**
