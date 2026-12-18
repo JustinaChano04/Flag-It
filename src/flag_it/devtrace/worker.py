@@ -30,7 +30,9 @@ Job = Callable[..., Awaitable[None]]
 
 def _decision_txn(ctx: dict, decision_id: str) -> UUID | None:
     with ctx["connect"]() as conn:
-        row = conn.execute("SELECT txn_id FROM decision_run WHERE decision_id = %s", (decision_id,)).fetchone()
+        row = conn.execute(
+            "SELECT txn_id FROM decision_run WHERE decision_id = %s", (decision_id,)
+        ).fetchone()
     return row["txn_id"] if row else None
 
 
@@ -46,20 +48,35 @@ def traced(name: str, job: Job) -> Job:
         ctx = {**ctx, "queue": TracingStageQueue(ctx["queue"], by=name, txn_id=txn_id)}
         if name == INVESTIGATE and txn_id is not None and "llm" in ctx and "decision_id" in payload:
             ctx["llm"] = TracingClient(ctx["llm"], txn_id, payload["decision_id"])
-        common = {"job": name, "job_id": ctx.get("job_id"), "try": ctx.get("job_try", 1),
-                  "max_tries": ctx.get("max_tries"), "payload": payload}  # every event says which run it is for
+        common = {
+            "job": name,
+            "job_id": ctx.get("job_id"),
+            "try": ctx.get("job_try", 1),
+            "max_tries": ctx.get("max_tries"),
+            "payload": payload,
+        }  # every event says which run it is for
         events.emit(txn_id, "job.started", **common)
         started = time.monotonic()
         try:
             await job(ctx, payload)
         except Retry as retry:
             cause = retry.__cause__
-            events.emit(txn_id, "job.retry", **common, defer_seconds=_seconds(retry.defer_score),
-                        error=f"{type(cause).__name__}: {cause}" if cause else None)
+            events.emit(
+                txn_id,
+                "job.retry",
+                **common,
+                defer_seconds=_seconds(retry.defer_score),
+                error=f"{type(cause).__name__}: {cause}" if cause else None,
+            )
             raise
         except Exception as error:
-            events.emit(txn_id, "job.failed", **common, error=f"{type(error).__name__}: {error}",
-                        seconds=round(time.monotonic() - started, 3))
+            events.emit(
+                txn_id,
+                "job.failed",
+                **common,
+                error=f"{type(error).__name__}: {error}",
+                seconds=round(time.monotonic() - started, 3),
+            )
             raise
         events.emit(txn_id, "job.finished", **common, seconds=round(time.monotonic() - started, 3))
 
@@ -86,10 +103,18 @@ async def sweep_stuck_runs(ctx: dict) -> None:
     def end_stuck(conn, now):
         ended: list[DecisionRun] = list(sweeps.stuck_runs(conn, now, real.PIPELINE))
         for run in ended:
-            real.log.error("run %s for %s had no route after %d minutes: sent to human_review",
-                           run.decision_id, run.txn_id, real.PIPELINE.stuck_after_minutes)
-            events.emit(run.txn_id, "sweep.ended_stuck_run", decision_id=str(run.decision_id),
-                        stuck_after_minutes=real.PIPELINE.stuck_after_minutes)
+            real.log.error(
+                "run %s for %s had no route after %d minutes: sent to human_review",
+                run.decision_id,
+                run.txn_id,
+                real.PIPELINE.stuck_after_minutes,
+            )
+            events.emit(
+                run.txn_id,
+                "sweep.ended_stuck_run",
+                decision_id=str(run.decision_id),
+                stuck_after_minutes=real.PIPELINE.stuck_after_minutes,
+            )
         return ()
 
     await real._sweep(ctx, end_stuck)
@@ -109,8 +134,14 @@ class DevWorkerSettings:
     ]
     cron_jobs = [
         cron(traced_sweep("due_reruns", real.sweep_due_reruns), name="sweep_due_reruns"),
-        cron(traced_sweep("unrun_transactions", real.sweep_unrun_transactions), name="sweep_unrun_transactions"),
-        cron(traced_sweep("unread_receipts", real.sweep_unread_receipts), name="sweep_unread_receipts"),
+        cron(
+            traced_sweep("unrun_transactions", real.sweep_unrun_transactions),
+            name="sweep_unrun_transactions",
+        ),
+        cron(
+            traced_sweep("unread_receipts", real.sweep_unread_receipts),
+            name="sweep_unread_receipts",
+        ),
         cron(traced_sweep("lost_receipts", real.sweep_lost_receipts), name="sweep_lost_receipts"),
         cron(sweep_stuck_runs, name="sweep_stuck_runs"),
     ]

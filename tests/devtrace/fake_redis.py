@@ -35,10 +35,10 @@ class FakeRedis:
         self.lists[key].insert(0, _b(value))
 
     def ltrim(self, key, start, end):
-        self.lists[key] = self.lists[key][start:end + 1]
+        self.lists[key] = self.lists[key][start : end + 1]
 
     def lrange(self, key, start, end):
-        return self.lists[key][start:end + 1]
+        return self.lists[key][start : end + 1]
 
 
 class BrokenRedis(FakeRedis):

@@ -31,7 +31,13 @@ class TracingReceiptQueue:
     def enqueue_read_receipt(self, job: ReadReceiptJob) -> None:
         self._inner.enqueue_read_receipt(job)
         events.emit(job.txn_id, "receipt.uploaded", receipt_id=str(job.receipt_id))
-        events.emit(job.txn_id, "job.queued", job="read_receipt", job_id=f"read_receipt:{job.receipt_id}", by="api")
+        events.emit(
+            job.txn_id,
+            "job.queued",
+            job="read_receipt",
+            job_id=f"read_receipt:{job.receipt_id}",
+            by="api",
+        )
 
 
 def _record_intake(body: dict) -> None:
@@ -40,7 +46,11 @@ def _record_intake(body: dict) -> None:
         if item.get("status") == "invalid":
             events.reject(item)
         else:
-            events.emit(item.get("txn_id"), f"intake.{item.get('status')}", external_id=item.get("external_id"))
+            events.emit(
+                item.get("txn_id"),
+                f"intake.{item.get('status')}",
+                external_id=item.get("external_id"),
+            )
 
 
 def install(app: FastAPI) -> None:
@@ -51,12 +61,20 @@ def install(app: FastAPI) -> None:
     @app.middleware("http")
     async def trace_intake(request: Request, call_next):
         response = await call_next(request)
-        if request.method != "POST" or not INTAKE_PATHS.match(request.url.path) or response.status_code != 202:
+        if (
+            request.method != "POST"
+            or not INTAKE_PATHS.match(request.url.path)
+            or response.status_code != 202
+        ):
             return response
         body = b"".join([chunk async for chunk in response.body_iterator])
         try:
             _record_intake(json.loads(body))
         except Exception:  # a trace is never worth a failed request
             pass
-        return Response(body, status_code=response.status_code, headers=dict(response.headers),
-                        media_type=response.media_type)
+        return Response(
+            body,
+            status_code=response.status_code,
+            headers=dict(response.headers),
+            media_type=response.media_type,
+        )

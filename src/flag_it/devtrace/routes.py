@@ -24,7 +24,9 @@ def status() -> dict[str, Any]:
 
 
 @router.get("/transactions")
-def list_transactions(conn: DbConn, limit: Annotated[int, Query(ge=1, le=200)] = 50) -> dict[str, Any]:
+def list_transactions(
+    conn: DbConn, limit: Annotated[int, Query(ge=1, le=200)] = 50
+) -> dict[str, Any]:
     return {"items": recent(conn, limit)}
 
 

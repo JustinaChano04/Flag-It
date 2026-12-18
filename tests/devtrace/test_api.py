@@ -70,7 +70,9 @@ def test_unknown_transaction_is_404(client):
 
 def test_a_decided_transaction_shows_its_runs_flags_and_snapshot(client, conn):
     seed(conn)
-    txn_id = conn.execute("SELECT txn_id FROM decision_run JOIN flag USING (txn_id) LIMIT 1").fetchone()["txn_id"]
+    txn_id = conn.execute(
+        "SELECT txn_id FROM decision_run JOIN flag USING (txn_id) LIMIT 1"
+    ).fetchone()["txn_id"]
     trace = client.get(f"/dev/transactions/{txn_id}/trace").json()
     assert trace["runs"] and trace["runs"][0]["snapshot"]["payload"]
     assert any(run["flags"] for run in trace["runs"])

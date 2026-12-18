@@ -104,8 +104,14 @@ def read_events(txn_id: UUID | str) -> list[dict[str, Any]] | None:
     events = []
     for event_id, fields in entries:
         fields = {k.decode(): v.decode() for k, v in fields.items()}
-        events.append({"id": event_id.decode(), "kind": fields["kind"], "at": fields["at"],
-                       "data": json.loads(fields["data"])})
+        events.append(
+            {
+                "id": event_id.decode(),
+                "kind": fields["kind"],
+                "at": fields["at"],
+                "data": json.loads(fields["data"]),
+            }
+        )
     return events
 
 

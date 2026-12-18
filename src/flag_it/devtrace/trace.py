@@ -35,32 +35,56 @@ def build_trace(conn: Conn, txn_id: UUID) -> Row | None:
     if txn is None:
         return None
     raw = _one(conn, "SELECT * FROM raw_transaction WHERE raw_id = %s", txn["raw_id"])
-    normalized = _all(conn, "SELECT * FROM normalized_transaction WHERE txn_id = %s ORDER BY created_at", txn_id)
-    categories = _all(conn, "SELECT * FROM category_result WHERE txn_id = %s ORDER BY created_at", txn_id)
-    anomalies = _all(conn, "SELECT * FROM anomaly_result WHERE txn_id = %s ORDER BY created_at", txn_id)
+    normalized = _all(
+        conn, "SELECT * FROM normalized_transaction WHERE txn_id = %s ORDER BY created_at", txn_id
+    )
+    categories = _all(
+        conn, "SELECT * FROM category_result WHERE txn_id = %s ORDER BY created_at", txn_id
+    )
+    anomalies = _all(
+        conn, "SELECT * FROM anomaly_result WHERE txn_id = %s ORDER BY created_at", txn_id
+    )
 
     files = _all(conn, "SELECT * FROM receipt_file WHERE txn_id = %s ORDER BY uploaded_at", txn_id)
-    extractions = _all(conn, "SELECT * FROM receipt_extraction WHERE txn_id = %s ORDER BY created_at", txn_id)
-    receipts = [{"file": f, "extractions": [e for e in extractions if e["receipt_id"] == f["receipt_id"]]}
-                for f in files]
+    extractions = _all(
+        conn, "SELECT * FROM receipt_extraction WHERE txn_id = %s ORDER BY created_at", txn_id
+    )
+    receipts = [
+        {"file": f, "extractions": [e for e in extractions if e["receipt_id"] == f["receipt_id"]]}
+        for f in files
+    ]
 
-    snapshots = {s["snapshot_id"]: s for s in
-                 _all(conn, "SELECT * FROM combined_expense_snapshot WHERE txn_id = %s", txn_id)}
+    snapshots = {
+        s["snapshot_id"]: s
+        for s in _all(conn, "SELECT * FROM combined_expense_snapshot WHERE txn_id = %s", txn_id)
+    }
     flags = _all(conn, "SELECT * FROM flag WHERE txn_id = %s ORDER BY check_id", txn_id)
-    verdicts = _all(conn, "SELECT v.* FROM agent_verdict v JOIN decision_run r USING (decision_id) "
-                          "WHERE r.txn_id = %s ORDER BY v.check_id", txn_id)
-    reviews = _all(conn, "SELECT o.* FROM review_outcome o JOIN decision_run r USING (decision_id) "
-                         "WHERE r.txn_id = %s ORDER BY o.created_at", txn_id)
+    verdicts = _all(
+        conn,
+        "SELECT v.* FROM agent_verdict v JOIN decision_run r USING (decision_id) "
+        "WHERE r.txn_id = %s ORDER BY v.check_id",
+        txn_id,
+    )
+    reviews = _all(
+        conn,
+        "SELECT o.* FROM review_outcome o JOIN decision_run r USING (decision_id) "
+        "WHERE r.txn_id = %s ORDER BY o.created_at",
+        txn_id,
+    )
     runs = []
-    for run in _all(conn, "SELECT * FROM decision_run WHERE txn_id = %s ORDER BY created_at DESC", txn_id):
+    for run in _all(
+        conn, "SELECT * FROM decision_run WHERE txn_id = %s ORDER BY created_at DESC", txn_id
+    ):
         did = run["decision_id"]
-        runs.append({
-            "run": run,
-            "snapshot": snapshots.get(run["snapshot_id"]),
-            "flags": [f for f in flags if f["decision_id"] == did],
-            "agent_verdicts": [v for v in verdicts if v["decision_id"] == did],
-            "reviews": [o for o in reviews if o["decision_id"] == did],
-        })
+        runs.append(
+            {
+                "run": run,
+                "snapshot": snapshots.get(run["snapshot_id"]),
+                "flags": [f for f in flags if f["decision_id"] == did],
+                "agent_verdicts": [v for v in verdicts if v["decision_id"] == did],
+                "reviews": [o for o in reviews if o["decision_id"] == did],
+            }
+        )
 
     trace_events = events.read_events(txn_id)
     latest = runs[0]["run"] if runs else None
@@ -79,7 +103,9 @@ def build_trace(conn: Conn, txn_id: UUID) -> Row | None:
 
 def recent(conn: Conn, limit: int = 50) -> list[Row]:
     """The newest transactions, with where each one is now."""
-    rows = _all(conn, """
+    rows = _all(
+        conn,
+        """
         SELECT t.txn_id, t.created_at, r.merchant_name, r.amount, r.source, r.external_id, r.source_file,
                EXISTS (SELECT 1 FROM category_result c WHERE c.txn_id = t.txn_id) AS understood,
                latest.route, latest.decision_id IS NOT NULL AS has_run, latest.created_at AS run_at,
@@ -92,7 +118,9 @@ def recent(conn: Conn, limit: int = 50) -> list[Row]:
         ) latest ON true
         ORDER BY t.created_at DESC
         LIMIT %s
-    """, limit)
+    """,
+        limit,
+    )
     for row in rows:
         row["stage"] = stage(row.pop("understood"), row["route"], row.pop("has_run"))
     return rows

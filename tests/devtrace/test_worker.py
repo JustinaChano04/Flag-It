@@ -17,7 +17,13 @@ from tests.pipeline.helpers import RecordingQueue
 
 
 def ctx(**extra):
-    return {"queue": RecordingQueue(), "job_id": "understand:x", "job_try": 1, "max_tries": 5, **extra}
+    return {
+        "queue": RecordingQueue(),
+        "job_id": "understand:x",
+        "job_try": 1,
+        "max_tries": 5,
+        **extra,
+    }
 
 
 def test_arq_sees_the_same_settings_as_the_real_worker():
@@ -56,8 +62,13 @@ def test_a_retry_records_its_cause(redis):
         asyncio.run(traced("investigate", job)(ctx(), {"txn_id": str(txn)}))
     retry = events.read_events(txn)[-1]
     assert retry["kind"] == "job.retry"
-    assert retry["data"]["error"] == "RuntimeError: auth failed" and retry["data"]["defer_seconds"] == 30
-    assert retry["data"]["payload"] == {"txn_id": str(txn)}  # so the page can tell which run it belongs to
+    assert (
+        retry["data"]["error"] == "RuntimeError: auth failed"
+        and retry["data"]["defer_seconds"] == 30
+    )
+    assert retry["data"]["payload"] == {
+        "txn_id": str(txn)
+    }  # so the page can tell which run it belongs to
 
 
 def test_a_failure_is_recorded_and_raised(redis):
@@ -86,14 +97,26 @@ class Scripted:
 
 def test_the_agent_conversation_is_recorded_once_per_message(redis):
     txn, decision = uuid4(), uuid4()
-    client = TracingClient(Scripted(Reply(tool_uses=(ToolUse("t1", "merchant_history", {}),)), Reply(text="done")),
-                           txn, decision)
+    client = TracingClient(
+        Scripted(Reply(tool_uses=(ToolUse("t1", "merchant_history", {}),)), Reply(text="done")),
+        txn,
+        decision,
+    )
     first = [Message("user", "judge this")]
     reply = client.complete(system="SYS", messages=first, tools=())
-    second = [*first, Message("assistant", "", reply.tool_uses), Message("user", text="tool result")]
+    second = [
+        *first,
+        Message("assistant", "", reply.tool_uses),
+        Message("user", text="tool result"),
+    ]
     client.complete(system="SYS", messages=second, tools=())
     got = events.read_events(txn)
-    assert [e["kind"] for e in got] == ["agent.request", "agent.reply", "agent.request", "agent.reply"]
+    assert [e["kind"] for e in got] == [
+        "agent.request",
+        "agent.reply",
+        "agent.request",
+        "agent.reply",
+    ]
     assert got[0]["data"]["system"] == "SYS" and len(got[0]["data"]["messages"]) == 1
     assert [m["text"] for m in got[2]["data"]["messages"]] == ["tool result"]  # only what is new
     assert got[1]["data"]["tool_uses"][0]["name"] == "merchant_history"
@@ -112,6 +135,7 @@ def test_a_queued_job_without_a_txn_id_is_recorded_on_the_queuing_job(redis):
 
     async def job(context, payload):
         from flag_it.pipeline.jobs import investigate_spec
+
         context["queue"].enqueue(investigate_spec(uuid4(), uuid4(), ("OSU-PRH-05a",)))
 
     asyncio.run(traced("decide", job)(ctx(), {"txn_id": str(txn)}))

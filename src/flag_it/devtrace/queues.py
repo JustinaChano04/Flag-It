@@ -13,7 +13,13 @@ class TracingStageQueue:
 
     def enqueue(self, spec: JobSpec) -> None:
         self._inner.enqueue(spec)
-        events.emit(spec.payload.get("txn_id") or self.txn_id, "job.queued", job=spec.name, job_id=spec.job_id, by=self.by)
+        events.emit(
+            spec.payload.get("txn_id") or self.txn_id,
+            "job.queued",
+            job=spec.name,
+            job_id=spec.job_id,
+            by=self.by,
+        )
 
     def close(self) -> None:
         close = getattr(self._inner, "close", None)
