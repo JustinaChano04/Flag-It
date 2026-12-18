@@ -159,6 +159,7 @@ export interface NormalizedTransaction {
   amount: string;
   business_purpose?: string | null;
   cardholder_id: string;
+  item_descr?: string | null;
   mcc_code?: string | null;
   mcc_description: string;
   merchant_norm: string;
