@@ -8,6 +8,18 @@ How to add an entry:
 - Keep each entry to a few lines.
 - If a later decision changes an earlier one, say so in both entries.
 
+## 2026-12-18: The agent is given only the llm checks this deployment can run
+
+- **Decided:**
+  - `llm_checks_to_judge` (in `decide/checks/engine.py`) picks the agent's llm checks with the code checks' two rules. A check that needs an input missing from `inputs.yaml` is left out. A check with `when` is left out when its gate found nothing or was itself skipped. A gate that couldn't tell leaves its check in, so the agent decides it. The engine's `gate_allows` is now public, so code and llm checks share one gate rule.
+  - Today that leaves out OSU-GEN-05b, OSU-GEN-09a, OSU-RST-02a, OSU-RST-03b, OSU-RST-05b, OSU-RST-10b, OSU-TRV-13d, OSU-TRV-14a and OSU-TRV-15a (Works, HR, AIRS or food-guidelines data). OSU-SPL-01c is left out unless a split-purchase gate fires. A meals transaction goes from 14 llm checks to 8. Adding an input to `inputs.yaml` brings its checks back, with no change to the rules.
+  - A check that needs a deployed input this transaction lacks, such as OSU-GEN-10a without a receipt, is still sent. The agent sees the receipt is missing and can still catch a sign in the item text.
+  - This changes the 2026-12-03 entry: the agent judges every llm check that applies *and that this deployment can run*.
+- **Why:** OSU-GEN-05b's violation is "purpose is missing", and the export never has one, so it would have failed nearly every transaction in every category. The other checks would mostly answer "unclear: X is not known" and send runs to review for data the deployment doesn't have. Code checks already skip these. llm checks didn't, because `_investigation_checks` listed every llm check for the category.
+- **Rejected:**
+  - Rewording each criterion so it passes without its input: the rule then reads wrong once the input exists, and nine checks drift instead of one rule.
+  - Leaving out a check whenever this transaction lacks one of its inputs: no receipt is the common case, and the agent can still judge from the item text.
+
 ## 2026-12-18: Normalizer version 3: card-processor prefixes without "*"
 
 - **Decided:**
@@ -20,7 +32,7 @@ How to add an entry:
 ## 2026-12-03: The agent judges every llm check, and intent checks pass unless there is a sign
 
 - **Decided:**
-  - The agent judges every `llm` check that applies to the transaction's category, as `contracts.md` step 7 already says. A check's `screen` stays a hint shown to the agent, not a filter that drops the check.
+  - The agent judges every `llm` check that applies to the transaction's category, as `contracts.md` step 7 already says. (Changed 2026-12-18: only the llm checks whose inputs are deployed and whose gate allows them.) A check's `screen` stays a hint shown to the agent, not a filter that drops the check.
   - Checks about intent (who a purchase was for, or why) report `unclear` only when the item text, merchant, receipt or purpose gives a sign of the problem and nothing explains it. "Not stated" alone is not a sign. Reworded: OSU-GEN-06a, OSU-PRH-10b, OSU-PRH-18a, OSU-PRH-20b, OSU-RST-10b, OSU-RST-11a, OSU-TRV-12b.
 - **Why:** Intent can't be seen in a transaction, and the public data has no business purpose or receipt. Worded as "unclear when the recipient or purpose is not stated", these checks matched almost every transaction and would have sent most of them to review. The agent runs once per transaction whatever the number of checks, so dropping checks saves tokens but not calls, and a keyword list misses wording the agent understands (abbreviations, truncated text).
 - **Rejected:**

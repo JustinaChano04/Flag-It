@@ -22,7 +22,6 @@ from psycopg.errors import UniqueViolation
 
 from flag_it.contracts.decide import DecisionRun
 from flag_it.contracts.enums import (
-    CheckMethod,
     DecidedBy,
     FlagResult,
     FlagSource,
@@ -36,7 +35,7 @@ from flag_it.db.connection import Conn
 from flag_it.decide.checks.base import Checker
 from flag_it.decide.checks.calendar import BillingCalendar
 from flag_it.decide.checks.deployment import Deployment
-from flag_it.decide.checks.engine import RuleCheckOutcome, run_rule_checks
+from flag_it.decide.checks.engine import RuleCheckOutcome, llm_checks_to_judge, run_rule_checks
 from flag_it.decide.checks.registry import CHECKERS, UNSUPPORTED
 from flag_it.decide.screener import Screener, route_after_screening, screen
 from flag_it.pipeline.jobs import JobSpec, investigate_spec
@@ -84,8 +83,9 @@ def _has_work(
 def _investigation_checks(
     ctx: DecideContext, category: str, outcome: RuleCheckOutcome
 ) -> tuple[str, ...]:
-    """The applicable llm checks, then each code check this run found unclear."""
-    ids = [check.id for _, check in ctx.rules.checks_for(category, CheckMethod.LLM)]
+    """The llm checks this deployment can judge (llm_checks_to_judge), then each code check this run
+    found unclear."""
+    ids = llm_checks_to_judge(ctx.rules, category, ctx.deployment, outcome)
     ids += [
         f.check_id
         for f in outcome.flags

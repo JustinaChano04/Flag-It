@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from uuid import uuid4
 
 from flag_it.contracts import examples as ex
+from flag_it.contracts.enums import CheckMethod
 from flag_it.contracts.rules import load_rules
 from flag_it.db import records
 from flag_it.db.examples import receipt_file, save_example_transaction
@@ -77,3 +78,12 @@ def context(controls: Controls | None = None, *, p: float = 1.0, calendar=None) 
         reader_model=READER,
         checkers=controls.checkers(),
     )
+
+
+def judgeable(category="meals_refreshments"):
+    """The llm checks the agent gets when no gate found anything (the test transaction's case)."""
+    return [
+        c.id
+        for _, c in RULES.checks_for(category, CheckMethod.LLM)
+        if not load_deployment().missing(c) and c.when is None
+    ]

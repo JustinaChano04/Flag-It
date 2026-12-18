@@ -27,6 +27,7 @@ from tests.pipeline.helpers import (
     SIGNOFF,
     Controls,
     context,
+    judgeable,
     save_receipt,
     save_results,
 )
@@ -82,18 +83,22 @@ def test_the_stand_in_screener_sends_it_to_the_agent_with_the_check_ids(conn):
     assert (spec.name, spec.job_id) == (INVESTIGATE, job_id_investigate(run.decision_id))
     job = InvestigateJob.model_validate(spec.payload)
     assert (job.decision_id, job.snapshot_id) == (run.decision_id, run.snapshot_id)
-    llm = [c.id for _, c in RULES.checks_for("meals_refreshments", CheckMethod.LLM)]
-    assert list(job.check_ids) == llm + ["OSU-LIM-01a"] or set(job.check_ids) == set(llm) | {
-        "OSU-LIM-01a"
-    }
+    assert list(job.check_ids) == judgeable() + ["OSU-LIM-01a"]
 
 
 def test_the_agent_path_without_unclear_flags_lists_only_the_llm_checks(conn):
     save_results(conn)
     (spec,) = handle_decide(conn, context(p=1.0), payload(), now=NOW)
     job = InvestigateJob.model_validate(spec.payload)
-    llm = [c.id for _, c in RULES.checks_for("meals_refreshments", CheckMethod.LLM)]
-    assert list(job.check_ids) == llm
+    assert list(job.check_ids) == judgeable()
+
+
+def test_the_agent_is_not_given_llm_checks_whose_inputs_are_not_deployed(conn):
+    save_results(conn)
+    (spec,) = handle_decide(conn, context(p=1.0), payload(), now=NOW)
+    job = InvestigateJob.model_validate(spec.payload)
+    every = {c.id for _, c in RULES.checks_for("meals_refreshments", CheckMethod.LLM)}
+    assert "OSU-GEN-05b" in every and "OSU-GEN-05b" not in job.check_ids
 
 
 def test_needs_review_is_never_auto_approved(conn):
