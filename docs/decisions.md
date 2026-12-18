@@ -8,6 +8,17 @@ How to add an entry:
 - Keep each entry to a few lines.
 - If a later decision changes an earlier one, say so in both entries.
 
+## 2026-12-03: The agent judges every llm check, and intent checks pass unless there is a sign
+
+- **Decided:**
+  - The agent judges every `llm` check that applies to the transaction's category, as `contracts.md` step 7 already says. A check's `screen` stays a hint shown to the agent, not a filter that drops the check.
+  - Checks about intent (who a purchase was for, or why) report `unclear` only when the item text, merchant, receipt or purpose gives a sign of the problem and nothing explains it. "Not stated" alone is not a sign. Reworded: OSU-GEN-06a, OSU-PRH-10b, OSU-PRH-18a, OSU-PRH-20b, OSU-RST-10b, OSU-RST-11a, OSU-TRV-12b.
+- **Why:** Intent can't be seen in a transaction, and the public data has no business purpose or receipt. Worded as "unclear when the recipient or purpose is not stated", these checks matched almost every transaction and would have sent most of them to review. The agent runs once per transaction whatever the number of checks, so dropping checks saves tokens but not calls, and a keyword list misses wording the agent understands (abbreviations, truncated text).
+- **Rejected:**
+  - Keyword screens that drop a check before the agent sees it: silent misses, and lists to maintain. Revisit if a labeled sample shows the agent losing accuracy with many checks per call, or cost at full volume is too high.
+  - Requiring a business purpose or receipt for these checks, so they don't run on public data: once they pass by default they no longer flood review, and they still catch signs in the item text, such as `GIFT BASKET`.
+- **Not changed yet:** OSU-PRH-08a, OSU-RST-03b (clothing kept by employees is common, so `unclear` on any clothing may be right), OSU-PRH-15c (memberships), OSU-PRH-23b (dangerous chemicals; stays cautious until Policy 1-1301 is ingested). A rule that intent checks never return `violation` without explicit evidence needs a field in the rules schema and a guardrail in the agent, so it is a separate change.
+
 ## 2026-12-02: The judge sees the item description; the Anthropic adapter no longer forces a tool
 
 - **Decided:**
@@ -85,6 +96,18 @@ How to add an entry:
   - Labeling each distinct (merchant, MCC, item) once without history: cheaper, but blind on the generic rows the lookup already gets wrong.
   - Changing routing for low-confidence categories in this work: a rule engine and contract change better made with the curve in hand.
 
+## 2026-11-27: Format Python with black, line length 100
+
+- **Decided:**
+  - Black is the only formatter, configured in `pyproject.toml` (`line-length = 100`) and added to the `dev` extras.
+  - CI runs `black --check src tests` and fails on unformatted code.
+  - The existing code was reformatted once in a single change.
+- **Why:** The code was hand-wrapped inconsistently, with lines up to 129 characters. A fixed formatter removes style choices from review and makes diffs show only real changes.
+- **Rejected:**
+  - Black's default of 88: reformats about 100 of 151 files for little gain.
+  - 120: closest to the existing style, but long lines are harder to read side by side.
+  - Ruff format: not used elsewhere in the project, and black is what was asked for.
+
 ## 2026-11-20: Orchestrator: chained jobs, handlers that return jobs, and sweeps in the worker
 
 - **Decided:**
@@ -102,6 +125,27 @@ How to add an entry:
   - OS cron for the sweeps: another process and another place to configure.
   - Handlers that enqueue directly: a job could start before the commit.
   - Retrying every kind of job on any exception: Arq retries only on `Retry`; the sweeps already catch the others.
+
+## 2026-11-19: Investigation agent: its own client interface, settings in the rules YAML, and no tool-call table yet
+
+- **Decided:**
+  - `src/flag_it/decide/agent/` runs the `investigate` job. The model sits behind an `LlmClient` interface (messages and tools in, a reply out). One adapter, for the Anthropic API, ships; the model comes from `FLAG_IT_JUDGE_MODEL` (default `claude-sonnet-5-5`). Tests use a scripted fake.
+  - The answer is forced into the contract's schema by making it a tool: the model ends by calling `submit_verdicts`, whose arguments must validate as `AgentOutput`. An invalid answer gets one retry, then `invalid_output`.
+  - A new `agent:` section in the rules YAML holds `min_confidence` (0.5) and `max_tool_calls` (6). After the call cap the model is forced to answer, and what it can't settle is `unsure`, which goes to a person. (Changed 2026-12-02: the Anthropic adapter no longer forces the call, which current models reject; the loop tells the model to answer in the conversation.) The fixtures' low-confidence value is derived from `min_confidence` (plan 03's carried-over item).
+  - The agent also judges a code check's `unclear` flag, with the receipt line cited. Its verdict counts toward the route but creates no flag, because flags are unique per run and check and that check already has one. The contract's "one verdict per llm check" now reads "per llm check, and per code check that was unclear".
+  - The agent gets every applicable `llm` check; `screen.match` is ignored in v1 and shown as a hint.
+  - The model sees a minimized view: no database IDs, a pseudonym in place of the cardholder ID (it contains the name), and merchant, purpose and receipt text fenced as untrusted, with a standing instruction and a test set of attack strings.
+  - Tools are bound to the snapshot's cardholder and `as_of`; the model picks only a limit, a merchant text or a rule ID. Calls are logged in a per-job ledger, with no table.
+  - A model that can't be reached ends the run in `human_review` with `agent_failed` (the SDK retries first). "Can't be reached" means a connection error, a timeout, a rate limit (429) or a server error (5xx). A permanent error (a bad key, an unknown model, a bad request) propagates like any other exception to plan 21's retry policy, because `fill_route` is one-way and a mistyped setting would otherwise send a whole batch to people for good.
+  - Merchant text that a history tool returns is fenced like the transaction's own text, and each tool call runs in a savepoint so a failed query cannot abort the job's transaction.
+- **Why:** A small interface keeps the provider swappable without a large layer between us and the API. Thresholds in the rules YAML follow the project rule. The ledger answers the guardrails' "does this citation exist?" without a migration to a finished wave-0 plan.
+- **Rejected:**
+  - LiteLLM (a large dependency, and forced-schema and tool behavior differ by provider) and the OpenAI-compatible API only (uneven tool and JSON-schema support on self-hosted servers).
+  - The call cap as a Python constant, or no cap: a constant breaks "thresholds are params", and no cap leaves cost per transaction unbounded.
+  - Always sending unclear code flags to a person: the agent could never clear a false alarm.
+  - Filtering checks by `screen.match` in v1: it needs a parser for the expression language, and a wrong parse silently skips a check.
+  - Sending the full snapshot: it sends identifying data to a third party.
+  - A `tool_call` table now: it reopens plan 02. The cost is that a saved `tool_result` citation points to an ID that is gone after the job, so a reviewer can't yet open what the agent looked up.
 
 ## 2026-11-17: Review app: queue, review rules, a detail endpoint, and no login yet
 
@@ -126,27 +170,6 @@ How to add an entry:
   - Retyping `ReviewQueue.items` from runs to summaries: it retypes a field, which is a major bump and breaks readers of 1.0.0.
   - A claim-on-open lock (needs a new table, which this plan rules out) or a `409` when a review landed since the reviewer opened the run: more to build than one laptop reviewer needs.
   - Typed reviewer names kept as typed, or a fixed list of reviewers: the first splits one person into several labels, the second is a step toward the roles work this plan defers.
-
-## 2026-11-19: Investigation agent: its own client interface, settings in the rules YAML, and no tool-call table yet
-
-- **Decided:**
-  - `src/flag_it/decide/agent/` runs the `investigate` job. The model sits behind an `LlmClient` interface (messages and tools in, a reply out). One adapter, for the Anthropic API, ships; the model comes from `FLAG_IT_JUDGE_MODEL` (default `claude-sonnet-5-5`). Tests use a scripted fake.
-  - The answer is forced into the contract's schema by making it a tool: the model ends by calling `submit_verdicts`, whose arguments must validate as `AgentOutput`. An invalid answer gets one retry, then `invalid_output`.
-  - A new `agent:` section in the rules YAML holds `min_confidence` (0.5) and `max_tool_calls` (6). After the call cap the model is forced to answer, and what it can't settle is `unsure`, which goes to a person. (Changed 2026-12-02: the Anthropic adapter no longer forces the call, which current models reject; the loop tells the model to answer in the conversation.) The fixtures' low-confidence value is derived from `min_confidence` (plan 03's carried-over item).
-  - The agent also judges a code check's `unclear` flag, with the receipt line cited. Its verdict counts toward the route but creates no flag, because flags are unique per run and check and that check already has one. The contract's "one verdict per llm check" now reads "per llm check, and per code check that was unclear".
-  - The agent gets every applicable `llm` check; `screen.match` is ignored in v1 and shown as a hint.
-  - The model sees a minimized view: no database IDs, a pseudonym in place of the cardholder ID (it contains the name), and merchant, purpose and receipt text fenced as untrusted, with a standing instruction and a test set of attack strings.
-  - Tools are bound to the snapshot's cardholder and `as_of`; the model picks only a limit, a merchant text or a rule ID. Calls are logged in a per-job ledger, with no table.
-  - A model that can't be reached ends the run in `human_review` with `agent_failed` (the SDK retries first). "Can't be reached" means a connection error, a timeout, a rate limit (429) or a server error (5xx). A permanent error (a bad key, an unknown model, a bad request) propagates like any other exception to plan 21's retry policy, because `fill_route` is one-way and a mistyped setting would otherwise send a whole batch to people for good.
-  - Merchant text that a history tool returns is fenced like the transaction's own text, and each tool call runs in a savepoint so a failed query cannot abort the job's transaction.
-- **Why:** A small interface keeps the provider swappable without a large layer between us and the API. Thresholds in the rules YAML follow the project rule. The ledger answers the guardrails' "does this citation exist?" without a migration to a finished wave-0 plan.
-- **Rejected:**
-  - LiteLLM (a large dependency, and forced-schema and tool behavior differ by provider) and the OpenAI-compatible API only (uneven tool and JSON-schema support on self-hosted servers).
-  - The call cap as a Python constant, or no cap: a constant breaks "thresholds are params", and no cap leaves cost per transaction unbounded.
-  - Always sending unclear code flags to a person: the agent could never clear a false alarm.
-  - Filtering checks by `screen.match` in v1: it needs a parser for the expression language, and a wrong parse silently skips a check.
-  - Sending the full snapshot: it sends identifying data to a third party.
-  - A `tool_call` table now: it reopens plan 02. The cost is that a saved `tool_result` citation points to an ID that is gone after the job, so a reviewer can't yet open what the agent looked up.
 
 ## 2026-11-16: Rule checks: only certain evidence fails; deployed inputs; word lists in the rules YAML; a billing calendar
 
@@ -199,6 +222,7 @@ How to add an entry:
   - Failing on an unknown MCC: one new MCC would stop the pipeline.
   - A hand-written lookup version string: it can drift from the file's content.
   - Including refunds in the anomaly history.
+
 ## 2026-11-12: Receipts: upload, reader behind a setting, and matching tolerances
 
 - **Decided:**
@@ -284,12 +308,6 @@ How to add an entry:
 - **Why:** These turn rules from `contracts.md` into checks that fail at validation time instead of in production.
 - **Rejected:** Leaving `result` open-ended ("and others"): stages would invent values. Keeping routing rules only in stage code: a stage could pick a route nobody agreed to.
 
-## 2026-11-07: Dependencies in pyproject.toml
-
-- **Decided:** Dependencies and package metadata live only in `pyproject.toml`, installed with `pip install -e ".[dev,explore]"`. `requirements.txt` is removed. Notebook-only packages are in the `explore` extra.
-- **Why:** The `src/flag_it/` layout needs an installable package, which needs `pyproject.toml`. One file means nothing to keep in sync.
-- **Rejected:** Keeping `requirements.txt` beside it (two lists to sync). A lock tool such as uv or pip-tools, for now.
-
 ## 2026-11-10: Contract changes from the plan 01 review
 
 - **Decided:**
@@ -309,6 +327,12 @@ How to add an entry:
   - Finding a rerun's predecessor by timestamp: two reruns at once can race.
   - Screener flags tied to a placeholder rule: a flag must name a broken rule.
   - Storing transaction status on the run: runs never change.
+
+## 2026-11-07: Dependencies in pyproject.toml
+
+- **Decided:** Dependencies and package metadata live only in `pyproject.toml`, installed with `pip install -e ".[dev,explore]"`. `requirements.txt` is removed. Notebook-only packages are in the `explore` extra.
+- **Why:** The `src/flag_it/` layout needs an installable package, which needs `pyproject.toml`. One file means nothing to keep in sync.
+- **Rejected:** Keeping `requirements.txt` beside it (two lists to sync). A lock tool such as uv or pip-tools, for now.
 
 ## 2026-11-07: Reruns after review, and what gets a version stamp
 
@@ -456,26 +480,3 @@ How to add an entry:
 - **Rejected:**
   - Adding test cases to the real dataset itself: mixes test data with the baseline.
   - Waiting until after the architecture to build synthetic data: then there's no way to tell engine bugs from rule bugs.
-
-## 2026-11-27: Format Python with black, line length 100
-
-- **Decided:**
-  - Black is the only formatter, configured in `pyproject.toml` (`line-length = 100`) and added to the `dev` extras.
-  - CI runs `black --check src tests` and fails on unformatted code.
-  - The existing code was reformatted once in a single change.
-- **Why:** The code was hand-wrapped inconsistently, with lines up to 129 characters. A fixed formatter removes style choices from review and makes diffs show only real changes.
-- **Rejected:**
-  - Black's default of 88: reformats about 100 of 151 files for little gain.
-  - 120: closest to the existing style, but long lines are harder to read side by side.
-  - Ruff format: not used elsewhere in the project, and black is what was asked for.
-
-## 2026-12-03: The agent judges every llm check, and intent checks pass unless there is a sign
-
-- **Decided:**
-  - The agent judges every `llm` check that applies to the transaction's category, as `contracts.md` step 7 already says. A check's `screen` stays a hint shown to the agent, not a filter that drops the check.
-  - Checks about intent (who a purchase was for, or why) report `unclear` only when the item text, merchant, receipt or purpose gives a sign of the problem and nothing explains it. "Not stated" alone is not a sign. Reworded: OSU-GEN-06a, OSU-PRH-10b, OSU-PRH-18a, OSU-PRH-20b, OSU-RST-10b, OSU-RST-11a, OSU-TRV-12b.
-- **Why:** Intent can't be seen in a transaction, and the public data has no business purpose or receipt. Worded as "unclear when the recipient or purpose is not stated", these checks matched almost every transaction and would have sent most of them to review. The agent runs once per transaction whatever the number of checks, so dropping checks saves tokens but not calls, and a keyword list misses wording the agent understands (abbreviations, truncated text).
-- **Rejected:**
-  - Keyword screens that drop a check before the agent sees it: silent misses, and lists to maintain. Revisit if a labeled sample shows the agent losing accuracy with many checks per call, or cost at full volume is too high.
-  - Requiring a business purpose or receipt for these checks, so they don't run on public data: once they pass by default they no longer flood review, and they still catch signs in the item text, such as `GIFT BASKET`.
-- **Not changed yet:** OSU-PRH-08a, OSU-RST-03b (clothing kept by employees is common, so `unclear` on any clothing may be right), OSU-PRH-15c (memberships), OSU-PRH-23b (dangerous chemicals; stays cautious until Policy 1-1301 is ingested). A rule that intent checks never return `violation` without explicit evidence needs a field in the rules schema and a guardrail in the agent, so it is a separate change.
