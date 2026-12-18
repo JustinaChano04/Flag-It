@@ -74,6 +74,7 @@ Table normalized_transaction {
   post_date date [not null]
   business_purpose text
   created_at "timestamp with time zone" [not null, default: `clock_timestamp()`]
+  item_descr text [note: 'What was bought, as received. Often a placeholder such as GENERAL PURCHASE. Empty on rows from normalizer version 1.']
 
   indexes {
     (txn_id, normalizer_version) [pk]

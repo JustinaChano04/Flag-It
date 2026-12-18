@@ -305,6 +305,7 @@ Transactions sent through the intake API also carry `external_id` and `source` (
 | `amount` | yes | raw | Decimal. Can be negative. |
 | `transaction_date`, `post_date` | yes | raw | Dates. |
 | `business_purpose` | no | not in public data | The cardholder's reason for the purchase. Read by `llm` checks. |
+| `item_descr` | no | raw | What was bought, as received (only trimmed). In the public export it looks like the merchant's line-item data: cut off, several lines joined with `\|`, a unit such as `EA` added, and in about 43% of OSU rows the placeholder `GENERAL PURCHASE`. Fenced as untrusted text in the agent's view. Empty on rows from normalizer version 1. |
 | `normalizer_version` | yes | code | Which normalizer version produced this row. |
 
 ### Receipt extraction
@@ -424,7 +425,7 @@ Example: a code check finds a charge over a limit. It cites the amount it read a
 
 ### Agent verdict
 
-The agent returns one verdict for each `llm` check it was given. The output is forced to this schema.
+The agent returns one verdict for each `llm` check it was given, by calling the `submit_verdicts` tool, whose arguments must validate against this schema. An answer that doesn't validate gets one retry, then the run goes to a person.
 
 The agent's whole answer is `{"verdicts": [...]}`, with each check appearing once.
 

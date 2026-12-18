@@ -29,6 +29,18 @@
       "title": "Cardholder Id",
       "type": "string"
     },
+    "item_descr": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Item Descr"
+    },
     "mcc_code": {
       "anyOf": [
         {

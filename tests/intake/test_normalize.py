@@ -82,8 +82,16 @@ def test_the_cardholder_key_keeps_letters_only():
 
 
 def test_optional_fields_are_typed_or_left_empty():
-    txn = normalize(raw_from_file(mcc_code="5812", business_purpose="   "), TXN_ID)
-    assert (txn.mcc_code, txn.business_purpose) == ("5812", None)
+    txn = normalize(raw_from_file(mcc_code="5812", business_purpose="   ", item_descr=" "), TXN_ID)
+    assert (txn.mcc_code, txn.business_purpose, txn.item_descr) == ("5812", None, None)
+
+
+def test_the_item_description_is_carried_over_as_received():
+    # Placeholders and joined lines are kept: the judge is told how to read them.
+    raw = raw_from_file(item_descr=" GENERAL PURCHASE ")
+    assert normalize(raw, TXN_ID).item_descr == "GENERAL PURCHASE"
+    joined = "FLAT RATE EA|WAIT TIME - PER HOUR EA|TOLLS EA"
+    assert normalize(raw_from_file(item_descr=joined), TXN_ID).item_descr == joined
 
 
 def test_every_problem_is_reported_at_once():

@@ -66,4 +66,7 @@ class NormalizedTransaction(RecordModel):
     transaction_date: date
     post_date: date
     business_purpose: str | None = None
+    # As received, only trimmed. In the public export it is the merchant's line-item text: cut off,
+    # several lines joined with "|", and often a placeholder such as "GENERAL PURCHASE".
+    item_descr: str | None = None
     normalizer_version: NonEmptyStr
