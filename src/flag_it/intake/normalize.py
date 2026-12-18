@@ -13,14 +13,28 @@ from pydantic import ValidationError
 
 from flag_it.contracts.transactions import NormalizedTransaction, RawTransaction
 
-NORMALIZER_VERSION = "2"  # 2: item_descr is carried over
+# 2: item_descr is carried over. 3: processor prefixes without "*", JOURNYHSE, possessive S.
+NORMALIZER_VERSION = "3"
 
 DATE_FORMATS = ("%d-%b-%y", "%Y-%m-%d")  # the state export, and ISO for API clients
 CENT = Decimal("0.01")
 _PLAIN_DECIMAL = re.compile(r"[+-]?\d+(\.\d+)?")  # no exponents ("1e30"), no NaN or Infinity
 
-# Merchant cleanup, ported from canon_merchant in data_exploration/ok_pcard_exploration.ipynb.
-_PROCESSOR_PREFIX = re.compile(r"^(SQ|TST|PP|PAYPAL|SP|GOOGLE)\s?\*\s?")
+# Merchant cleanup, first ported from canon_merchant in data_exploration/ok_pcard_exploration.ipynb.
+# A card processor's descriptor comes before the merchant's own name. The OSU export drops the
+# "*" that usually follows it ("SQ *CAFE" arrives as "SQ  CAFE"), so spaces also count as the
+# separator. IN (Intuit) and PY also begin real names ("IN N OUT BURGER"), so without a "*" they
+# need the two spaces the export leaves. GOOGLE without "*" is Google itself ("GOOGLE ADS").
+PROCESSOR_PREFIX = re.compile(
+    r"^(?:(?P<any>SQ|TST|PP|PAYPAL|SP|FSP|WPY|CKE|SPO|PAR|EB)(?:\s*\*\s*|\s+)"
+    r"|(?P<two>IN|PY)(?:\s*\*\s*|\s{2,})"
+    r"|(?P<star>GOOGLE)\s*\*\s*)"
+)
+_WEB_PREFIX = re.compile(r"^WWW[.\s]+")
+_DOMAIN_WORDS = {"COM", "ORG", "NET"}
+_POSSESSIVE = re.compile(
+    r"\b([A-Z]+) S\b"
+)  # the export has no apostrophes: "DOMINO S" -> "DOMINOS"
 _AIRLINES = {
     "AMERICAN": ("AMERICAN AIRLINES", "AMERICAN AIR"),
     "UNITED": ("UNITED AIRLINES", "UNITED AIR"),
@@ -42,6 +56,7 @@ _BRANDS = [
     (r"^OFFICE DEPOT", "OFFICE DEPOT"),
     (r"^(TFS|FISHER)", "FISHER SCI"),
     (r"^FEDEX|^FED EX", "FEDEX"),
+    (r"^JOURNYHSE", "JOURNYHSE"),  # a travel agency; the second word is the traveler
 ]
 
 
@@ -76,10 +91,24 @@ def parse_date(text: str) -> date:
     raise ValueError("not a date (expected dd-MON-yy or YYYY-MM-DD)")
 
 
+def split_processor(merchant: str) -> tuple[str | None, str]:
+    """The upper-cased name split into its card processor's descriptor (None if there is none) and
+    the merchant's own name, with a leading "WWW." removed. A descriptor with nothing after it is
+    kept as the name."""
+    name = merchant.strip().upper()
+    processor = None
+    found = PROCESSOR_PREFIX.match(name)
+    if found and name[found.end() :].strip():
+        processor = next(g for g in found.groupdict().values() if g)
+        name = name[found.end() :]
+    rest = _WEB_PREFIX.sub("", name)
+    return processor, rest if rest.strip() else name
+
+
 def merchant_norm(merchant: str, mcc_description: str) -> str:
     """A cleaned merchant name, used to group charges: processor prefixes and reference numbers
     removed, big brands collapsed to one name, otherwise the first two words."""
-    name = _PROCESSOR_PREFIX.sub("", merchant.strip().upper())
+    _, name = split_processor(merchant)
     mcc = " ".join(mcc_description.upper().split())
     for first_word, (airline_mcc, canonical) in _AIRLINES.items():
         if name.startswith(first_word) and mcc == airline_mcc:
@@ -87,8 +116,9 @@ def merchant_norm(merchant: str, mcc_description: str) -> str:
     for pattern, canonical in _BRANDS:
         if re.match(pattern, name):
             return canonical
+    letters = _POSSESSIVE.sub(r"\1S", " ".join(re.sub(r"[^A-Z0-9& ]", " ", name).split()))
     words = [
-        w for w in re.sub(r"[^A-Z0-9& ]", " ", name).split() if not any(c.isdigit() for c in w)
+        w for w in letters.split() if not any(c.isdigit() for c in w) and w not in _DOMAIN_WORDS
     ]
     if words:
         return " ".join(words[:2])
