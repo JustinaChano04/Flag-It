@@ -2,13 +2,12 @@
 A permanent error (401, 403, 404, 400) propagates, so the job fails and is retried after the fix."""
 
 import logging
-import os
 from collections.abc import Sequence
 from typing import Any
 
 import anthropic
 
-from flag_it.decide.agent.llm import LlmClient, LlmUnavailable, Message, Reply, ToolSpec, ToolUse
+from flag_it.decide.agent.llm import LlmUnavailable, Message, Reply, ToolSpec, ToolUse
 
 log = logging.getLogger(__name__)
 
@@ -92,14 +91,3 @@ class AnthropicClient:
             if block.type == "tool_use"
         )
         return Reply(text=text, tool_uses=uses)
-
-
-def default_client() -> LlmClient:
-    """The client the worker uses: the model from FLAG_IT_JUDGE_MODEL, else DEFAULT_MODEL.
-    FLAG_IT_JUDGE_MODEL=stand-in uses the stand-in judge, which calls no model (stand_in.py)."""
-    from flag_it.decide.agent.stand_in import MODEL_TAG, StandInClient
-
-    model = os.environ.get("FLAG_IT_JUDGE_MODEL", DEFAULT_MODEL)
-    if model == MODEL_TAG:
-        return StandInClient()
-    return AnthropicClient(model)

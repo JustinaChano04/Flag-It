@@ -57,4 +57,6 @@ def verdict(check_id: str, result: str, confidence: float, *evidence: dict) -> d
 
 
 def submit(*verdicts: dict, id: str = "tu_submit") -> Reply:
-    return reply(use(id, SUBMIT, verdicts=list(verdicts)))
+    """An answer in the keyed form the model sends: {"verdicts": {check_id: verdict without the ID}}."""
+    keyed = {v["check_id"]: {k: x for k, x in v.items() if k != "check_id"} for v in verdicts}
+    return reply(use(id, SUBMIT, verdicts=keyed))

@@ -15,7 +15,7 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from flag_it.contracts.decide import AgentOutput, Flag
+from flag_it.contracts.decide import AgentVerdict, Flag
 from flag_it.contracts.rules import RuleSet
 from flag_it.contracts.snapshot import CombinedExpenseSnapshot
 from flag_it.decide.agent.llm import ToolSpec
@@ -30,7 +30,7 @@ You judge one card transaction against the policy checks listed in the user mess
 How to work:
 - Decide each listed check: pass, fail, or unsure. Use unsure when the evidence does not settle it. Never guess.
 - You may look things up with your tools. They show only history from before this transaction.
-- When you are done, call {SUBMIT} exactly once, with one verdict for each listed check and no others.
+- When you are done, call {SUBMIT} exactly once, with a verdict under each listed check's ID.
 
 Evidence rules:
 - A fail or unsure verdict needs citations. A fail needs a policy citation naming the rule ID (for example OSU-PRH-09).
@@ -53,12 +53,49 @@ _TAG = re.compile(r"</?\s*untrusted\s*>", re.IGNORECASE)
 _DROP = {"txn_id", "raw_id", "receipt_id", "reader_model", "normalizer_version", "model_version"}
 
 
-def submit_spec() -> ToolSpec:
+def build_answer_format(check_ids: Sequence[str]) -> ToolSpec:
+    """The answer tool for these checks. `verdicts` is an object keyed by check ID, with every listed ID
+    required and no other key allowed, so a server that enforces the schema (vLLM with strict) cannot let
+    the model leave a check out, add one, or answer one twice. Each value is the contract's AgentVerdict
+    without its check_id; `unkey` turns the answer back into AgentOutput's list."""
+    verdict = AgentVerdict.model_json_schema()
+    defs = verdict.pop("$defs", {})
+    verdict["properties"].pop("check_id")
+    verdict["required"] = [name for name in verdict["required"] if name != "check_id"]
+    verdict["title"] = "CheckVerdict"
     return ToolSpec(
         SUBMIT,
-        "Your final answer: one verdict for each listed check. Call it once, when you are done.",
-        AgentOutput.model_json_schema(),
+        "Your final answer: a verdict under each listed check's ID. Call it once, when you are done.",
+        {
+            "type": "object",
+            "properties": {
+                "verdicts": {
+                    "type": "object",
+                    "properties": {c: {"$ref": "#/$defs/CheckVerdict"} for c in check_ids},
+                    "required": list(check_ids),
+                    "additionalProperties": False,
+                }
+            },
+            "required": ["verdicts"],
+            "additionalProperties": False,
+            "$defs": {**defs, "CheckVerdict": verdict},
+        },
     )
+
+
+def unkey(arguments: Mapping[str, Any]) -> dict[str, Any]:
+    """The keyed answer as AgentOutput's list of verdicts, in the order the model wrote them. Anything else
+    is returned as it is, for validation to reject."""
+    verdicts = arguments.get("verdicts")
+    if not isinstance(verdicts, Mapping):
+        return dict(arguments)
+    return {
+        **arguments,
+        "verdicts": [
+            {"check_id": check_id, **body} if isinstance(body, Mapping) else body
+            for check_id, body in verdicts.items()
+        ],
+    }
 
 
 def fence(text: str) -> str:

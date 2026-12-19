@@ -5,7 +5,8 @@ from flag_it.contracts.enums import Route
 from flag_it.db import examples as db_ex
 from flag_it.db import records
 from flag_it.decide.agent import stand_in
-from flag_it.decide.agent.anthropic_client import AnthropicClient, default_client
+from flag_it.decide.agent.anthropic_client import AnthropicClient
+from flag_it.decide.agent.clients import default_client
 from flag_it.decide.agent.handler import handle_investigate
 from flag_it.decide.agent.llm import Message, ToolResult
 from flag_it.decide.agent.prompt import build_user_message

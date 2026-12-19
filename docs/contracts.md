@@ -427,11 +427,11 @@ Example: a code check finds a charge over a limit. It cites the amount it read a
 
 The agent returns one verdict for each `llm` check it was given, by calling the `submit_verdicts` tool, whose arguments must validate against this schema. An answer that doesn't validate gets one retry, then the run goes to a person.
 
-The agent's whole answer is `{"verdicts": [...]}`, with each check appearing once.
+The agent's whole answer is `{"verdicts": {...}}`, keyed by check ID: `{"verdicts": {"OSU-PRH-09a": {"result": ..., "confidence": ..., "evidence": [...]}, ...}}`. The tool's schema is built for each run, with every listed check ID required and no other key allowed, so a server that enforces the schema can't let the model leave a check out, add one, or answer one twice. The loop turns the answer back into a list of the verdicts below, with `check_id` taken from the key, and checks the set of IDs again for servers that don't enforce the schema.
 
 | Field | Notes |
 |---|---|
-| `check_id` | The check being judged. |
+| `check_id` | The check being judged: the key the verdict was given under. |
 | `result` | `pass`, `fail`, or `unsure`. A `fail` becomes a flag with result `fail`. An `unsure` becomes a flag with result `unclear` and sends the run to a person. |
 | `confidence` | From 0 to 1. |
 | `evidence` | A list of citations, as above. A `fail` or `unsure` needs at least one, and a `fail` needs at least one `policy` citation. |
