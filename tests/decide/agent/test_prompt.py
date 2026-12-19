@@ -6,6 +6,7 @@ import pytest
 
 from flag_it import fixtures
 from flag_it.contracts import examples as ex
+from flag_it.contracts.decide import AgentOutput
 from flag_it.contracts.rules import load_rules
 from flag_it.contracts.snapshot import CombinedExpenseSnapshot
 from flag_it.decide.agent.prompt import (
@@ -17,7 +18,8 @@ from flag_it.decide.agent.prompt import (
     build_user_message,
     fence,
     pseudonym,
-    submit_spec,
+    build_answer_format,
+    unkey,
 )
 from tests.decide.agent.injections import ATTACKS
 
@@ -35,10 +37,34 @@ def inner(fenced: str) -> str:
     return fenced[len(OPEN) : -len(CLOSE)]
 
 
-def test_the_answer_schema_is_the_contracts_agent_output():
-    spec = submit_spec()
+KEYED = ("OSU-GEN-06a", "OSU-PRH-09a")
+
+
+def test_the_answer_schema_has_one_required_key_per_check_and_no_others():
+    spec = build_answer_format(KEYED)
     assert spec.name == SUBMIT == "submit_verdicts"
-    assert "verdicts" in spec.parameters["properties"]
+    verdicts = spec.parameters["properties"]["verdicts"]
+    assert verdicts["type"] == "object" and verdicts["additionalProperties"] is False
+    assert list(verdicts["properties"]) == verdicts["required"] == list(KEYED)
+    body = spec.parameters["$defs"]["CheckVerdict"]
+    assert "check_id" not in body["properties"] and "check_id" not in body["required"]
+    assert {"result", "confidence", "evidence"} <= set(body["properties"])
+
+
+def test_a_keyed_answer_becomes_the_contracts_agent_output():
+    keyed = {
+        "verdicts": {
+            "OSU-PRH-09a": {"result": "pass", "confidence": 0.9},
+            "OSU-GEN-06a": {"result": "pass", "confidence": 0.8, "evidence": []},
+        }
+    }
+    out = AgentOutput.model_validate(unkey(keyed))
+    assert [v.check_id for v in out.verdicts] == ["OSU-PRH-09a", "OSU-GEN-06a"]
+
+
+def test_an_answer_that_is_not_keyed_is_left_for_validation_to_reject():
+    assert unkey({"verdicts": [1]}) == {"verdicts": [1]}
+    assert unkey({"verdicts": {"OSU-GEN-06a": "pass"}}) == {"verdicts": ["pass"]}
 
 
 @pytest.mark.parametrize("attack", ATTACKS)

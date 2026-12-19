@@ -1,7 +1,8 @@
 """The agent's tool loop (contracts.md step 7).
 
-The model works with the tools and ends by calling submit_verdicts, whose arguments are forced into the
-AgentOutput schema. Tool calls are bounded by settings.max_tool_calls: once reached, the tool results carry
+The model works with the tools and ends by calling submit_verdicts. Its arguments hold the verdicts keyed
+by check ID, every listed check required (prompt.build_answer_format), and are turned back into AgentOutput's list
+before validation. Tool calls are bounded by settings.max_tool_calls: once reached, the tool results carry
 an instruction to answer now and the next request asks the client to force submit_verdicts, so the model
 answers with what it has (a check it can't settle is unsure, which sends the run to a person). Some models
 can't be forced to call a tool (the Anthropic adapter never forces), so the instruction stays in the
@@ -18,7 +19,7 @@ from pydantic import ValidationError
 from flag_it.contracts.decide import AgentOutput
 from flag_it.contracts.rules import AgentSettings
 from flag_it.decide.agent.llm import LlmClient, Message, ToolResult, ToolSpec, ToolUse
-from flag_it.decide.agent.prompt import SUBMIT, submit_spec
+from flag_it.decide.agent.prompt import SUBMIT, build_answer_format, unkey
 
 LIMIT_REACHED = f"You have used all your tool calls. Answer now by calling {SUBMIT}."
 
@@ -34,11 +35,22 @@ class Toolbox(Protocol):
 
 
 def _problems(arguments: dict, check_ids: Sequence[str]) -> tuple[AgentOutput | None, str | None]:
+    """Validate the keyed answer. The missing-or-extra check stays for clients whose server does not
+    enforce the schema (the Anthropic adapter does not send strict)."""
+    listed = unkey(arguments)
     try:
-        output = AgentOutput.model_validate(arguments)
+        output = AgentOutput.model_validate(listed)
     except ValidationError as error:
         first = error.errors()[0]
-        return None, f"invalid answer: {first['msg']} (at {'.'.join(str(p) for p in first['loc'])})"
+        loc = list(first["loc"])
+        verdicts = listed.get("verdicts")
+        # name the check, not the list index unkey made: verdicts.3.result -> verdicts.OSU-PRH-09a.result
+        if len(loc) > 1 and loc[0] == "verdicts" and isinstance(loc[1], int):
+            if isinstance(verdicts, list) and loc[1] < len(verdicts):
+                body = verdicts[loc[1]]
+                if isinstance(body, dict) and "check_id" in body:
+                    loc[1] = body["check_id"]
+        return None, f"invalid answer: {first['msg']} (at {'.'.join(str(p) for p in loc)})"
     got, wanted = {v.check_id for v in output.verdicts}, set(check_ids)
     if got != wanted:
         return None, (
@@ -58,7 +70,7 @@ def run_agent(
     check_ids: Sequence[str],
 ) -> AgentOutput:
     messages: list[Message] = [Message("user", user_message)]
-    tools = (*toolbox.specs(), submit_spec())
+    tools = (*toolbox.specs(), build_answer_format(check_ids))
     calls = 0
     retried = False
     while True:

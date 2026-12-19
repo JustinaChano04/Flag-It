@@ -56,7 +56,7 @@ class StandInClient:
         outcome = _outcome(digest)
         odd_one = digest[1] % len(checks)
         amount = request["transaction_view"]["transaction"]["amount"]
-        verdicts = []
+        verdicts: dict[str, Any] = {}
         for i, check in enumerate(checks):
             result = outcome if i == odd_one else "pass"
             evidence: list[dict[str, Any]] = []
@@ -73,12 +73,9 @@ class StandInClient:
                     evidence.append({"kind": "tool_result", "ref": tool_ids[0]})
             if result == "fail":
                 evidence.append({"kind": "policy", "ref": check["rule_id"]})
-            verdicts.append(
-                {
-                    "check_id": check["check_id"],
-                    "result": result,
-                    "confidence": 0.9,
-                    "evidence": evidence,
-                }
-            )
+            verdicts[check["check_id"]] = {
+                "result": result,
+                "confidence": 0.9,
+                "evidence": evidence,
+            }
         return Reply(tool_uses=(ToolUse("stand_in_submit", SUBMIT, {"verdicts": verdicts}),))

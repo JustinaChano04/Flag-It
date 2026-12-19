@@ -35,7 +35,7 @@ from flag_it.contracts.jobs import InvestigateJob, load_job
 from flag_it.contracts.rules import load_rules
 from flag_it.db import records
 from flag_it.db.connection import connect
-from flag_it.decide.agent.anthropic_client import default_client
+from flag_it.decide.agent.clients import default_client
 from flag_it.decide.agent.guardrails import GuardrailResult
 from flag_it.decide.agent.handler import handle_investigate
 from flag_it.decide.checks.calendar import load_calendar

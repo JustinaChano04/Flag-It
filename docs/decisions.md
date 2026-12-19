@@ -8,6 +8,22 @@ How to add an entry:
 - Keep each entry to a few lines.
 - If a later decision changes an earlier one, say so in both entries.
 
+## 2026-12-19: An open-weight judge on our own GPU, and verdicts keyed by check ID
+
+- What:
+  - An OpenAI-compatible adapter (`openai_client.py`) behind `LlmClient`, for a model served by vLLM on a DGX Spark. Set `FLAG_IT_JUDGE_BASE_URL`, `FLAG_IT_JUDGE_MODEL` (the served name) and the key, `FLAG_IT_JUDGE_API_KEY` or `FLAG_IT_JUDGE_API_KEY_FILE`. Choosing the client moved to `clients.py`.
+  - The adapter sends every tool with `strict: true`. A forced tool is sent as a named `tool_choice`.
+  - `submit_verdicts` takes the verdicts keyed by check ID, with a schema built for each run: every listed ID required, no other key allowed. The loop turns the answer back into `AgentOutput`'s list, which stays the stored contract. This applies to every model.
+- Why:
+  - Testing the judge on the Anthropic API costs money each run, and the eval set needs many runs. gpt-oss-20b on one Spark answers the four smoke checks (model listed, plain answer, tool call, schema-forced JSON).
+  - Without `strict`, vLLM does not hold tool arguments to the schema. gpt-oss-20b answered with its own field names (`verdict`, `citation`, no `confidence`).
+  - With `strict` and the old list schema, it repeated one check and left out another, twice, ending in `invalid_output`. A list schema can't say which IDs or how many. The keyed schema can, so the decoder enforces it. On the same transaction, the keyed run answered all 12 checks on the first try.
+- Rejected:
+  - `tool_choice: "required"` in place of `strict`: it forces a tool call but did not hold the arguments to the schema.
+  - One request per check: it also makes a missing or repeated ID impossible, but it sends the transaction and policy text once per check. Whether splitting gives better verdicts is left to the judge eval set.
+  - The keyed schema for open models only: one answer format for every model is simpler, and the labeled slots help without `strict` too.
+- Open: on that transaction gpt-oss-20b passed all 12 checks at confidence 1.0 and the run was auto-approved (no business purpose, no receipt, item text "premium item"). The guardrails can't catch a confident wrong pass, so the open-weight judge is not used for real routing until the eval set has measured it.
+
 ## 2026-12-18: A stand-in judge for running the pipeline without a model
 
 `FLAG_IT_JUDGE_MODEL=stand-in` makes the worker use `StandInClient` (`src/flag_it/decide/agent/stand_in.py`), which calls no model. It makes two tool calls, then answers every check with citations that resolve. Each transaction gets all pass, one fail or one unsure, picked from a hash of the request, so a batch reaches every agent route and a rerun gives the same answer.

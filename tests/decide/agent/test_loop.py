@@ -147,3 +147,11 @@ def test_the_retry_is_shared_between_prose_and_invalid_answers():
 def test_a_model_failure_propagates():
     with pytest.raises(LlmUnavailable):
         run(ScriptedClient(LlmUnavailable("down")))
+
+
+def test_a_schema_error_names_the_check_not_a_list_position():
+    bad = submit(verdict("OSU-GEN-06a", "pass", 0.9), verdict("OSU-PRH-09a", "maybe", 0.9))
+    client = ScriptedClient(bad, GOOD)
+    run(client)
+    [error] = client.calls[1]["messages"][-1].tool_results
+    assert error.is_error and "verdicts.OSU-PRH-09a.result" in error.content
